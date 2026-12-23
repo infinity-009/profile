@@ -1,0 +1,1 @@
+{"to":"concepts/sidecar-ambassador-adapter","name":"Sidecar, ambassador, adapter","see":"Errors in the first seconds of every new pod.","choose":["The helper keeps running.","The helper stopped first.","The program was faster than the helper."],"right":2,"act":"Declare it as a sidecar with a startup probe.","at":"02:51"}

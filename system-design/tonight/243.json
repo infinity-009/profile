@@ -1,0 +1,1 @@
+{"to":"concepts/join-algorithms","name":"Join algorithms","see":"A nested loop with hundreds of thousands of loops, a few expected.","choose":["One very common key.","A wrong guess of the rows.","No index on the join column, or different types on both sides."],"right":1,"act":"<code>ANALYZE</code>, statistics on columns that belong together.","at":"03:37"}

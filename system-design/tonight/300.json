@@ -1,0 +1,1 @@
+{"to":"concepts/agentic-retrieval-vs-embedding-search","name":"Agentic vs embedding search","see":"Good at simple questions, bad at “who … of the person who …”","choose":["One search for a chain.","No limit, and old results stay in the prompt.","The loop starts from zero for everyone."],"right":0,"act":"Give the model the search tool after the first search.","at":"04:19"}

@@ -1,0 +1,1 @@
+{"to":"concepts/batch-vs-stream-lambda-vs-kappa","name":"Batch or stream, lambda, kappa","see":"The live number and the report differ a little, every day.","choose":["One takes longer than the interval.","The second copy sends as well.","Late events, or two versions of the rule."],"right":2,"act":"Compare one closed hour, event by event.","at":"03:48"}

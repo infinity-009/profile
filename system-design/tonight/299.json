@@ -1,0 +1,1 @@
+{"to":"concepts/connection-draining","name":"Connection draining","see":"A burst of 502 or “connection refused” at each release.","choose":["The database connections were closed first.","The program never gets the signal, a shell in front of it does.","The port closes before the balancer knows."],"right":2,"act":"Wait with the port open, 10 to 15 seconds.","at":"01:46"}

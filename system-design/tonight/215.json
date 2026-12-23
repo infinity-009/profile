@@ -1,0 +1,1 @@
+{"to":"concepts/graphql-n-plus-one","name":"GraphQL and N+1","see":"Hundreds of equal queries that differ in one id.","choose":["Everything is a POST.","A resolver without a loader.","Many attempts in one request."],"right":1,"act":"A loader for this relation, and a test that counts queries.","at":"01:06"}

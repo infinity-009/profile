@@ -1,0 +1,1 @@
+{"to":"concepts/backpressure-through-a-pipeline","name":"Backpressure through a pipeline","see":"Memory grows steadily, then the program is killed.","choose":["Buffers that are far too large.","A half-full batch at the end was never written.","A queue without a limit in front of the slowest step."],"right":2,"act":"Set a limit, and let the step before wait.","at":"02:12"}

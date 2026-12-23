@@ -1,0 +1,1 @@
+{"to":"concepts/software-supply-chain","name":"Software supply chain","see":"The install stops: “checksum does not match”","choose":["Too many at once, so nobody dares.","The content was changed, or a proxy delivers a broken file.","Somebody published your name outside."],"right":1,"act":"Do not delete the lock file. Compare with a second source first.","at":"03:31"}

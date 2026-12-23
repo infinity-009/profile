@@ -1,0 +1,1 @@
+{"to":"concepts/byte-budgets","name":"Estimating storage","see":"The table grows, and the number of rows does not.","choose":["Dead rows are not cleaned up, often because of one old open transaction.","The space is free inside the file and will be used again, but the file stays.","The entries are larger than you planned."],"right":0,"act":"Find and end it.","at":"01:37"}

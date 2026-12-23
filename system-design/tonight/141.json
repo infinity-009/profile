@@ -1,0 +1,1 @@
+{"to":"concepts/unbundling-the-database","name":"Unbundling the database","see":"The disk of the main database fills up, and the tables are not growing.","choose":["The page after saving reads from a copy.","Deletions are not passed on.","A slot of a consumer that is dead."],"right":2,"act":"Start it, or drop the slot and rebuild that copy. Then set a limit.","at":"02:26"}

@@ -1,0 +1,1 @@
+{"to":"concepts/isolation-tiers","name":"Sandboxes and isolation","see":"A run hangs although the time limit is over.","choose":["Output, <code>/tmp</code>, or old images.","A sandbox was used again.","Only the first process was ended, and its children live on."],"right":2,"act":"End the whole group, or the whole sandbox.","at":"02:45"}

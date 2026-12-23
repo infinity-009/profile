@@ -1,0 +1,1 @@
+{"to":"concepts/bandwidth-delay-product","name":"Bandwidth-delay product","see":"About 3 to 4 Mbps over an ocean, on any link.","choose":["No window scaling: 64 kB on the way.","The link was never the limit.","A little loss on a long path."],"right":0,"act":"Look for <code>wscale</code> in <code>ss -ti</code>. If it is missing, a firewall removes it.","at":"02:54"}

@@ -1,0 +1,24 @@
+const e="4c4646df53de",o=`def put_in(row: list[int], place: int, item: int) -> list[int]:
+    row.append(None)
+    for here in range(len(row) - 1, place, -1):
+        row[here] = row[here - 1]
+    row[place] = item
+    return row`,r=[[2,"One box more. Behind the list there is usually a free one, because Python keeps a few in reserve."],[3,"From the back to the front. The other way round, the first move would overwrite the next item before it has moved."],[4,"One step, however long the list is. Nobody searches for place 5: its address is the beginning plus 5 boxes."]],t=[3],n=[1,2,4,5,6],a=`def put_in(row: list[int], place: int, item: int) -> list[int]:
+    """SAY"""
+    # your code here
+`,l=["row","place","item"],s=`#: {plural(len(row), 'item')} stand side by side in memory. Put {item} {"in front of them all" if place == 0 else "after the last one" if place == len(row) else f"in at place {place}"}.
+def put_in(row: list[int], place: int, item: int) -> list[int]:
+    #= One box more. Behind the list there is usually a free one, because Python keeps a few in reserve.
+    #: Take one more box at the end. Nothing is in it yet.
+    row.append(None)
+    #= From the back to the front. The other way round, the first move would overwrite the next item before it has moved.
+    #+
+    for here in range(len(row) - 1, place, -1):
+        #= One step, however long the list is. Nobody searches for place 5: its address is the beginning plus 5 boxes.
+        #: Move {row[here]} one box over, from place {here - 1} to place {here}.
+        row[here] = row[here - 1]
+    #: What is left at place {place} is needed no more. Put {item} there.
+    row[place] = item
+    #: {f"{plural(len(row) - 1 - place, 'item')} had to move to make room for one." if place < len(row) - 1 else "Nothing had to move. At the end there is always room."}
+    return row
+`,i=[{args:[[12,5,31,8,27,19],0,40],answer:[40,12,5,31,8,27,19],error:null,steps:[{l:1,say:"6 items stand side by side in memory. Put 40 in front of them all.",v:{row:[12,5,31,8,27,19],place:0,item:40,'globals().get("here")':null}},{l:2,say:"Take one more box at the end. Nothing is in it yet.",v:{row:[12,5,31,8,27,19,null]}},{l:4,say:"Move 19 one box over, from place 5 to place 6.",ran:[3,4],v:{row:[12,5,31,8,27,19,19],'globals().get("here")':6},m:[["r","row",5],["w","row",6]],k:1},{l:4,say:"Move 27 one box over, from place 4 to place 5.",ran:[3,4],v:{row:[12,5,31,8,27,27,19],'globals().get("here")':5},m:[["r","row",4],["w","row",5]],k:2},{l:4,say:"Move 8 one box over, from place 3 to place 4.",ran:[3,4],v:{row:[12,5,31,8,8,27,19],'globals().get("here")':4},m:[["r","row",3],["w","row",4]],k:3},{l:4,say:"Move 31 one box over, from place 2 to place 3.",ran:[3,4],v:{row:[12,5,31,31,8,27,19],'globals().get("here")':3},m:[["r","row",2],["w","row",3]],k:4},{l:4,say:"Move 5 one box over, from place 1 to place 2.",ran:[3,4],v:{row:[12,5,5,31,8,27,19],'globals().get("here")':2},m:[["r","row",1],["w","row",2]],k:5},{l:4,say:"Move 12 one box over, from place 0 to place 1.",ran:[3,4],v:{row:[12,12,5,31,8,27,19],'globals().get("here")':1},m:[["r","row",0],["w","row",1]],k:6},{l:5,say:"What is left at place 0 is needed no more. Put 40 there.",ran:[3,5],v:{row:[40,12,5,31,8,27,19]},m:[["w","row",0]]},{l:6,say:"6 items had to move to make room for one.",ret:[40,12,5,31,8,27,19]}],count:6,whole:10},{name:"In the middle",args:[[12,5,31,8,27],3,40],answer:[12,5,31,40,8,27],error:null,steps:[{l:1,say:"5 items stand side by side in memory. Put 40 in at place 3.",v:{row:[12,5,31,8,27],place:3,item:40,'globals().get("here")':null}},{l:2,say:"Take one more box at the end. Nothing is in it yet.",v:{row:[12,5,31,8,27,null]}},{l:4,say:"Move 27 one box over, from place 4 to place 5.",ran:[3,4],v:{row:[12,5,31,8,27,27],'globals().get("here")':5},m:[["r","row",4],["w","row",5]],k:1},{l:4,say:"Move 8 one box over, from place 3 to place 4.",ran:[3,4],v:{row:[12,5,31,8,8,27],'globals().get("here")':4},m:[["r","row",3],["w","row",4]],k:2},{l:5,say:"What is left at place 3 is needed no more. Put 40 there.",ran:[3,5],v:{row:[12,5,31,40,8,27]},m:[["w","row",3]]},{l:6,say:"2 items had to move to make room for one.",ret:[12,5,31,40,8,27]}],count:2,whole:6},{name:"At the end",args:[[12,5,31,8],4,40],answer:[12,5,31,8,40],error:null,steps:[{l:1,say:"4 items stand side by side in memory. Put 40 after the last one.",v:{row:[12,5,31,8],place:4,item:40,'globals().get("here")':null}},{l:2,say:"Take one more box at the end. Nothing is in it yet.",v:{row:[12,5,31,8,null]}},{l:5,say:"What is left at place 4 is needed no more. Put 40 there.",ran:[3,5],v:{row:[12,5,31,8,40]},m:[["w","row",4]]},{l:6,say:"Nothing had to move. At the end there is always room.",ret:[12,5,31,8,40]}],count:0,whole:4}],h={made:e,code:o,notes:r,counted:t,said:n,stub:a,params:l,source:s,runs:i};export{o as code,t as counted,h as default,e as made,r as notes,l as params,i as runs,n as said,s as source,a as stub};

@@ -1,0 +1,1 @@
+{"to":"concepts/leader-election","name":"Leader election","see":"Two leaders after a network fault.","choose":["The rule counts who can be reached, or there are only two nodes.","The old leader was in the middle of it.","The old leader stopped without giving the lease back."],"right":0,"act":"A majority of all, or a third voter.","at":"04:40"}

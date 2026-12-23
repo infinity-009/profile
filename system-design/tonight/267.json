@@ -1,0 +1,1 @@
+{"to":"concepts/compression-techniques","name":"Database compression","see":"The table hardly gets smaller.","choose":["One column of random ids, or a long text, is most of it.","A heavy codec on data that is read all day.","Encrypted data has no patterns."],"right":0,"act":"Look at the size of each column, and work on that one.","at":"02:16"}

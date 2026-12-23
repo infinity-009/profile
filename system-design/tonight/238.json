@@ -1,0 +1,1 @@
+{"to":"concepts/cache-coherence-across-replicas","name":"Cache coherence","see":"The value changes back and forth at each reload.","choose":["Values that change all the time are in the local caches.","The local cache has no maximum size, times 8 processes.","Local copies with different ages."],"right":2,"act":"A shorter lifetime, or messages.","at":"02:56"}

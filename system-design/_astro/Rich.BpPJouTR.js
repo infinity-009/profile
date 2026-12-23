@@ -1,0 +1,1 @@
+import{j as r}from"./jsx-runtime.D_zvdyIk.js";function c({text:i}){return i.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((t,e)=>t[0]==="`"&&t.length>1?r.jsx("code",{children:t.slice(1,-1)},e):t.startsWith("**")&&t.length>4?r.jsx("strong",{children:t.slice(2,-2)},e):t)}export{c as R};

@@ -1,0 +1,1 @@
+const e="8efb6eb61381",r=400,n=[{name:"No words",args:[[],"a"],want:[]},{name:"The letters are a whole word",args:[["on","once","one"],"on"],want:["on","once","one"]},{name:"Longer than every word",args:[["on"],"once"],want:[]}],o=[],a=null,t={made:e,agreed:400,edges:n,wrong:o,race:a};export{r as agreed,t as default,n as edges,e as made,a as race,o as wrong};

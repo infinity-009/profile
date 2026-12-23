@@ -1,0 +1,1 @@
+{"to":"tech/kafka","name":"Kafka","see":"Data arrives later every day.","choose":["The old way of sharing out partitions, where all stop.","The readers are slower than the writers.","A key with a giant in it, for example your largest customer."],"right":1,"act":"The group. <code>LAG</code> grows in all partitions.","at":"04:52"}

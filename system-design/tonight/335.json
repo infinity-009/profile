@@ -1,0 +1,1 @@
+{"to":"concepts/quorums","name":"Quorums","see":"A cluster of three stops when one dies.","choose":["Two writes at once, and a clock that runs ahead gave the higher version.","One was already dead for weeks, and nobody saw it.","Each half counts only the members it can see."],"right":1,"act":"An alarm for each missing member, not only for “no majority”","at":"02:25"}

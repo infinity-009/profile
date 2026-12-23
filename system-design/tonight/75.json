@@ -1,0 +1,1 @@
+{"to":"concepts/mcp-server-design-and-tool-budgets","name":"MCP servers and tool budgets","see":"The wrong “search” is called.","choose":["The server keeps state in memory.","The state has expired.","Several servers have a tool with that name."],"right":2,"act":"A prefix with the server’s name, given by the client.","at":"03:46"}

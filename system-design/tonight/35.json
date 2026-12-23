@@ -1,0 +1,1 @@
+{"to":"concepts/webhooks","name":"Webhooks","see":"Every signature is wrong since the last release.","choose":["You send webhooks, and a customer registered a private address.","Something reads the body before you and writes it anew.","You do the work before you answer."],"right":1,"act":"Verify the raw bytes, before any JSON parsing.","at":"02:58"}

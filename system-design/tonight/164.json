@@ -1,0 +1,1 @@
+{"to":"concepts/rebalancing-cost","name":"Rebalancing","see":"All requests get slower as soon as the move starts.","choose":["The old copies are still there.","No limit, or one that is too high for this hour.","The position was noted after the copy began, or the old machine still accepted writes."],"right":1,"act":"Lower it now. You can change it while it runs.","at":"01:57"}

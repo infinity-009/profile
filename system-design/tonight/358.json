@@ -1,0 +1,1 @@
+{"to":"concepts/crdts-and-operational-transform","name":"CRDTs and operational transform","see":"Deleted things come back.","choose":["The whole record is one value.","The removal is only a gap in a list.","A merge cannot keep a limit."],"right":1,"act":"Keep a mark for each removal, by id.","at":"03:18"}

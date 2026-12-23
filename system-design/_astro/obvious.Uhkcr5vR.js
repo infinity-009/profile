@@ -1,0 +1,18 @@
+const e="4f2769632f86",t=`def turn_round(first: ListNode | None) -> ListNode | None:
+    if first is None:
+        return None
+    last = first
+    while last.next:
+        last = last.next
+    here = last
+    while here is not first:
+        before = first
+        while before.next is not here:
+            before = before.next
+        here.next = before
+        here = before
+    first.next = None
+    return last`,n=[],o=[4,6,9,11],r=[1,4,6,9,11,12,14,15],a=`def turn_round(first: ListNode | None) -> ListNode | None:
+    """SAY"""
+    # your code here
+`,s=["first"],l=[{args:[[14,3,22,8,17]],answer:[17,8,22,3,14],error:null,steps:[{l:1,say:"Every card must name the door before it. The cards do not say which door that is, so go and look.",v:{first:{"@":1}},n:{1:["ListNode",{val:14,next:{"@":2}}],2:["ListNode",{val:3,next:{"@":3}}],3:["ListNode",{val:22,next:{"@":4}}],4:["ListNode",{val:8,next:{"@":5}}],5:["ListNode",{val:17,next:null}]}},{l:4,say:"Walk to the end first. Begin at 14.",ran:[2,4],v:{last:{"@":1}},k:1},{l:6,say:"On to 3.",ran:[5,6],v:{last:{"@":2}},m:[["r","@1","next"],["r","@1","next"]],k:2},{l:6,say:"On to 22.",ran:[5,6],v:{last:{"@":3}},m:[["r","@2","next"],["r","@2","next"]],k:3},{l:6,say:"On to 8.",ran:[5,6],v:{last:{"@":4}},m:[["r","@3","next"],["r","@3","next"]],k:4},{l:6,say:"On to 17.",ran:[5,6],v:{last:{"@":5}},m:[["r","@4","next"],["r","@4","next"]],k:5},{l:9,say:"Which door leads to 17? Go back to 14 and look for it.",ran:[5,7,8,9],v:{before:{"@":1},here:{"@":5}},m:[["r","@5","next"]],k:6},{l:11,say:"Not that one. On to 3.",ran:[10,11],v:{before:{"@":2}},m:[["r","@1","next"],["r","@1","next"]],k:7},{l:11,say:"Not that one. On to 22.",ran:[10,11],v:{before:{"@":3}},m:[["r","@2","next"],["r","@2","next"]],k:8},{l:11,say:"Not that one. On to 8.",ran:[10,11],v:{before:{"@":4}},m:[["r","@3","next"],["r","@3","next"]],k:9},{l:12,say:"The card on 8 says 17, so 8 comes before it. Write that on the card of 17.",ran:[10,12],n:{5:["ListNode",{val:17,next:{"@":4}}]},m:[["r","@4","next"],["w","@5","next"]]},{l:9,say:"Which door leads to 8? Go back to 14 and look for it.",ran:[13,8,9],v:{before:{"@":1},here:{"@":4}},k:10},{l:11,say:"Not that one. On to 3.",ran:[10,11],v:{before:{"@":2}},m:[["r","@1","next"],["r","@1","next"]],k:11},{l:11,say:"Not that one. On to 22.",ran:[10,11],v:{before:{"@":3}},m:[["r","@2","next"],["r","@2","next"]],k:12},{l:12,say:"The card on 22 says 8, so 22 comes before it. Write that on the card of 8.",ran:[10,12],n:{4:["ListNode",{val:8,next:{"@":3}}]},m:[["r","@3","next"],["w","@4","next"]]},{l:9,say:"Which door leads to 22? Go back to 14 and look for it.",ran:[13,8,9],v:{before:{"@":1},here:{"@":3}},k:13},{l:11,say:"Not that one. On to 3.",ran:[10,11],v:{before:{"@":2}},m:[["r","@1","next"],["r","@1","next"]],k:14},{l:12,say:"The card on 3 says 22, so 3 comes before it. Write that on the card of 22.",ran:[10,12],n:{3:["ListNode",{val:22,next:{"@":2}}]},m:[["r","@2","next"],["w","@3","next"]]},{l:9,say:"Which door leads to 3? Go back to 14 and look for it.",ran:[13,8,9],v:{before:{"@":1},here:{"@":2}},k:15},{l:12,say:"The card on 14 says 3, so 14 comes before it. Write that on the card of 3.",ran:[10,12],n:{2:["ListNode",{val:3,next:{"@":1}}]},m:[["r","@1","next"],["w","@2","next"]]},{l:14,say:"Nothing comes before 14, so its card says None.",ran:[13,8,14],v:{here:{"@":1}},n:{1:["ListNode",{val:14,next:null}]},m:[["w","@1","next"]]},{l:15,say:"The way back begins at 17: 17, 8, 22, 3 and 14.",ret:{"@":5}}],count:15,whole:22}],i={made:e,code:t,notes:n,counted:o,said:r,stub:a,params:s,runs:l};export{t as code,o as counted,i as default,e as made,n as notes,s as params,l as runs,r as said,a as stub};

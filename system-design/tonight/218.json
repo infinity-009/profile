@@ -1,0 +1,1 @@
+{"to":"concepts/kv-cache","name":"KV cache","see":"“out of memory” when the server starts.","choose":["Requests are spread at random.","Weights and the longest allowed length do not fit together.","Preemption, the cache ran over."],"right":1,"act":"A lower <code>max-model-len</code>, fewer bits, or another card.","at":"02:15"}

@@ -1,0 +1,1 @@
+{"to":"concepts/cache-writing-strategies","name":"Cache writing strategies","see":"A change is saved, and one page still shows the old value.","choose":["One program writes without touching the cache.","A batch was written twice.","Updates of the cache overtake each other."],"right":0,"act":"Let all writes go through one function or one service.","at":"02:52"}

@@ -1,0 +1,1 @@
+{"to":"concepts/low-latency-engineering","name":"Low-latency engineering","see":"More threads, the same total, all cores at 100%.","choose":["Several threads write to one cache line.","The network code collects small packets.","Garbage collection, or a timer job."],"right":0,"act":"<code>perf c2c</code>, then padding, or one counter for each thread.","at":"02:30"}

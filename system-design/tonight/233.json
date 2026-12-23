@@ -1,0 +1,1 @@
+{"to":"concepts/ssrf-csrf-xss","name":"SSRF, CSRF and XSS","see":"Angle brackets or bold text in somebody’s name.","choose":["Somebody tries SSRF, or it already works.","The CSRF token belongs to an old session.","An output that does not escape."],"right":2,"act":"Escape there, then search for the same way around everywhere.","at":"01:15"}

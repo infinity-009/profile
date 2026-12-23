@@ -1,0 +1,1 @@
+{"to":"concepts/bloom-filters","name":"Bloom filter","see":"After a restart nearly everything is “not there”","choose":["The hash function starts with another random value each time.","A search for a range, or by a part of the key.","Too many bits for each key, or billions of small keys."],"right":0,"act":"A fixed hash, such as xxHash or BLAKE2.","at":"01:32"}

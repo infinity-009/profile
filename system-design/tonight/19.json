@@ -1,0 +1,1 @@
+{"to":"concepts/pii-classification-tokenisation","name":"PII and tokenisation","see":"A full account number in the log.","choose":["A copy of production.","“5010 4471” and “50104471” were treated as different.","Somebody logs the whole request."],"right":2,"act":"A list of fields that may be logged, and the <code>Secret</code> type.","at":"04:16"}

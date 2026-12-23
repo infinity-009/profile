@@ -1,0 +1,1 @@
+{"to":"concepts/metric-cardinality","name":"Metric cardinality","see":"The memory of the metrics server jumps after a release.","choose":["One query adds up hundreds of thousands of series.","The text contains an id or a time.","A new label with an id or a raw path."],"right":2,"act":"Find it with <code>topk</code>, drop it, then repair the code.","at":"02:17"}

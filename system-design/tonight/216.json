@@ -1,0 +1,1 @@
+{"to":"concepts/schema-migration-expand-contract","name":"Schema migrations","see":"“column does not exist”, only during the release.","choose":["A job that runs once a month still read the old column.","Each copied row left an old version behind.","A rename or a drop in the same release as the code."],"right":2,"act":"Put the old column back, then do it in steps.","at":"01:59"}

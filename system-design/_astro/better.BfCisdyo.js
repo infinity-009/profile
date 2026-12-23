@@ -1,0 +1,36 @@
+const e="dd477d36ee22",t=`def all_closed(marks: str) -> bool:
+    partner = {')': '(', ']': '[', '}': '{'}
+    pile = []
+    for mark in marks:
+        if mark in partner:
+            if not pile or pile[-1] != partner[mark]:
+                return False
+            pile.pop()
+        else:
+            pile.append(mark)
+    return not pile`,o=[[2,"From each closing mark to the opening mark that it belongs to."],[3,"A Python list that is only touched at its end. `append` puts something on top and `pop` takes the top off. In an interview, call it a stack."],[6,"There are two ways to fail. Ask first whether anything is open at all, because an empty pile has no top."],[11,"A box that is still on the pile was never closed."]],s=[4],a=[1,6,8,10,11],r=`def all_closed(marks: str) -> bool:
+    """SAY"""
+    # your code here
+`,n=["marks"],l=`#: Read the marks once, from left to right. The pile will hold the boxes that are open.
+def all_closed(marks: str) -> bool:
+    #= From each closing mark to the opening mark that it belongs to.
+    partner = {')': '(', ']': '[', '}': '{'}
+    #= A Python list that is only touched at its end. \`append\` puts something on top and \`pop\` takes the top off. In an interview, call it a stack.
+    pile = []
+    #+
+    for mark in marks:
+        if mark in partner:
+            #= There are two ways to fail. Ask first whether anything is open at all, because an empty pile has no top.
+            #yes: \`{mark}\` closes a box, but {f"the box on top is \`{pile[-1]}\`, and that one is still open. This order is impossible" if pile else "no box is open. This cannot be right"}.
+            #no: \`{mark}\` closes a box. On top lies \`{pile[-1]}\`, and the two belong together.
+            if not pile or pile[-1] != partner[mark]:
+                return False
+            #: That box is closed, so take it off the pile. {f"Now \`{pile[-1]}\` is on top again." if pile else "The pile is empty."}
+            pile.pop()
+        else:
+            #: \`{mark}\` opens a box. It goes on top, because it must be closed before all the others.
+            pile.append(mark)
+    #= A box that is still on the pile was never closed.
+    #: The marks have ended, and {"the pile is empty. Every box was closed" if returned else f"{plural(len(pile), 'box is', 'boxes are')} still open"}.
+    return not pile
+`,i=[{args:["([{}()])"],answer:!0,error:null,steps:[{l:1,say:"Read the marks once, from left to right. The pile will hold the boxes that are open.",v:{marks:"([{}()])"}},{l:10,say:"`(` opens a box. It goes on top, because it must be closed before all the others.",ran:[2,3,4,5,10],v:{pile:["("],partner:{"%":[[")","("],["]","["],["}","{"]]}},m:[["r","marks",0],["m","partner","("]],k:1},{l:10,say:"`[` opens a box. It goes on top, because it must be closed before all the others.",ran:[4,5,10],v:{pile:["(","["]},m:[["r","marks",1],["m","partner","["]],k:2},{l:10,say:"`{` opens a box. It goes on top, because it must be closed before all the others.",ran:[4,5,10],v:{pile:["(","[","{"]},m:[["r","marks",2],["m","partner","{"]],k:3},{l:6,say:"`}` closes a box. On top lies `{`, and the two belong together.",ran:[4,5,6],m:[["r","marks",3],["r","partner","}"],["r","pile",2],["r","partner","}"]],k:4},{l:8,say:"That box is closed, so take it off the pile. Now `[` is on top again.",v:{pile:["(","["]}},{l:10,say:"`(` opens a box. It goes on top, because it must be closed before all the others.",ran:[4,5,10],v:{pile:["(","[","("]},m:[["r","marks",4],["m","partner","("]],k:5},{l:6,say:"`)` closes a box. On top lies `(`, and the two belong together.",ran:[4,5,6],m:[["r","marks",5],["r","partner",")"],["r","pile",2],["r","partner",")"]],k:6},{l:8,say:"That box is closed, so take it off the pile. Now `[` is on top again.",v:{pile:["(","["]}},{l:6,say:"`]` closes a box. On top lies `[`, and the two belong together.",ran:[4,5,6],m:[["r","marks",6],["r","partner","]"],["r","pile",1],["r","partner","]"]],k:7},{l:8,say:"That box is closed, so take it off the pile. Now `(` is on top again.",v:{pile:["("]}},{l:6,say:"`)` closes a box. On top lies `(`, and the two belong together.",ran:[4,5,6],m:[["r","marks",7],["r","partner",")"],["r","pile",0],["r","partner",")"]],k:8},{l:8,say:"That box is closed, so take it off the pile. The pile is empty.",v:{pile:[]}},{l:11,say:"The marks have ended, and the pile is empty. Every box was closed.",ran:[4,11],ret:!0}],count:8,whole:14},{name:"Crossed lids",args:["{([)]}"],answer:!1,error:null,steps:[{l:1,say:"Read the marks once, from left to right. The pile will hold the boxes that are open.",v:{marks:"{([)]}"}},{l:10,say:"`{` opens a box. It goes on top, because it must be closed before all the others.",ran:[2,3,4,5,10],v:{pile:["{"],partner:{"%":[[")","("],["]","["],["}","{"]]}},m:[["r","marks",0],["m","partner","{"]],k:1},{l:10,say:"`(` opens a box. It goes on top, because it must be closed before all the others.",ran:[4,5,10],v:{pile:["{","("]},m:[["r","marks",1],["m","partner","("]],k:2},{l:10,say:"`[` opens a box. It goes on top, because it must be closed before all the others.",ran:[4,5,10],v:{pile:["{","(","["]},m:[["r","marks",2],["m","partner","["]],k:3},{l:6,say:"`)` closes a box, but the box on top is `[`, and that one is still open. This order is impossible.",ran:[4,5,6],m:[["r","marks",3],["r","partner",")"],["r","pile",2],["r","partner",")"]],k:4}],count:4,whole:5},{name:"Never closed",args:["[()"],answer:!1,error:null,steps:[{l:1,say:"Read the marks once, from left to right. The pile will hold the boxes that are open.",v:{marks:"[()"}},{l:10,say:"`[` opens a box. It goes on top, because it must be closed before all the others.",ran:[2,3,4,5,10],v:{pile:["["],partner:{"%":[[")","("],["]","["],["}","{"]]}},m:[["r","marks",0],["m","partner","["]],k:1},{l:10,say:"`(` opens a box. It goes on top, because it must be closed before all the others.",ran:[4,5,10],v:{pile:["[","("]},m:[["r","marks",1],["m","partner","("]],k:2},{l:6,say:"`)` closes a box. On top lies `(`, and the two belong together.",ran:[4,5,6],m:[["r","marks",2],["r","partner",")"],["r","pile",1],["r","partner",")"]],k:3},{l:8,say:"That box is closed, so take it off the pile. Now `[` is on top again.",v:{pile:["["]}},{l:11,say:"The marks have ended, and 1 box is still open.",ran:[4,11],ret:!1}],count:3,whole:6},{name:"Nothing to close",args:["()}"],answer:!1,error:null,steps:[{l:1,say:"Read the marks once, from left to right. The pile will hold the boxes that are open.",v:{marks:"()}"}},{l:10,say:"`(` opens a box. It goes on top, because it must be closed before all the others.",ran:[2,3,4,5,10],v:{pile:["("],partner:{"%":[[")","("],["]","["],["}","{"]]}},m:[["r","marks",0],["m","partner","("]],k:1},{l:6,say:"`)` closes a box. On top lies `(`, and the two belong together.",ran:[4,5,6],m:[["r","marks",1],["r","partner",")"],["r","pile",0],["r","partner",")"]],k:2},{l:8,say:"That box is closed, so take it off the pile. The pile is empty.",v:{pile:[]}},{l:6,say:"`}` closes a box, but no box is open. This cannot be right.",ran:[4,5,6],m:[["r","marks",2],["r","partner","}"]],k:3}],count:3,whole:5}],p={made:e,code:t,notes:o,counted:s,said:a,stub:r,params:n,source:l,runs:i};export{t as code,s as counted,p as default,e as made,o as notes,n as params,i as runs,a as said,l as source,r as stub};

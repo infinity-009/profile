@@ -1,0 +1,1 @@
+{"to":"concepts/rendezvous-hashing","name":"Rendezvous hashing","see":"After every release all caches are cold.","choose":["The weight was multiplied with the hash.","Hundreds of hashes for each request.","The names of the servers change."],"right":2,"act":"Names that stay the same.","at":"04:41"}

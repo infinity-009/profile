@@ -1,0 +1,1 @@
+{"to":"concepts/caching-granularity","name":"What to cache (granularity)","see":"Somebody sees data that their role may not see.","choose":["The role is missing in the key.","50 single reads in a loop.","A few very large entries that are read all the time."],"right":0,"act":"Put it in, delete all pieces of that kind, find out who saw it.","at":"04:19"}

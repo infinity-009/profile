@@ -1,0 +1,1 @@
+{"to":"concepts/cost-of-observability","name":"Cost of observability","see":"The log bill doubles overnight.","choose":["Nobody multiplies back.","Each service decides for itself.","Debug level left on, or a loop that logs each item."],"right":2,"act":"Find the loudest line, and set a limit for each service.","at":"01:03"}

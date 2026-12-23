@@ -1,0 +1,16 @@
+const o="80a50599fde6",e=`def without_tricks(companies: list, deals: list) -> dict:
+    above = {c: c for c in companies}
+
+    def top(c: str) -> str:
+        while above[c] != c:
+            c = above[c]
+        return c
+
+    for a, b in deals:
+        boss, other = top(b), top(a)
+        if boss != other:
+            above[other] = boss
+    return above`,a=[],t=[6],r=[1,6,12,13],n=`def without_tricks(companies: list, deals: list) -> dict:
+    """SAY"""
+    # your code here
+`,b=["companies","deals"],s=[{args:[["A","B","C","D","E"],[["A","B"],["A","C"],["A","D"],["A","E"]]],answer:{A:"B",B:"C",C:"D",D:"E",E:"E"},error:null,calls:[{label:"without_tricks()",born:0,done:11,ret:{"%":[["A","B"],["B","C"],["C","D"],["D","E"],["E","E"]]},f:"without_tricks"},{label:"top(B)",born:1,up:0,done:1,ret:"B",args:{c:"B"},f:"top"},{label:"top(A)",born:1,up:0,done:1,ret:"A",args:{c:"A"},f:"top"},{label:"top(C)",born:2,up:0,done:2,ret:"C",args:{c:"C"},f:"top"},{label:"top(A)",born:2,up:0,done:3,ret:"B",args:{c:"A"},f:"top",again:2},{label:"top(D)",born:4,up:0,done:4,ret:"D",args:{c:"D"},f:"top"},{label:"top(A)",born:4,up:0,done:6,ret:"C",args:{c:"A"},f:"top",again:2},{label:"top(E)",born:7,up:0,done:7,ret:"E",args:{c:"E"},f:"top"},{label:"top(A)",born:7,up:0,done:10,ret:"D",args:{c:"A"},f:"top",again:2}],steps:[{l:1,say:"The same idea without the two tricks. The top of `a` always goes under the top of `b`, and nobody remembers an answer."},{l:12,say:"`A` goes under `B`, with everybody below it.",ran:[2,4,9,4,5,7,4,5,7,10,11,12],v:{above:{"%":[["A","B"],["B","B"],["C","C"],["D","D"],["E","E"]]},a:"A",b:"B"},m:[["r","above","B"],["r","above","A"],["w","above","A"]]},{l:6,say:"Go up to `B`. Nobody is above it.",ran:[9,4,5,7,4,5,6],v:{b:"C"},m:[["r","above","C"],["r","above","A"],["r","above","A"]],c:4,k:1},{l:12,say:"`B` goes under `C`, with everybody below it.",ran:[5,7,10,11,12],v:{above:{"%":[["A","B"],["B","C"],["C","C"],["D","D"],["E","E"]]}},m:[["r","above","B"],["w","above","B"]]},{l:6,say:"Go up to `B`. Somebody is above it, so go on.",ran:[9,4,5,7,4,5,6],v:{b:"D"},m:[["r","above","D"],["r","above","A"],["r","above","A"]],c:6,k:2},{l:6,say:"Go up to `C`. Nobody is above it.",ran:[5,6],m:[["r","above","B"],["r","above","B"]],c:6,k:3},{l:12,say:"`C` goes under `D`, with everybody below it.",ran:[5,7,10,11,12],v:{above:{"%":[["A","B"],["B","C"],["C","D"],["D","D"],["E","E"]]}},m:[["r","above","C"],["w","above","C"]]},{l:6,say:"Go up to `B`. Somebody is above it, so go on.",ran:[9,4,5,7,4,5,6],v:{b:"E"},m:[["r","above","E"],["r","above","A"],["r","above","A"]],c:8,k:4},{l:6,say:"Go up to `C`. Somebody is above it, so go on.",ran:[5,6],m:[["r","above","B"],["r","above","B"]],c:8,k:5},{l:6,say:"Go up to `D`. Nobody is above it.",ran:[5,6],m:[["r","above","C"],["r","above","C"]],c:8,k:6},{l:12,say:"`D` goes under `E`, with everybody below it.",ran:[5,7,10,11,12],v:{above:{"%":[["A","B"],["B","C"],["C","D"],["D","E"],["E","E"]]}},m:[["r","above","D"],["w","above","D"]]},{l:13,say:"One long chain. The one at the bottom has to ask everybody else.",ran:[9,13],ret:{"%":[["A","B"],["B","C"],["C","D"],["D","E"],["E","E"]]}}],count:6,whole:12}],l={made:o,code:e,notes:a,counted:t,said:r,stub:n,params:b,runs:s};export{e as code,t as counted,l as default,o as made,a as notes,b as params,s as runs,r as said,n as stub};

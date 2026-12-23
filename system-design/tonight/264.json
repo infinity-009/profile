@@ -1,0 +1,1 @@
+{"to":"concepts/clock-skew","name":"Clock skew","see":"A saved change is gone, and there is no error.","choose":["NTP is blocked by a firewall, or the virtual machine was paused.","Last write wins, and the other machine’s clock is fast.","The delete has an earlier timestamp than the insert."],"right":1,"act":"One writer per row, or a version.","at":"02:52"}

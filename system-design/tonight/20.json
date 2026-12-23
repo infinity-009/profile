@@ -1,0 +1,1 @@
+{"to":"concepts/kubernetes-reconciliation","name":"K8s reconciliation","see":"<code>ImagePullBackOff</code>.","choose":["A loop or a pipeline has put the file back.","The readiness check fails, or the labels do not match the Service.","The image name is wrong, or the machine may not read the registry."],"right":2,"act":"Try the exact name, check the access.","at":"04:43"}

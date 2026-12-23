@@ -1,0 +1,8 @@
+const n="422e0a741470",e=`def ways(n: int) -> int:
+    known = {0: 1, 1: 1}
+    for step in range(2, n + 1):
+        known[step] = known[step - 1] + known[step - 2]
+    return known[n]`,o=[],t=[4],s=[1,2,4,5],a=`def ways(n: int) -> int:
+    """SAY"""
+    # your code here
+`,w=["n"],r=[{args:[5],answer:8,error:null,steps:[{l:1,say:"5 steps once more. Nobody asks anything now. Begin at the street, and fill in the way up.",v:{n:5}},{l:2,say:"The street and step 1 have 1 way each. These two are given.",v:{known:{"%":[[0,1],[1,1]]}}},{l:4,say:"Step 2: 1 from the step below and 1 from two below. That makes 2.",ran:[3,4],v:{known:{"%":[[0,1],[1,1],[2,2]]},step:2},m:[["r","known",1],["r","known",0],["w","known",2]],k:1},{l:4,say:"Step 3: 2 from the step below and 1 from two below. That makes 3.",ran:[3,4],v:{known:{"%":[[0,1],[1,1],[2,2],[3,3]]},step:3},m:[["r","known",2],["r","known",1],["w","known",3]],k:2},{l:4,say:"Step 4: 3 from the step below and 2 from two below. That makes 5.",ran:[3,4],v:{known:{"%":[[0,1],[1,1],[2,2],[3,3],[4,5]]},step:4},m:[["r","known",3],["r","known",2],["w","known",4]],k:3},{l:4,say:"Step 5: 5 from the step below and 3 from two below. That makes 8.",ran:[3,4],v:{known:{"%":[[0,1],[1,1],[2,2],[3,3],[4,5],[5,8]]},step:5},m:[["r","known",4],["r","known",3],["w","known",5]],k:4},{l:5,say:"The same answer, 8, and nothing had to wait for anything.",ran:[3,5],m:[["r","known",5]],ret:8}],count:4,whole:7}],k={made:n,code:e,notes:o,counted:t,said:s,stub:a,params:w,runs:r};export{e as code,t as counted,k as default,n as made,o as notes,w as params,r as runs,s as said,a as stub};

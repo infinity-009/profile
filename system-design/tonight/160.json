@@ -1,0 +1,1 @@
+{"to":"concepts/event-loops-and-c10k","name":"Event loops and C10K","see":"All requests get slow at the same moment, then it is over.","choose":["There is only one loop.","Each connection counts as a file, and the limit is 1,024.","One call held the loop."],"right":2,"act":"Look at the lag, take a profile, move that call away.","at":"02:38"}

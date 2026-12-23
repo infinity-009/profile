@@ -1,0 +1,1 @@
+{"to":"concepts/autoscaling","name":"Autoscaling","see":"The number of pods never changes.","choose":["The bottleneck is somewhere else, often the database.","No <code>requests</code> for the CPU, or the metric is missing.","CPU at 100% cannot show how much is missing."],"right":1,"act":"Read <code>kubectl describe hpa</code>, it tells you.","at":"04:45"}

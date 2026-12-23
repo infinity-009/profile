@@ -1,0 +1,1 @@
+const e={now:{name:"December 2026",reads:[.1,2,8],who:"GPT-6 Luna, GPT-6.2 Sol and GPT-6.3 Astra; Claude Haiku 5.5, Sonnet 5.6 and Fable 5.2"},before:{name:"November 2025",reads:[1,3,5],who:"Claude Haiku 4.5, Sonnet 4.5 and Opus 4.5"}},a=5,n={read:1e3,written:200};export{e as L,n as Q,a as W};

@@ -1,0 +1,1 @@
+{"to":"concepts/containers-vs-vms","name":"Containers vs VMs","see":"Killed with exit code 137.","choose":["Over its own memory limit.","The program counts the processors of the machine.","A shell is number 1 and does not pass the signal on."],"right":0,"act":"Set heap and workers for the box and not for the machine, or raise the limit.","at":"04:47"}

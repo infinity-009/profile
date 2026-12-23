@@ -1,0 +1,1 @@
+{"to":"concepts/range-vs-hash-partitioning","name":"Range vs hash partitioning","see":"One partition is hot, and tomorrow it is another one.","choose":["Thousands of partitions, and the query does not say which.","The time, or an id that counts up, is first in the key.","The key is hashed as a whole."],"right":1,"act":"Put the customer or device in front.","at":"04:52"}

@@ -1,0 +1,1 @@
+{"to":"concepts/peer-to-peer-vs-client-server","name":"Peer-to-peer or client-server","see":"The relay costs a lot.","choose":["The last piece was with somebody who left.","Each write needs a majority of all.","The direct way is never tried, or UDP is blocked."],"right":2,"act":"Log the way of each connection, and why.","at":"03:35"}

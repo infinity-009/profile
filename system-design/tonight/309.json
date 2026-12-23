@@ -1,0 +1,1 @@
+{"to":"concepts/scheduled-jobs","name":"Scheduled jobs","see":"A job has not run for weeks.","choose":["The job ran before its data was there.","Two servers have the same plan, or a takeover came at the wrong moment.","The schedule was lost with a new server or a pause that nobody ended."],"right":2,"act":"An alarm from silence, outside of the scheduler.","at":"04:04"}

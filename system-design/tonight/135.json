@@ -1,0 +1,1 @@
+{"to":"concepts/load-shedding","name":"Load shedding","see":"Response times are fine, and customers say “error”","choose":["The limit was measured on another machine or before a change.","Refused requests are not counted anywhere.","Everybody refused comes back at the same time."],"right":1,"act":"A metric for refusals, for each level and route.","at":"04:35"}

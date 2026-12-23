@@ -1,0 +1,1 @@
+{"to":"concepts/layered-hexagonal-clean","name":"Layered, hexagonal, clean","see":"All tests are green, and production fails.","choose":["The fake behaves differently from the database.","Nobody guards the border.","Too many rings for a part without rules."],"right":0,"act":"The same tests for both adapters.","at":"04:19"}

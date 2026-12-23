@@ -1,0 +1,1 @@
+{"to":"concepts/when-to-split","name":"When to split into microservices","see":"The page is down more often since the split.","choose":["Step 3 was skipped.","Every service is needed for every request.","No common id in the logs."],"right":1,"act":"Make some optional, put others behind a queue.","at":"01:22"}

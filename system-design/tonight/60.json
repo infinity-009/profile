@@ -1,0 +1,1 @@
+{"to":"concepts/service-discovery","name":"Service discovery","see":"Some 502 or “connection refused” during each release.","choose":["Copies stop before the news has arrived.","Old connections stay open for hours.","A DNS answer is kept for ever, or a connection pool never closes."],"right":0,"act":"Leave the list, wait, then stop.","at":"02:22"}

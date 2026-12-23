@@ -1,0 +1,1 @@
+{"to":"concepts/tls-termination","name":"TLS termination","see":"Browsers are happy, some programs and phones are not.","choose":["The intermediate certificate is missing. Browsers often find it themselves.","The client or the proxy sends no SNI.","The program does not know that the user has HTTPS, and redirects again."],"right":0,"act":"Send the full chain.","at":"01:44"}

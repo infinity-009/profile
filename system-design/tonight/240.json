@@ -1,0 +1,1 @@
+{"to":"concepts/content-defined-chunking","name":"Content-defined chunking","see":"The backup grows by the full size every night.","choose":["The files are compressed or encrypted before they come.","Too many small pieces.","The pieces are still used, or nobody has run the cleaner."],"right":0,"act":"Back up the original files, and let the store compress.","at":"01:40"}

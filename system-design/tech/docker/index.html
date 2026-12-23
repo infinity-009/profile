@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Docker | System Design, Visually</title><meta name="description" content="Most projects have a Dockerfile that somebody copied years ago. After this page you can write one that builds in seconds and stops without losing a request, and you know what to look at when a container dies with the number 137."><meta property="og:title" content="Docker"><meta property="og:description" content="Most projects have a Dockerfile that somebody copied years ago. After this page you can write one that builds in seconds and stops without losing a request, and you know what to look at when a container dies with the number 137."><meta property="og:image" content="https://www.mallikarjunreddy.com/system-design/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="color-scheme" content="light dark"><link rel="preload" as="font" type="font/woff2" href="/system-design/_astro/instrument-sans-latin-wght-normal.BbzFLZTg.woff2" crossorigin><link rel="icon" type="image/svg+xml" href="/system-design/favicon.svg"><script>
+      // Before the first paint, so the page never flashes the wrong theme. ?theme=dark wins for one visit only.
+      document.documentElement.dataset.js = '';
+      try {
+        const q = new URLSearchParams(location.search).get('theme');
+        const t = q === 'dark' || q === 'light' ? q : localStorage.getItem('theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script><link rel="stylesheet" href="/system-design/_astro/_slug_.ByAKqUef.css">
+<link rel="stylesheet" href="/system-design/_astro/_slug_.C-YcdleM.css">
+<link rel="stylesheet" href="/system-design/_astro/_slug_.BO911idg.css"><script type="module" src="/system-design/_astro/page.DzuP52XJ.js"></script></head> <body> <a class="skip" href="#main">Skip to the page</a> <header class="topbar"> <a class="home-mark" href="/system-design/"> <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 23h8L22 9h8" fill="none" stroke="currentColor" stroke-width="2.8"></path><circle cx="16" cy="16" r="4.4" fill="var(--paper)" stroke="currentColor" stroke-width="2.8"></circle></svg>
+System Design
+</a>  <button class="bar-button for-menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="places">Menu</button> <div class="places" id="places"> <nav aria-label="Main"> <a href="/system-design/start">Start</a><a href="/system-design/systems">Systems</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/concepts">Lessons</a><a href="/system-design/tech" aria-current="true">Tools</a><a href="/system-design/lab">Lab</a><a href="/system-design/interview">Interview</a> <details class="more"> <summary>More</summary> <div class="more-list"> <a href="/system-design/visuals"><b>Simulations</b>All of them in one place, to play with</a><a href="/system-design/recipes"><b>Recipes</b>One job, built with one tool, and how it breaks</a><a href="/system-design/map"><b>Lesson map</b>What each lesson needs, and what it opens up</a><a href="/system-design/words"><b>Words</b>Every technical word in one plain sentence</a><a href="/system-design/review"><b>Review</b>What you have learnt and are about to forget</a> </div> </details> </nav> </div> <button class="search-open" id="site-search-open" type="button" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <span>Search</span> <kbd>/</kbd> </button> <dialog class="search" id="site-search" aria-label="Search the whole site"> <div class="search-box"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <input type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="site-search-list" aria-label="What are you looking for?" placeholder="What are you looking for?"> <button type="button">Close</button> </div> <div class="search-list" id="site-search-list" role="listbox" aria-label="Pages"> <p class="search-none search-wait" aria-hidden="true">One moment. The list of pages is on its way.</p> </div> <p class="sr-only" role="status"></p> </dialog> <script>
+  {
+    const sheet = document.getElementById('site-search');
+    const input = sheet.querySelector('input');
+    const show = () => {
+      if (sheet.open) return;
+      sheet.showModal();
+      input.focus(); // in the same breath as the press, or a phone keeps its keyboard down
+      input.select();
+      sheet.dispatchEvent(new Event('opened'));
+    };
+    document.getElementById('site-search-open').addEventListener('click', show);
+    sheet.querySelector('button').addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); }); // the page behind it
+
+    const mac = /Mac/.test(navigator.platform);
+    addEventListener('keydown', (e) => {
+      const typing = e.target.closest?.('textarea, select, [contenteditable], input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"])');
+      // On a Mac, Ctrl K cuts to the end of the line in every text box, so there it is left alone.
+      const k = e.key.toLowerCase() === 'k' && !e.altKey && !e.shiftKey && (e.metaKey || (e.ctrlKey && !(mac && typing)));
+      if (!k && (e.key !== '/' || typing || e.metaKey || e.ctrlKey || e.altKey)) return;
+      e.preventDefault();
+      show();
+    });
+    // Some pages listen for letters on the whole window. What is typed in here is none of their business.
+    sheet.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || (e.ctrlKey && !mac))) { e.preventDefault(); sheet.close(); }
+    });
+  }
+</script> <script type="module" src="/system-design/_astro/Search.astro_astro_type_script_index_0_lang.B9zIWXL4.js"></script> <button class="icon-button" id="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark"> <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"></path></svg> <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z"></path></svg> </button> </header> <div class="app" id="app" data-wide="true">  <div> <main id="main" tabindex="-1">  <article class="lesson" data-lesson=""> <header class="masthead tool-top"> <div> <h1>Docker</h1> <p class="standfirst">Most projects have a Dockerfile that somebody copied years ago. After this page you can write one that builds in seconds and stops without losing a request, and you know what to look at when a container dies with the number 137.
+</p> </div> <svg class="drawn" viewBox="0 0 220 134" aria-hidden="true"><path style="fill: var(--paper)" d="M110 86 194 106 110 126 26 106Z"/><path style="fill: var(--paper)" d="M110 65 194 85 110 105 26 85Z"/><path style="fill: var(--paper)" d="M110 44 194 64 110 84 26 64Z"/><path style="fill: var(--ink); stroke: var(--paper); stroke-width: 2.5" d="M110 23 194 43 110 63 26 43Z"/><path style="fill: var(--ink); stroke: var(--paper); stroke-width: 2.5" d="M110 2 194 22 110 42 26 22Z"/></svg> </header> <p class="keep">A lunch box for a program. It carries its files, its libraries and its settings with it, so it tastes the same in every kitchen. But the stove, the kernel of the machine, is shared with everybody else.
+</p> <div class="tool-use"> <p>The smallest real use:</p> <pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#768390"># Pack the program and everything it needs into an image.</span></span>
+<span class="line"><span style="color:#F69D50">docker</span><span style="color:#96D0FF"> build</span><span style="color:#6CB6FF"> -t</span><span style="color:#96D0FF"> payslips:42</span><span style="color:#96D0FF"> .</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#768390"># Start it, on this machine or on any other one.</span></span>
+<span class="line"><span style="color:#F69D50">docker</span><span style="color:#96D0FF"> run</span><span style="color:#6CB6FF"> -d</span><span style="color:#6CB6FF"> --name</span><span style="color:#96D0FF"> web</span><span style="color:#6CB6FF"> --memory</span><span style="color:#96D0FF"> 512m</span><span style="color:#6CB6FF"> -p</span><span style="color:#96D0FF"> 127.0.0.1:8000:8000</span><span style="color:#96D0FF"> payslips:42</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F69D50">docker</span><span style="color:#96D0FF"> logs</span><span style="color:#96D0FF"> web</span></span></code></pre> </div> <dl class="facts"> <div><dt>What kind of thing</dt><dd>Containers</dd></div> <div><dt>How often you meet it</dt><dd>In every part of a system</dd></div> <div><dt>Licence</dt><dd>The engine is open source under Apache 2.0. Docker Desktop, the app for Mac and Windows, costs money in larger companies. See part 9.</dd></div> <div class="wide"> <dt>Easier after these lessons</dt> <dd class="links"><a href="/system-design/concepts/containers-vs-vms">Containers vs VMs</a><a href="/system-design/concepts/ci-cd-pipeline">CI/CD pipelines</a><a href="/system-design/concepts/connection-draining">Connection draining</a><a href="/system-design/concepts/secrets-management-and-rotation">Secrets and rotation</a></dd> </div> </dl> <div class="slot"> <span class="n">1</span> <h2>Why it exists</h2> </div>
+<p>The payslips look right on your laptop. On the <a class="word" href="/system-design/words#server" aria-describedby="w-server">server</a> the letters are missing, because it has another version of the PDF library and lacks a
+font. A new colleague needs two days until the project runs. And two services on one server want two versions of Python.</p>
+<p>The kernel of Linux could already <a class="word" href="/system-design/words#lock" aria-describedby="w-lock">lock</a> a process into a view of its own, but few people knew how to use it. A
+company called dotCloud, which ran other people’s programs, had a tool for that. Solomon Hykes and his colleagues
+gave it away in March 2013. What was new was the <em>image</em>: one thing that you build once, give a name, push to
+a server, and start anywhere. The company soon took the name of the tool.</p>
+<div class="slot"> <span class="n">2</span> <h2>The idea in one sentence</h2> </div>
+<p><strong>A <a class="word" href="/system-design/words#container" aria-describedby="w-container">container</a> is an ordinary process with blinkers on.</strong> It sees its own files, its own network and its own
+budget, and it uses the kernel of the machine it stands on.</p>
+<p>Three words get mixed up all the time:</p>
+<ul>
+<li>The <strong>Dockerfile</strong> is the recipe, a text in your repository.</li>
+<li>The <strong>image</strong> is the packed box. It never changes. You can copy it to a hundred machines.</li>
+<li>The <strong>container</strong> is one running copy. You may start ten from the same image, and throw each away.</li>
+</ul>
+<p>That explains most of the surprises. The program inside is not on “another computer”, so it is fast. It
+brings no kernel, so a box packed for one kind of processor does not run on the other. And whatever a container
+writes into its own files is gone when you remove it.</p>
+<div class="slot"> <span class="n">3</span> <h2>What is inside</h2> </div>
+<p>In the order in which a program meets them:</p>
+<ol>
+<li><strong>Build context.</strong> The folder you hand over with the dot in <code>docker build .</code>. A <code>.dockerignore</code> keeps things out.</li>
+<li><strong>Layers.</strong> Each step of the Dockerfile that changes files makes one layer, and it holds only the
+differences. An image is a pile of them, and none is ever changed again.</li>
+<li><strong>Registry.</strong> The shop where images lie. A server that already has the lower layers loads only the new ones.</li>
+<li><strong>The thin layer on top.</strong> At the start, a container gets one layer in which it may write. If it changes a file
+from below, the whole file is first copied up.</li>
+<li><strong>Namespaces and cgroups.</strong> The first ones decide what the process <em>sees</em>, the second ones what it may <em>use</em>.</li>
+<li><strong>Volume.</strong> A folder outside the pile that stays when the container goes. Databases belong here.</li>
+</ol>
+<p>Layers are the part that pays back every day. So guess first:</p>
+<div class="predict" data-predict="layer-order" data-lesson="docker" data-answer="2"> <p class="predict-ask">Have a guess before you read on.</p> <p class="predict-q">A Dockerfile copies all the code, and then installs the packages. You correct one letter in one view and build again. What is done again?</p> <div class="predict-opts"> <button type="button" data-i="0">Only the file with the new letter</button><button type="button" data-i="1">The copy of the code, and nothing else</button><button type="button" data-i="2">The copy of the code, and the installation of all packages</button><button type="button" data-i="3">Everything, beginning with the base image</button> </div> <div class="predict-reveal" hidden> <p class="predict-verdict"></p> <div class="predict-because">A step is used again only if nothing before it has changed. The copy has changed, and the installation comes after it. Docker does not know that a letter in a view has nothing to do with the packages. You tell it by the order of the lines.</div> </div> <button type="button" class="predict-skip">Show it without guessing</button> </div>
+<figure class="rig breakout"> <containers-vs-vms-rig scene="image"><div class="panel st-panel"><svg class="st" viewBox="0 0 678 294" role="img" aria-label="An image as a pile of layers in three places. 185 MB of it are new, and 120 MB were there already."><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="85" y="14" font-size="14">you build it</text><rect fill="color-mix(in oklab, var(--line-blue) 16%, var(--panel))" stroke="var(--line-blue)" x="0" y="210" width="170" height="54" rx="5"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="85" y="233.6" font-size="13">Linux files and Python</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" class="code" x="85" y="251.3" font-size="12">FROM python:3.13-slim</text><rect fill="color-mix(in oklab, var(--line-orange) 16%, var(--panel))" stroke="var(--line-orange)" x="0" y="168" width="170" height="38" rx="5"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="85" y="183.6" font-size="13">your code</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" class="code" x="85" y="201.3" font-size="12">COPY . .</text><rect fill="color-mix(in oklab, var(--line-orange) 16%, var(--panel))" stroke="var(--line-orange)" x="0" y="96" width="170" height="68" rx="5"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="85" y="126.6" font-size="13">your packages</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" class="code" x="85" y="144.3" font-size="12">RUN pip install</text><path fill="none" stroke="var(--line-orange)" stroke-width="3.642857142857143" stroke-linecap="round" d="M175 150L 249 150M240.4 154.7L249 150L240.4 145.3"></path><text fill="var(--line-orange)" font-weight="560" text-anchor="middle" x="212" y="137.3" font-size="15">185 MB</text><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="339" y="14" font-size="14">the registry</text><rect fill="color-mix(in oklab, var(--line-blue) 16%, var(--panel))" stroke="var(--line-blue)" x="254" y="210" width="170" height="54" rx="5"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="339" y="241.6" font-size="13">Linux files and Python</text><rect fill="color-mix(in oklab, var(--line-orange) 16%, var(--panel))" stroke="var(--line-orange)" x="254" y="168" width="170" height="38" rx="5"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="339" y="191.6" font-size="13">your code</text><rect fill="color-mix(in oklab, var(--line-orange) 16%, var(--panel))" stroke="var(--line-orange)" x="254" y="96" width="170" height="68" rx="5"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="339" y="134.6" font-size="13">your packages</text><path fill="none" stroke="var(--line-orange)" stroke-width="3.642857142857143" stroke-linecap="round" d="M429 150L 503 150M494.4 154.7L503 150L494.4 145.3"></path><text fill="var(--line-orange)" font-weight="560" text-anchor="middle" x="466" y="137.3" font-size="15">185 MB</text><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="593" y="14" font-size="14">a server</text><rect fill="color-mix(in oklab, var(--line-blue) 16%, var(--panel))" stroke="var(--line-blue)" x="508" y="210" width="170" height="54" rx="5"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="593" y="241.6" font-size="13">Linux files and Python</text><rect fill="color-mix(in oklab, var(--line-orange) 16%, var(--panel))" stroke="var(--line-orange)" x="508" y="168" width="170" height="38" rx="5"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="593" y="191.6" font-size="13">your code</text><rect fill="color-mix(in oklab, var(--line-orange) 16%, var(--panel))" stroke="var(--line-orange)" x="508" y="96" width="170" height="68" rx="5"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="593" y="134.6" font-size="13">your packages</text><rect fill="none" stroke="var(--slate)" stroke-dasharray="3 4" x="508" y="66" width="170" height="26" rx="5"></rect><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="593" y="83.4" font-size="12.5">what it writes</text><text fill="var(--slate)" font-weight="440" text-anchor="start" x="0" y="288.6" font-size="13">Orange is new, blue was there already. The dashed layer belongs to one running container and dies with it</text></svg><div class="controls"><div class="toggles" role="group" data-c="scene"><button type="button" data-v="host" aria-pressed="false">One host, full</button><button type="button" data-v="image" aria-pressed="true">What is in an image</button></div><div class="toggles" role="group" data-c="order"><button type="button" data-v="bad" aria-pressed="true">Code first, then packages</button><button type="button" data-v="good" aria-pressed="false">Packages first, then code</button></div><div class="toggles" role="group" data-c="changed" aria-label="You change"><span>You change</span><button type="button" data-v="code" aria-pressed="true">one line of code</button><button type="button" data-v="packages" aria-pressed="false">a new package</button><button type="button" data-v="base" aria-pressed="false">a new base</button></div><label data-c="app" hidden><span>The app needs</span><input type="range" min="0" max="4" step="1" value="2" aria-label="The app needs" aria-valuetext="256 MB"><output aria-hidden="true">256 MB</output></label><label data-c="own" hidden><span>A VM needs for itself</span><input type="range" min="0" max="6" step="1" value="4" aria-label="A VM needs for itself" aria-valuetext="300 MB"><output aria-hidden="true">300 MB</output></label><button type="button" data-c="hole" hidden>A hole in the kernel</button><div class="st-clock" data-c="t" hidden><button type="button" class="st-play">Play</button><label><span>Since you started them</span><input type="range" min="0" max="36" step="0.1" value="36" aria-label="Since you started them" aria-valuetext="36 s"><output aria-hidden="true">36 s</output></label></div></div><div class="readouts"><div class="ro" data-level="bad"><span class="k">Built again in</span><span class="v">61 s</span></div><div class="ro" data-level="bad"><span class="k">Sent</span><span class="v">185 MB</span></div><div class="ro"><span class="k">Was there already</span><span class="v">120 MB</span></div></div><p class="verdict">You changed one line. The packages lie <b>on top</b> of the code, so they are installed again: <b>61 s</b>, and 185 MB on their way. Now put the packages first.</p></div></containers-vs-vms-rig> <figcaption>You changed one line of code. Look at what is built and sent again. Then choose <b>Packages first, then code</b>, and compare the seconds. At the end change <b>a new base</b>. Now the order does not help, and it should not.</figcaption> </figure>
+<p data-told="layer-order"><strong>How does Docker know that a step is the same?</strong> For <code>COPY</code> it compares the files themselves, and their date
+does not count. For <code>RUN</code> it compares only the <em>text</em> of the line. So <code>RUN apt-get update</code> from last winter is still
+“the same”, and you go on with the packages of last winter. Build once a week with <code>--pull --no-cache</code>, and the security
+fixes come in.</p>
+<p>What the shared kernel costs and saves, next to a <a class="word" href="/system-design/words#virtual-machine" aria-describedby="w-virtual-machine">virtual machine</a>, is the lesson
+<a href="/system-design/concepts/containers-vs-vms">containers vs. VMs</a>.</p>
+<div class="slot"> <span class="n">4</span> <h2>Ten minutes with it</h2> </div>
+<p>You need Docker and <a href="https://docs.astral.sh/uv/">uv</a>. This makes a small Django project:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F69D50">mkdir</span><span style="color:#96D0FF"> payslips</span><span style="color:#ADBAC7"> &amp;&amp; </span><span style="color:#6CB6FF">cd</span><span style="color:#96D0FF"> payslips</span></span>
+<span class="line"><span style="color:#F69D50">uv</span><span style="color:#96D0FF"> init</span><span style="color:#6CB6FF"> --bare</span></span>
+<span class="line"><span style="color:#F69D50">uv</span><span style="color:#96D0FF"> add</span><span style="color:#96D0FF"> django</span><span style="color:#96D0FF"> gunicorn</span></span>
+<span class="line"><span style="color:#F69D50">uv</span><span style="color:#96D0FF"> run</span><span style="color:#96D0FF"> django-admin</span><span style="color:#96D0FF"> startproject</span><span style="color:#96D0FF"> hr</span><span style="color:#96D0FF"> .</span></span>
+<span class="line"><span style="color:#6CB6FF">printf</span><span style="color:#96D0FF"> &#39;.venv\n.git\n.env\n&#39;</span><span style="color:#F47067"> &gt;</span><span style="color:#96D0FF"> .dockerignore</span></span></code></pre>
+<p>Now the <code>Dockerfile</code>. What changes rarely stands at the top, and what changes every hour at the bottom. If
+your own Python is newer than 3.13, write that version into the second line.</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#768390"># syntax=docker/dockerfile:1</span></span>
+<span class="line"><span style="color:#F47067">FROM</span><span style="color:#ADBAC7"> python:3.13-slim</span></span>
+<span class="line"><span style="color:#F47067">COPY</span><span style="color:#ADBAC7"> --from=ghcr.io/astral-sh/uv:0.14.0 /uv /bin/</span></span>
+<span class="line"><span style="color:#F47067">ENV</span><span style="color:#ADBAC7"> UV_LINK_MODE=copy PATH=</span><span style="color:#96D0FF">&quot;/app/.venv/bin:$PATH&quot;</span></span>
+<span class="line"><span style="color:#F47067">WORKDIR</span><span style="color:#ADBAC7"> /app</span></span>
+<span class="line"><span style="color:#F47067">RUN</span><span style="color:#ADBAC7"> useradd --create-home --uid 10001 app</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#768390"># Once a month: the packages. Only these two files matter for it.</span></span>
+<span class="line"><span style="color:#F47067">COPY</span><span style="color:#ADBAC7"> pyproject.toml uv.lock ./</span></span>
+<span class="line"><span style="color:#F47067">RUN</span><span style="color:#ADBAC7"> --mount=type=cache,target=/root/.cache/uv \</span></span>
+<span class="line"><span style="color:#ADBAC7">    uv sync --locked --no-install-project</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#768390"># Every hour: your code.</span></span>
+<span class="line"><span style="color:#F47067">COPY</span><span style="color:#ADBAC7"> . .</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">USER</span><span style="color:#ADBAC7"> app</span></span>
+<span class="line"><span style="color:#F47067">CMD</span><span style="color:#ADBAC7"> [</span><span style="color:#96D0FF">&quot;gunicorn&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;hr.wsgi&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;--bind&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;0.0.0.0:8000&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;--workers&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;2&quot;</span><span style="color:#ADBAC7">]</span></span></code></pre>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F69D50">docker</span><span style="color:#96D0FF"> build</span><span style="color:#6CB6FF"> -t</span><span style="color:#96D0FF"> payslips:1</span><span style="color:#96D0FF"> .</span></span>
+<span class="line"><span style="color:#F69D50">docker</span><span style="color:#96D0FF"> run</span><span style="color:#6CB6FF"> -d</span><span style="color:#6CB6FF"> --name</span><span style="color:#96D0FF"> web</span><span style="color:#6CB6FF"> --memory</span><span style="color:#96D0FF"> 512m</span><span style="color:#6CB6FF"> -p</span><span style="color:#96D0FF"> 127.0.0.1:8000:8000</span><span style="color:#96D0FF"> payslips:1</span></span>
+<span class="line"><span style="color:#F69D50">curl</span><span style="color:#6CB6FF"> -I</span><span style="color:#96D0FF"> http://127.0.0.1:8000</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6CB6FF">echo</span><span style="color:#96D0FF"> &quot;# a new line&quot;</span><span style="color:#F47067"> &gt;&gt;</span><span style="color:#96D0FF"> hr/urls.py</span></span>
+<span class="line"><span style="color:#F69D50">docker</span><span style="color:#96D0FF"> build</span><span style="color:#6CB6FF"> -t</span><span style="color:#96D0FF"> payslips:2</span><span style="color:#96D0FF"> .</span><span style="color:#768390">     # the packages are CACHED now</span></span>
+<span class="line"><span style="color:#F69D50">docker</span><span style="color:#96D0FF"> history</span><span style="color:#96D0FF"> payslips:2</span><span style="color:#768390">        # each step, and its size</span></span></code></pre>
+<p><code>0.0.0.0</code> inside means “listen to everybody who reaches this container”. With <code>127.0.0.1</code> there, nobody outside
+could connect. In front of <code>-p</code> it is the other way round. Without an address, the port is open to
+everybody who can reach your machine.</p>
+<p><strong>The line that people get wrong is the last one, <code>CMD</code>.</strong> <code>docker stop</code> sends the signal SIGTERM, “please
+finish”, to process number 1 and waits ten seconds. Written as a list, gunicorn is that process. But many
+projects start with a script like this one:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F69D50">cat</span><span style="color:#F47067"> &gt;</span><span style="color:#96D0FF"> start.sh</span><span style="color:#F47067"> &lt;&lt;</span><span style="color:#ADBAC7">&#39;END&#39;</span></span>
+<span class="line"><span style="color:#96D0FF">#!/bin/sh</span></span>
+<span class="line"><span style="color:#96D0FF">python manage.py check</span></span>
+<span class="line"><span style="color:#96D0FF">gunicorn hr.wsgi --bind 0.0.0.0:8000</span></span>
+<span class="line"><span style="color:#ADBAC7">END</span></span>
+<span class="line"><span style="color:#F69D50">docker</span><span style="color:#96D0FF"> build</span><span style="color:#6CB6FF"> -t</span><span style="color:#96D0FF"> payslips:3</span><span style="color:#96D0FF"> .</span></span>
+<span class="line"><span style="color:#F69D50">docker</span><span style="color:#96D0FF"> run</span><span style="color:#6CB6FF"> -d</span><span style="color:#6CB6FF"> --name</span><span style="color:#96D0FF"> slow</span><span style="color:#96D0FF"> payslips:3</span><span style="color:#96D0FF"> sh</span><span style="color:#96D0FF"> start.sh</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">time</span><span style="color:#ADBAC7"> docker stop web     </span><span style="color:#768390"># gunicorn hears it, and finishes</span></span>
+<span class="line"><span style="color:#F47067">time</span><span style="color:#ADBAC7"> docker stop slow    </span><span style="color:#768390"># the shell hears it, and tells nobody</span></span></code></pre>
+<p>The second one should take the full ten seconds. Then everything is killed, with the requests that were still
+running. Process number 1 is special in Linux. A signal for which it has no handler of its own is ignored. Write <code>exec gunicorn …</code> in
+the last line of the script, build again, and it goes quickly.</p>
+<p><strong>And see the blinkers.</strong> Save this as <code>look.py</code>. It asks for the number of processors in two ways:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> os</span></span>
+<span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> pathlib </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> Path</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">budget </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> Path(</span><span style="color:#96D0FF">&quot;/sys/fs/cgroup&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">quota, period </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> (budget </span><span style="color:#F47067">/</span><span style="color:#96D0FF"> &quot;cpu.max&quot;</span><span style="color:#ADBAC7">).read_text().split()</span></span>
+<span class="line"><span style="color:#ADBAC7">memory </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> (budget </span><span style="color:#F47067">/</span><span style="color:#96D0FF"> &quot;memory.max&quot;</span><span style="color:#ADBAC7">).read_text().strip()</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6CB6FF">print</span><span style="color:#ADBAC7">(</span><span style="color:#96D0FF">&quot;I am process number&quot;</span><span style="color:#ADBAC7">, os.getpid())</span></span>
+<span class="line"><span style="color:#6CB6FF">print</span><span style="color:#ADBAC7">(</span><span style="color:#96D0FF">&quot;processors that I see:&quot;</span><span style="color:#ADBAC7">, os.cpu_count())</span></span>
+<span class="line"><span style="color:#F47067">if</span><span style="color:#ADBAC7"> quota </span><span style="color:#F47067">==</span><span style="color:#96D0FF"> &quot;max&quot;</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#6CB6FF">    print</span><span style="color:#ADBAC7">(</span><span style="color:#96D0FF">&quot;processors that I may use: all&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">else</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#6CB6FF">    print</span><span style="color:#ADBAC7">(</span><span style="color:#96D0FF">&quot;processors that I may use:&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">int</span><span style="color:#ADBAC7">(quota) </span><span style="color:#F47067">/</span><span style="color:#6CB6FF"> int</span><span style="color:#ADBAC7">(period))</span></span>
+<span class="line"><span style="color:#6CB6FF">print</span><span style="color:#ADBAC7">(</span><span style="color:#96D0FF">&quot;memory that I may use:&quot;</span><span style="color:#ADBAC7">, memory)</span></span></code></pre>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F69D50">docker</span><span style="color:#96D0FF"> run</span><span style="color:#6CB6FF"> --rm</span><span style="color:#6CB6FF"> --cpus</span><span style="color:#6CB6FF"> 0.5</span><span style="color:#6CB6FF"> --memory</span><span style="color:#96D0FF"> 256m</span><span style="color:#F47067"> \</span></span>
+<span class="line"><span style="color:#6CB6FF">  -v</span><span style="color:#96D0FF"> &quot;</span><span style="color:#ADBAC7">$PWD</span><span style="color:#96D0FF">/look.py:/look.py:ro&quot;</span><span style="color:#96D0FF"> python:3.13-slim</span><span style="color:#96D0FF"> python</span><span style="color:#96D0FF"> /look.py</span></span></code></pre>
+<p>It believes that it is process number 1, it sees all processors, and it may use half of one. A program that starts
+“two workers for each processor” gets this wrong on every large server. So give the number yourself.</p>
+<p><strong>With a database beside it.</strong> Docker Compose starts several containers from one file, and each finds the others
+by name. Put this into <code>compose.yaml</code>:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#8DDB8C">services</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#8DDB8C">  web</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#8DDB8C">    build</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">.</span></span>
+<span class="line"><span style="color:#8DDB8C">    ports</span><span style="color:#ADBAC7">: [</span><span style="color:#96D0FF">&quot;127.0.0.1:8000:8000&quot;</span><span style="color:#ADBAC7">]</span></span>
+<span class="line"><span style="color:#8DDB8C">    environment</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#8DDB8C">      DATABASE_URL</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">postgres://postgres:dev@db:5432/postgres</span></span>
+<span class="line"><span style="color:#8DDB8C">    depends_on</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#8DDB8C">      db</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#8DDB8C">        condition</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">service_healthy</span></span>
+<span class="line"><span style="color:#8DDB8C">  db</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#8DDB8C">    image</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">postgres:18</span></span>
+<span class="line"><span style="color:#8DDB8C">    environment</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#8DDB8C">      POSTGRES_PASSWORD</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">dev</span></span>
+<span class="line"><span style="color:#8DDB8C">    volumes</span><span style="color:#ADBAC7">: [</span><span style="color:#96D0FF">&quot;data:/var/lib/postgresql&quot;</span><span style="color:#ADBAC7">]</span></span>
+<span class="line"><span style="color:#8DDB8C">    healthcheck</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#8DDB8C">      test</span><span style="color:#ADBAC7">: [</span><span style="color:#96D0FF">&quot;CMD-SHELL&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;pg_isready -U postgres&quot;</span><span style="color:#ADBAC7">]</span></span>
+<span class="line"><span style="color:#8DDB8C">      interval</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">5s</span></span>
+<span class="line"><span style="color:#8DDB8C">      retries</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">10</span></span>
+<span class="line"><span style="color:#8DDB8C">volumes</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#8DDB8C">  data</span><span style="color:#ADBAC7">:</span></span></code></pre>
+<p>Without <code>condition</code>, Compose waits until <a class="word" href="/system-design/words#postgres" aria-describedby="w-postgres">Postgres</a> has <em>started</em>, and not until it answers. The place of the volume changed as well. Up to version 17 it is
+<code>/var/lib/postgresql/data</code>, and since 18 it is one folder higher.</p>
+<div class="slot"> <span class="n">5</span> <h2>Ways to set it up</h2> </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>You get</th><th>You pay</th></tr></thead><tbody><tr><td>Compose on a laptop</td><td>The whole system with one command, the same for every colleague</td><td>Nothing</td></tr><tr><td>Compose on one server</td><td>Enough for a small product. <code>restart: unless-stopped</code> brings a crashed program back</td><td>The machine dies, and everything is gone. Each release has a short gap</td></tr><tr><td>A rented container service (Cloud Run, ECS)</td><td>You give the image, they give machines, copies and releases</td><td>Less to adjust, and the bill of that cloud</td></tr><tr><td><a href="/system-design/tech/kubernetes">Kubernetes</a></td><td>Many machines, one description, repairs by itself</td><td>A system that somebody has to understand</td></tr><tr><td>Podman</td><td>The same images, without a program that runs all the time as root</td><td>Some tools look for Docker’s <a class="word" href="/system-design/words#socket" aria-describedby="w-socket">socket</a> and need a hint</td></tr></tbody></table>
+<p><strong>One stage or two?</strong> If the build needs compilers or <a class="word" href="/system-design/words#node" aria-describedby="w-node">Node</a>, build in a first stage, and copy only the result into a
+second, clean one (<code>COPY --from=</code>). For a Python service without such tools, one stage is fine.</p>
+<p><strong>A password that only the build needs</strong>, such as a token for a private package shop, must not go through <code>ARG</code> or
+<code>ENV</code>. Both stay readable in the finished image. A secret mount exists for one step and leaves no trace:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#F47067">RUN</span><span style="color:#ADBAC7"> --mount=type=secret,id=shop_token,env=UV_INDEX_SHOP_PASSWORD \</span></span>
+<span class="line"><span style="color:#ADBAC7">    uv sync --locked --no-install-project</span></span></code></pre>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F69D50">docker</span><span style="color:#96D0FF"> build</span><span style="color:#6CB6FF"> --secret</span><span style="color:#96D0FF"> id=shop_token,src=token.txt</span><span style="color:#6CB6FF"> -t</span><span style="color:#96D0FF"> payslips:4</span><span style="color:#96D0FF"> .</span></span></code></pre>
+<div class="slot"> <span class="n">6</span> <h2>The numbers</h2> </div>
+<p><strong>What runs out first is the disk.</strong> Old images, the build <a class="word" href="/system-design/words#cache" aria-describedby="w-cache">cache</a> and <a class="word" href="/system-design/words#log" aria-describedby="w-log">logs</a> grow quietly, and a full disk stops
+everything on the machine.</p>
+<ul>
+<li><strong>Logs have no limit from the start.</strong> The standard way of keeping them, <code>json-file</code>, does not begin a new file and
+does not delete old ones. A service with 100 lines a second of 500 bytes writes 50 KB a second. That is 4.3 GB a day, and a disk
+of 100 GB is full after 23 days. The manual advises the driver <code>local</code>, which cleans up by itself.</li>
+<li><strong>Memory has no limit either.</strong> A container may take all that the machine has, until the kernel kills
+somebody, and it need not be the guilty one. With <code>--memory 512m</code> it is always the container itself. If the <a class="word" href="/system-design/words#host" aria-describedby="w-host">host</a>
+has swap and you say nothing about it, it may use the same amount of swap on top.</li>
+<li><strong>Processor: slower. Memory: dead.</strong> Over its budget of time, a program waits for the next tenth of a second. Over
+its budget of memory, it is killed.</li>
+<li><strong>10 seconds</strong> from “please stop” to the kill. Give more with <code>docker stop -t 60</code> if requests take longer.</li>
+<li><strong>137 means killed.</strong> The number is 128 plus 9, the number of the signal SIGKILL. Perhaps it was the memory, perhaps it was a
+stop that took too long.</li>
+<li><strong>A deleted file still counts.</strong> Download 300 MB in one step and delete them in the next, and the image is still 300 MB
+larger. Do both in one <code>RUN</code>.</li>
+<li><strong>How much does the order save?</strong> In the simulation, packages have 180 MB and code has 5 MB. With 20 releases a day to 10
+servers, code first sends 185 MB × 200 = 37 GB a day. Packages first sends 1 GB.</li>
+</ul>
+<div class="slot"> <span class="n">7</span> <h2>What people build with it</h2> </div>
+<p><strong>One image, from the test to <a class="word" href="/system-design/words#production" aria-describedby="w-production">production</a>.</strong> The build server makes it once, tests it, and exactly this image goes
+live. Give it the number of the <a class="word" href="/system-design/words#commit" aria-describedby="w-commit">commit</a> as its name. See <a href="/system-design/concepts/ci-cd-pipeline">the CI/CD pipeline</a>.</p>
+<p><strong>The other half of your laptop.</strong> Postgres, <a class="word" href="/system-design/words#redis" aria-describedby="w-redis">Redis</a> and <a href="/system-design/tech/rabbitmq">RabbitMQ</a>, each with one command, and gone
+again without a trace. Nearly every tool page of this site begins that way.</p>
+<p><strong>The parcel for everything above.</strong> <a href="/system-design/tech/kubernetes">Kubernetes</a>, Cloud Run and <a href="/system-design/tech/lambda">Lambda</a> take images. If yours starts, stops and writes its logs
+to the screen properly, it can move between them.</p>
+<p><strong>Room for programs that do not get along.</strong> An old report needs Python 3.8 and a strange library. It gets a
+box of its own, and the rest of the server never hears of it.</p>
+<div class="slot"> <span class="n">8</span> <h2>When it breaks</h2> </div>
+<p><code>web</code> stands for the name of your container.</p>
+<div class="faults table-wrap">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>What you see</th><th>What it usually is</th><th>What proves it</th><th>What to do</th></tr></thead><tbody><tr><td>The container is gone, exit code 137</td><td>It used too much memory, or it did not stop in time</td><td><code>docker inspect -f &#39;{{.State.OOMKilled}} {{.State.ExitCode}}&#39; web</code></td><td><code>true</code>: find the leak, use fewer workers or give more. <code>false</code>: see the next row</td></tr><tr><td>Each release takes ten seconds and cuts off requests</td><td>The signal ends at a shell</td><td><code>docker exec web cat /proc/1/cmdline</code> (does it begin with <code>sh</code>?)</td><td><code>CMD</code> as a list, or <code>exec</code> in the last line of the script</td></tr><tr><td><code>no space left on device</code></td><td>Logs, old images, build cache</td><td><code>docker system df</code>, then <code>sudo du -sh /var/lib/docker/containers/*</code></td><td><code>docker image prune -a --filter &quot;until=168h&quot;</code> and <code>docker buildx prune</code>. Then set the log driver</td></tr><tr><td><code>exec format error</code>, right at the start</td><td>Built on an ARM laptop, started on an x86 server</td><td><code>docker image inspect -f &#39;{{.Architecture}}&#39; payslips:1</code></td><td><code>docker buildx build --platform linux/amd64,linux/arm64 .</code></td></tr><tr><td>It runs, and the browser cannot connect</td><td>The program listens to 127.0.0.1 inside, or the port is not published</td><td><code>docker port web</code> and <code>docker logs web</code></td><td>Listen on <code>0.0.0.0</code>, and publish with <code>-p</code></td></tr><tr><td>“Connection refused” to the database on <code>localhost</code></td><td>Inside, <code>localhost</code> is the container itself</td><td><code>docker compose exec web env</code></td><td>Use the name of the service, <code>db:5432</code>, and the inner port</td></tr><tr><td>Yesterday’s image behaves differently today</td><td>The tag was moved. <code>latest</code> is only a name</td><td><code>docker image inspect -f &#39;{{.RepoDigests}}&#39; python:3.13-slim</code></td><td>Fix the base by its digest (<code>@sha256:…</code>), and let a robot propose newer ones</td></tr><tr><td>The database is empty after an update</td><td>No volume, or the wrong folder</td><td><code>docker inspect -f &#39;{{json .Mounts}}&#39; db</code></td><td>Stop at once, and look for the old volume with <code>docker volume ls</code>. Do not prune</td></tr><tr><td>A port is open to the world, in spite of the firewall</td><td>Published ports go past <code>ufw</code></td><td><code>docker ps</code> (does it say <code>0.0.0.0:5432</code>?)</td><td><code>-p 127.0.0.1:5432:5432</code>, or no port at all</td></tr></tbody></table></div>
+<p><strong>Be careful with <code>prune</code>.</strong> <code>docker system prune</code> leaves volumes alone. With <code>--volumes</code> it deletes those without a name that nobody uses, and
+<code>docker volume prune -a</code> also takes the named ones. After a <code>docker compose down</code>, your database is one that nobody uses.</p>
+<p><strong>What to watch.</strong></p>
+<ul>
+<li><strong>Free disk</strong> on every machine with Docker. An alarm at 20%, because at 0% nothing works, not even the cleaning.</li>
+<li><strong>Memory of each container against its limit</strong>, from <code>docker stats</code>. Above 80% for an hour, look for a leak.</li>
+<li><strong>Restarts.</strong> With a restart policy, a program can crash every minute and look alive. More than 3 in an hour is
+worth a look.</li>
+<li><strong>The age of the base image.</strong> If it is older than a month, it lacks a month of security fixes.</li>
+</ul>
+<div class="slot"> <span class="n">9</span> <h2>When not to use it, and the alternatives</h2> </div>
+<p><strong>For code from strangers.</strong> All containers of a machine share its kernel. If customers can upload programs, or
+an AI writes and runs them, put a second wall around it. gVisor stands between the program and the kernel, and a small virtual machine has
+a kernel of its own.</p>
+<p><strong>For one program on one server that already runs well.</strong> A Python service under <code>systemd</code> is no shame. Take Docker when the second
+developer comes, or the second server, or the second version of Python.</p>
+<p><strong>For the main database, if you have no reason.</strong> It works, with a volume. But backups, updates and a second copy are the hard part of a database, and
+the box helps with none of them.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>Docker</th><th>Podman</th><th>A virtual machine</th><th>No box, <code>systemd</code></th></tr></thead><tbody><tr><td>Kernel</td><td>Shared</td><td>Shared</td><td>Its own</td><td>Shared</td></tr><tr><td>Runs in the background</td><td>A service, as root unless you set it up otherwise</td><td>Nothing. Each container is started directly</td><td>The hypervisor</td><td>Already there</td></tr><tr><td>Same on every machine</td><td>Yes, for one kind of processor</td><td>Yes, the same images</td><td>Yes, and much larger</td><td>Only if you keep them equal</td></tr><tr><td>Good for</td><td>Nearly everything</td><td>Servers where nobody should have a root service</td><td>Strangers’ code, other systems</td><td>One program, one server</td></tr><tr><td>Licence</td><td>Engine Apache 2.0. Desktop has terms of its own</td><td>Open source</td><td>Depends on the product</td><td>Part of Linux</td></tr></tbody></table>
+<p><strong>Whose is it?</strong> The form of images and the way to start them are open standards of the Open Container Initiative (OCI), so an image that
+Docker built also runs elsewhere. Even inside, Docker is made of parts that others use as well. In a new installation since version 29, <code>containerd</code> keeps the images.
+The engine is open source. <strong>Docker Desktop</strong> is another matter. It is free for private use, for learning, and for companies with under
+250 people <em>and</em> under 10 million dollars of yearly revenue. Everybody else pays for each person.</p>
+<h3>Sources</h3>
+<div class="sources"><div class="src"><p><a href="https://docs.docker.com/engine/storage/drivers/">Docker: Storage drivers</a> and <a href="https://docs.docker.com/engine/storage/volumes/">volumes</a>
+<span class="what">Layers, the thin one on top, the copy at the first change, and why deleting later saves nothing. Read, like all pages here, in December 2026.</span></p></div><div class="src"><p><a href="https://docs.docker.com/build/cache/invalidation/">Docker: Build cache invalidation</a> and <a href="https://docs.docker.com/build/building/best-practices/">best practices</a>
+<span class="what">When a step is done again, the order of the lines, two stages, and fixing a base by its digest.</span></p></div><div class="src"><a href="https://docs.astral.sh/uv/guides/integration/docker/">uv: Using uv in Docker</a><span class="what">Installing the packages before the code is copied, and keeping <code>.venv</code> out.</span></div><div class="src"><p><a href="https://docs.docker.com/reference/dockerfile/">Dockerfile reference</a>, <a href="https://docs.docker.com/reference/cli/docker/container/stop/">docker stop</a> and <a href="https://man7.org/linux/man-pages/man7/pid_namespaces.7.html">pid_namespaces(7)</a>
+<span class="what">The list form of <code>CMD</code>, the ten seconds, and why process number 1 ignores a signal.</span></p></div><div class="src"><p><a href="https://docs.docker.com/engine/containers/resource_constraints/">Docker: Resource constraints</a> and <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">Linux: Control group v2</a>
+<span class="what">No limits from the start, swap, and the two files that <code>look.py</code> reads.</span></p></div><div class="src"><p><a href="https://docs.docker.com/engine/logging/configure/">Logging drivers</a>, the <a href="https://docs.docker.com/engine/storage/containerd/">containerd image store</a> and <a href="https://docs.docker.com/engine/manage-resources/pruning/">pruning</a>
+<span class="what">Logs that are never cut, who keeps the images since version 29, and what each cleaning command takes away.</span></p></div><div class="src"><p><a href="https://docs.docker.com/engine/network/port-publishing/">Publishing ports</a>, <a href="https://docs.docker.com/engine/network/packet-filtering-firewalls/">firewalls</a> and <a href="https://docs.docker.com/engine/security/">security</a>
+<span class="what">Why a port is open to everybody, past ufw, and who may talk to the Docker service.</span></p></div><div class="src"><p><a href="https://docs.docker.com/compose/how-tos/startup-order/">Compose: Startup order</a>, <a href="https://docs.docker.com/compose/how-tos/networking/">networking</a> and the <a href="https://hub.docker.com/_/postgres">Postgres image</a>
+<span class="what">Waiting until the database answers, names instead of addresses, and the new folder since version 18.</span></p></div><div class="src"><p><a href="https://docs.docker.com/build/building/secrets/">Build secrets</a> and <a href="https://docs.docker.com/build/building/multi-platform/">multi-platform builds</a>
+<span class="what">Passwords that exist for one step only, and one image for ARM and x86.</span></p></div><div class="src"><p><a href="https://docs.docker.com/subscription/desktop-license/">Docker Desktop license</a>, <a href="https://podman.io/docs">Podman</a>, <a href="https://gvisor.dev/docs/">gVisor</a> and <a href="https://en.wikipedia.org/wiki/Docker_(software)">Wikipedia: Docker</a>
+<span class="what">Who has to pay, the two alternatives, and the beginning at dotCloud.</span></p></div></div><div class="word-card" popover="manual"><b>Server</b><p id="w-server">A computer, or a program on it, that waits for requests and answers them.</p><p class="picture">Like a waiter: you ask, they bring.</p><a href="/system-design/concepts/peer-to-peer-vs-client-server">Lesson: Peer-to-peer or client-server</a></div><div class="word-card" popover="manual"><b>Lock</b><p id="w-lock">A marker that lets one program change something while the others wait.</p><p class="picture">Like the bolt on a toilet door.</p><a href="/system-design/concepts/lock-taxonomy-and-granularity">Lesson: Database locks</a></div><div class="word-card" popover="manual"><b>Container</b><p id="w-container">A program packed together with everything it needs, so it runs the same on any machine.</p><p class="picture">Like a packed lunch: open it anywhere and it is all there.</p><a href="/system-design/concepts/containers-vs-vms">Lesson: Containers vs VMs</a></div><div class="word-card" popover="manual"><b>Virtual machine</b><p id="w-virtual-machine">A pretend computer running inside a real one, so several customers can share the real one safely.</p><p class="picture">Like flats in one building, each with its own front door.</p><a href="/system-design/concepts/containers-vs-vms">Lesson: Containers vs VMs</a></div><div class="word-card" popover="manual"><b>Postgres</b><p id="w-postgres">A popular free database that keeps data in tables.</p><p class="picture">Like a filing cabinet that checks every form before it goes in.</p></div><div class="word-card" popover="manual"><b>Socket</b><p id="w-socket">One end of an open connection, through which a program sends and receives.</p><p class="picture">Like the phone in your hand during a call.</p><a href="/system-design/concepts/event-loops-and-c10k">Lesson: Event loops and C10K</a></div><div class="word-card" popover="manual"><b>Node</b><p id="w-node">One machine in a group that works together.</p><p class="picture">Like one player in a team.</p></div><div class="word-card" popover="manual"><b>Cache</b><p id="w-cache">A small store of copies kept close by, so the same thing is not fetched twice.</p><p class="picture">Like keeping milk in the fridge instead of going to the shop for every cup of tea.</p><a href="/system-design/concepts/multi-tier-caching">Lesson: Multi-tier caching</a></div><div class="word-card" popover="manual"><b>Log</b><p id="w-log">A list of what happened, in order, with new lines only ever added at the end.</p><p class="picture">Like a ship’s logbook.</p><a href="/system-design/concepts/queue-vs-log">Lesson: Queue vs. log</a></div><div class="word-card" popover="manual"><b>Host</b><p id="w-host">A computer that runs programs for others, often many at once.</p><p class="picture">Like a house where many families live.</p></div><div class="word-card" popover="manual"><b>Production</b><p id="w-production">The live system that real people use, as opposed to a practice copy.</p><p class="picture">Like opening night, compared with a rehearsal.</p></div><div class="word-card" popover="manual"><b>Commit</b><p id="w-commit">To make a group of changes final, so they stay even after a crash.</p><p class="picture">Like signing a contract.</p><a href="/system-design/concepts/wal-and-fsync">Lesson: Write-ahead log and fsync</a></div><div class="word-card" popover="manual"><b>Redis</b><p id="w-redis">A very fast store that works from memory, and can keep a copy on disk.</p><p class="picture">Like the notepad beside the phone.</p></div>  <div class="slot"> <span class="n">10</span> <h2>What it can and cannot do</h2> </div> <div class="table-wrap"> <table> <thead><tr><th>You need</th><th>Can it?</th><th>What to know</th></tr></thead> <tbody> <tr> <th scope="row">The same on a laptop and in production (image)</th> <td class="good">Yes</td> <td>What it was made for. The kernel and the kind of processor still come from the machine, so build for both ARM and x86 if you use both.</td> </tr><tr> <th scope="row">A program that never ends</th> <td class="good">Yes</td> <td>A container lives as long as its first process. If that one ends, the container ends.</td> </tr><tr> <th scope="row">Starts again after a crash</th> <td class="warn">With limits</td> <td>With <code>--restart unless-stopped</code> it starts again on the same machine. If the machine is gone, nobody moves it.</td> </tr><tr> <th scope="row">Find each other by name (service discovery)</th> <td class="warn">With limits</td> <td>Compose gives every service a name that the others can call. It works on one machine.</td> </tr><tr> <th scope="row">Saved means saved (durable)</th> <td class="warn">With limits</td> <td>What a container writes is deleted together with it. What must stay belongs in a volume.</td> </tr><tr> <th scope="row">Code from strangers (strong isolation)</th> <td class="warn">With limits</td> <td>All containers share one kernel. That is enough between your own programs, and too little for code from strangers.</td> </tr><tr> <th scope="row">A new version without a gap (rolling update)</th> <td class="bad">No</td> <td>You stop the old one and start the new one. For no gap at all, use Kubernetes or a rented container service.</td> </tr><tr> <th scope="row">More copies when it gets busy (autoscaling)</th> <td class="bad">No</td> <td>It starts what you tell it to start. Counting and adding copies is the work of something above it.</td> </tr><tr> <th scope="row">Nobody comes, nothing runs (scale to zero)</th> <td class="bad">No</td> <td>A container runs until it ends or until you stop it. Cloud Run or Lambda can wake up a program at the first request.</td> </tr><tr> <th scope="row">Nothing to run (managed)</th> <td class="bad">No</td> <td>The machine, its disk and its updates are yours. A container service takes the image and does that part.</td> </tr> </tbody> </table> </div> <p><a href="/system-design/tech#matrix">Start from what you need, and see which tools can do it</a></p>  <section class="asked" id="asked"> <div class="slot"><h2>In the interview</h2></div> <p class="asked-lede">Say your answer aloud before you open it. Talking is half of the job.</p> <ol> <li> <p class="asked-who">Everybody is asked this</p> <details> <summary><span>What is the difference between a container and a virtual machine?</span></summary> <div class="asked-a"> <p>A virtual machine brings a complete operating system with a kernel of its own, and it runs on pretended hardware. A container is an ordinary process of the host. The kernel only shows it its own files, its own network and its own list of processes, and gives it a budget.</p><p>So a container starts at once and needs hardly any memory for itself. The price is the shared kernel. A hole in it reaches every container on the machine. For my own services I take containers. For code that customers upload, I put a virtual machine or something like gVisor around it.</p> <p class="asked-then"><b>Then they ask:</b> <span>On a Mac there is no Linux kernel. Where do the containers run?</span></p> </div> </details> </li><li>  <details> <summary><span>You change one line of code, and the build takes six minutes. Why?</span></summary> <div class="asked-a"> <p>The Dockerfile probably copies all the code first and installs the packages afterwards. An image is built in steps, and each step is kept. A step is used again only if it and everything before it are the same. The changed line breaks the copy, so the packages are installed again as well.</p><p>I copy only the lock file, install the packages, and copy the code last. Now a changed line repeats one short step. On a build server I also check that the cache survives, because many of them begin with an empty disk each time.</p> <p class="asked-then"><b>Then they ask:</b> <span>The base image gets a security fix. What is built again?</span></p> </div> </details> </li><li>  <details> <summary><span>Where should the data of a database in a container live?</span></summary> <div class="asked-a"> <p>In a volume. Everything a container writes otherwise goes into a thin layer that belongs to this one container, and it is deleted together with it. The first change of a large file also copies the whole file into that layer, which is slow.</p><p>A volume lives on its own. I can throw the container away, start a newer version, and the data is still there. It is no backup, though. If the disk dies, the volume is gone too. In production I usually rent the database.</p> <p class="asked-then"><b>Then they ask:</b> <span>You update the Postgres image from 17 to 18, and the database is empty. What do you check first?</span></p> </div> </details> </li><li> <p class="asked-who">The harder one</p> <details> <summary><span>What are namespaces and cgroups?</span></summary> <div class="asked-a"> <p>They are the two parts of the Linux kernel that make a container. Namespaces decide what a process can see. It gets its own list of processes, its own network and its own files, so it believes that it is alone. Cgroups decide what it may use, for example 512 MB of memory and half a processor.</p><p>The difference shows up in practice. A program asks the system how many processors there are, and hears 64, because the budget does not change what it sees. Then it starts 128 workers inside a budget of one processor. So I set the number of workers by hand.</p> <p class="asked-then"><b>Then they ask:</b> <span>What happens when it reaches its memory budget, and what when it reaches its processor budget?</span></p> </div> </details> </li><li>  <details> <summary><span>This image has 1.8 GB. How do you make it small, and why does it matter?</span></summary> <div class="asked-a"> <p>First I look at <code>docker history</code>, which shows the size of each step. The usual finds are a large base image, compilers that only the build needed, a cache of the package manager, and files that a later step deletes. Deleting later does not help, because the earlier layer still has them.</p><p>So I take a slim base, build in a first stage and copy only the result into a second one, and write a <code>.dockerignore</code>. It matters because every new machine has to load it before it can help, and each program in it is one more thing that can have a security hole. I would not spend a week on the last 50 MB, since machines that already have the base load only what is new.</p> <p class="asked-then"><b>Then they ask:</b> <span>Would you use Alpine for a Python service?</span></p> </div> </details> </li><li>  <details> <summary><span>Every release cuts off some requests, although the program handles SIGTERM. How can that be?</span></summary> <div class="asked-a"> <p>I suspect that the signal never arrives. <code>docker stop</code> sends it to process number 1. If that is a shell script which started the program as a child, the shell gets the signal and does not pass it on. After ten seconds everything is killed.</p><p>I check with <code>docker exec web cat /proc/1/cmdline</code>. The repair is to write <code>CMD</code> as a list, or to put <code>exec</code> in front of the last line of the script. Then I check that the program finishes its open requests in less time than it is given, and that the load balancer has stopped sending before that.</p> <p class="asked-then"><b>Then they ask:</b> <span>And if one request takes a minute?</span></p> </div> </details> </li><li> <p class="asked-who">For a senior job</p> <details> <summary><span>Is a container a security border?</span></summary> <div class="asked-a"> <p>A thin one. It keeps honest programs out of each other's way. But all of them talk to the same kernel, which has hundreds of entrances, so one bug there can be enough to get out. I would not run code from strangers with nothing but a container around it.</p><p>For my own services I make the border as good as it can be. The process is not root, the capabilities it does not need are dropped, the files are read-only, and nobody mounts the Docker socket, because whoever has that socket is root on the host. For strangers' code I add a second wall, a small virtual machine or gVisor, and close the network.</p> <p class="asked-then"><b>Then they ask:</b> <span>A build job in CI wants the Docker socket. What do you offer instead?</span></p> </div> </details> </li><li>  <details> <summary><span>Somebody finds a database password in an image that was published a year ago. What do you do?</span></summary> <div class="asked-a"> <p>First the password is changed, today. Everything else comes later, because I cannot know who has a copy, and deleting the image does not call those copies back. Then I look at the logs of the database for logins that I cannot explain.</p><p>After that I look for the way in. Usually it was a build argument, an <code>ENV</code> line, or a <code>.env</code> file that <code>COPY . .</code> took along. Removing it in a later step does not help, since each layer stays readable. The repair is a secret mount, which exists only during one step, and a <code>.dockerignore</code>. The password for running comes from outside at the start. Last, a scanner in CI refuses images with secrets in them, so that the next one is found before it is published.</p> <p class="asked-then"><b>Then they ask:</b> <span>How do you change the password without a break?</span></p> </div> </details> </li> </ol> </section> <section class="used" aria-labelledby="used"> <div class="slot"><h2 id="used">Built with it here</h2></div>  <h3>Systems you can grow until they break</h3> <ul><li><a href="/system-design/systems/ci-pipeline"><b>Build pipeline</b><span>Run strangers’ code safely, in bursts.</span></a></li></ul>  <h3>Lessons that lean on it</h3> <ul><li><a href="/system-design/concepts/containers-vs-vms"><b>Containers vs VMs</b><span>What is really in the box that you ship your program in</span></a></li><li><a href="/system-design/concepts/isolation-tiers"><b>Sandboxes and isolation</b><span>Where do you run code that you did not write? Five walls, and how strong each one is</span></a></li></ul>  </section> <nav class="lesson-foot" aria-label="Other tools"> <a href="/system-design/tech/s3"><span class="k">Before</span>Amazon S3</a> <a href="/system-design/tech/kubernetes"><span class="k">After</span>Kubernetes</a> </nav> </article> <script type="module" src="/system-design/_astro/_...slug_.astro_astro_type_script_index_0_lang.diVGFJ28.js"></script>  </main> <footer class="site-foot"> <p>A free course in how big systems and AI work. Every number in a simulation is worked out in your browser while you watch.</p> <nav aria-label="Everything on this site"> <a href="/system-design/start">Start</a><a href="/system-design/systems">Systems</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/concepts">Lessons</a><a href="/system-design/tech">Tools</a><a href="/system-design/lab">Lab</a><a href="/system-design/interview">Interview</a><a href="/system-design/visuals">Simulations</a><a href="/system-design/recipes">Recipes</a><a href="/system-design/map">Lesson map</a><a href="/system-design/words">Words</a><a href="/system-design/review">Review</a> </nav> </footer> </div> </div> <script type="module">const a=document.documentElement,h=document.getElementById("app"),t=document.querySelector(".topbar .more"),n=document.getElementById("menu-toggle"),s=document.getElementById("rail-toggle"),o=e=>e?.getAttribute("aria-expanded")==="true";document.fonts.ready.then(()=>{const e=a.dataset.theme;a.dataset.theme=e??(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),e||delete a.dataset.theme});const l=e=>{n.setAttribute("aria-expanded",String(e)),t.open=e,a.style.overflow=e?"hidden":""},d=e=>{s&&(s.setAttribute("aria-expanded",String(e)),h.dataset.rail=e?"open":"closed",e&&dispatchEvent(new Event("rail-open")))};n.addEventListener("click",()=>{d(!1),l(!o(n))});s?.addEventListener("click",()=>{l(!1),d(!o(s))});document.addEventListener("click",e=>{const r=e.target;t.open&&!o(n)&&!t.contains(r)&&(t.open=!1),o(s)&&!r.closest("#rail, #rail-toggle, .parts-line")&&d(!1)});t.addEventListener("focusout",e=>{!o(n)&&e.relatedTarget&&!t.contains(e.relatedTarget)&&(t.open=!1)});addEventListener("keydown",e=>{e.key==="Escape"&&(o(n)?(l(!1),n.focus()):t.open?(t.open=!1,t.querySelector("summary").focus()):o(s)&&(d(!1),s.focus()))});document.addEventListener("keydown",e=>{const r=e.target.closest?.('[role="tab"]'),i={ArrowRight:1,ArrowLeft:-1}[e.key];if(!r||!i||e.defaultPrevented)return;const c=[...r.closest('[role="tablist"]').querySelectorAll('[role="tab"]')],m=c[(c.indexOf(r)+i+c.length)%c.length];e.preventDefault(),e.stopPropagation(),m.focus(),m.click()});const f=()=>{l(!1),d(!1)};matchMedia("(min-width: 46.01rem)").addEventListener("change",f);addEventListener("pageshow",e=>{e.persisted&&f()});document.getElementById("theme").addEventListener("click",()=>{const e=(a.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";a.dataset.theme=e?"light":"dark";try{localStorage.setItem("theme",a.dataset.theme)}catch{}dispatchEvent(new Event("themechange"))});</script> </body> </html>

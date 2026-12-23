@@ -1,0 +1,1 @@
+{"to":"concepts/exactly-once-via-checkpoints-and-sinks","name":"Exactly-once results in streams","see":"Totals are too high after each restart.","choose":["An open transaction of a dead job blocks them.","The batch numbers began at 0 again.","The sink adds, and nothing guards it."],"right":2,"act":"Set the value, or save the place in the same transaction.","at":"01:19"}

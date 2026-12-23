@@ -1,0 +1,1 @@
+{"to":"concepts/provisioned-vs-spot","name":"Spot and on-demand machines","see":"Half of the machines gone in five minutes.","choose":["The machine still gets requests while it stops.","One type, one zone.","The machine died while writing it."],"right":1,"act":"Ten types and all zones.","at":"01:07"}

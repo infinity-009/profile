@@ -1,0 +1,1 @@
+{"to":"concepts/quotas-and-fair-sharing","name":"Quotas and fair sharing","see":"All customers are slow since ten o’clock.","choose":["One of them sent a very large import into the common queue.","The scarce thing is the database, not the worker.","Nobody can take turns when no job ends."],"right":0,"act":"One queue for each customer, taking turns.","at":"01:53"}

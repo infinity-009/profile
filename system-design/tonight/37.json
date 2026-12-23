@@ -1,0 +1,1 @@
+{"to":"concepts/gpu-memory-arithmetic","name":"GPU memory","see":"Out of memory while the weights load.","choose":["More bits than you thought, or an old process still holds the card.","The test used short texts.","One unusual request made the work area jump."],"right":0,"act":"Check the format, then <code>nvidia-smi</code> for other processes.","at":"04:31"}

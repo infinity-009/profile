@@ -1,0 +1,1 @@
+{"to":"concepts/query-first-data-modelling","name":"Query-first data modelling","see":"A page gets slower every month.","choose":["A scan or a filter, which reads more as the table grows.","A copy was not updated.","The answer was over 1 MB, and nobody asked for the next page."],"right":0,"act":"A key or an index for this question.","at":"02:09"}

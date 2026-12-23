@@ -1,0 +1,1 @@
+{"to":"concepts/gpu-scheduling-gang-and-topology-aware","name":"GPU scheduling","see":"All GPUs taken, and no work done.","choose":["Half-started jobs wait for each other.","The free ones are scattered, or a quota is used up.","Forgotten notebooks."],"right":0,"act":"All-or-nothing admission. For now, stop one of them.","at":"02:39"}

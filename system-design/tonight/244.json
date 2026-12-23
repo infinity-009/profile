@@ -1,0 +1,1 @@
+{"to":"concepts/maintainability","name":"Maintainability","see":"Every estimate is wrong by a factor of three.","choose":["Nobody can see what a change reaches.","Nobody knows who uses it.","Taking a release back is slow or has never been tried."],"right":0,"act":"Look at which files changed together last time, and add tests at the door.","at":"03:51"}

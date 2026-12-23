@@ -1,0 +1,1 @@
+{"to":"concepts/checksums-and-integrity","name":"Checksums and data integrity","see":"Every upload fails the check since a release.","choose":["A disk is dying.","Something changes the bytes: another encoding, compression, line ends.","Bad memory, or somebody writes while you read."],"right":1,"act":"Calculate over exactly the bytes that are sent.","at":"04:40"}

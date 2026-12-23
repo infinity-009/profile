@@ -1,0 +1,1 @@
+{"to":"concepts/guardrails-and-prompt-injection","name":"Prompt injection and guardrails","see":"The assistant praises something for no reason.","choose":["A picture or link with data in the answer.","The assistant has its own, larger rights.","Hidden text in the document."],"right":2,"act":"Compare visible and extracted text, show such files to a person.","at":"03:43"}

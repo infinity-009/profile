@@ -1,0 +1,1 @@
+{"to":"concepts/queueing","name":"Queueing and utilisation","see":"Slow, and the processor is at 30%.","choose":["Something with a single thread.","Jobs that all start together.","The queue is at something else: connections, a lock, a disk."],"right":2,"act":"Look at the number that waits for each pool.","at":"01:08"}

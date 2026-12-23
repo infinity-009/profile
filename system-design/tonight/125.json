@@ -1,0 +1,1 @@
+{"to":"concepts/cascading-failure","name":"Cascading failure","see":"Pages that need no database hang too.","choose":["All threads wait for one slow service.","The check asks for something they share, such as the database.","All the traffic of A was sent to B."],"right":0,"act":"A short timeout and a separate small pool for that service.","at":"01:22"}

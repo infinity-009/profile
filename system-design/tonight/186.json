@@ -1,0 +1,1 @@
+{"to":"concepts/formal-methods-and-dst","name":"Formal methods and simulation","see":"A bug once a month that nobody can repeat.","choose":["An order of events that no test creates.","Too many states: large numbers, long queues.","The code does something that the model does not say."],"right":0,"act":"A small model with a crash after each step.","at":"02:30"}

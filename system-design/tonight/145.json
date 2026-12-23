@@ -1,0 +1,1 @@
+{"to":"tech/docker","name":"Docker","see":"Each release takes ten seconds and cuts off requests.","choose":["The program listens to 127.0.0.1 inside, or the port is not published.","Published ports go past <code>ufw</code>.","The signal ends at a shell."],"right":2,"act":"<code>docker exec web cat /proc/1/cmdline</code> (does it begin with <code>sh</code>?).","at":"04:46"}

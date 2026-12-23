@@ -1,0 +1,1 @@
+{"to":"concepts/index-selectivity","name":"Selectivity & cardinality","see":"The index is ignored, and the query wants a large part of the table.","choose":["The test table fits on a few pages.","The database is right.","The statistics are older than the last import."],"right":1,"act":"Ask for fewer rows, or fewer columns with a covering index.","at":"03:37"}

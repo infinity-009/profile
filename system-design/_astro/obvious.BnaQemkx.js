@@ -1,0 +1,8 @@
+const e="393b797f345d",t=`def find(numbers: list[int], target: int) -> int:
+    for place in range(len(numbers)):
+        if numbers[place] == target:
+            return place
+    return -1`,s=[],o=[3],a=[1,3,4],n=`def find(numbers: list[int], target: int) -> int:
+    """SAY"""
+    # your code here
+`,r=["numbers","target"],l=[{args:[[4,9,15,22,27,31,38,46,53,60,71],46],answer:7,error:null,steps:[{l:1,say:"Where is 46? Begin at the front and walk.",v:{numbers:[4,9,15,22,27,31,38,46,53,60,71]}},{l:3,say:"4 is too small. On to the next one.",ran:[2,3],v:{place:0},m:[["r","numbers",0]],k:1},{l:3,say:"9 is too small. So everything before it had to be too small as well.",ran:[2,3],v:{place:1},m:[["r","numbers",1]],k:2},{l:3,say:"15 is too small. So everything before it had to be too small as well.",ran:[2,3],v:{place:2},m:[["r","numbers",2]],k:3},{l:3,say:"22 is too small. So everything before it had to be too small as well.",ran:[2,3],v:{place:3},m:[["r","numbers",3]],k:4},{l:3,say:"27 is too small. So everything before it had to be too small as well.",ran:[2,3],v:{place:4},m:[["r","numbers",4]],k:5},{l:3,say:"31 is too small. So everything before it had to be too small as well.",ran:[2,3],v:{place:5},m:[["r","numbers",5]],k:6},{l:3,say:"38 is too small. So everything before it had to be too small as well.",ran:[2,3],v:{place:6},m:[["r","numbers",6]],k:7},{l:4,say:"Here is 46, at 7. That took 8 looks.",ran:[2,3,4],v:{place:7,returned:7},m:[["r","numbers",7]],k:8,ret:7}],count:8,whole:9}],m={made:e,code:t,notes:s,counted:o,said:a,stub:n,params:r,runs:l};export{t as code,o as counted,m as default,e as made,s as notes,r as params,l as runs,a as said,n as stub};

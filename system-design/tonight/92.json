@@ -1,0 +1,1 @@
+{"to":"concepts/ebpf-observability","name":"eBPF and kernel tracing","see":"“Operation not permitted”","choose":["Very many processes that live for a moment.","You are not root, or the container lacks the right.","You print more than your terminal can take."],"right":1,"act":"Run it on the machine itself, or with <code>CAP_BPF</code> and <code>CAP_PERFMON</code>.","at":"04:50"}

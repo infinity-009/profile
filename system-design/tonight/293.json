@@ -1,0 +1,1 @@
+{"to":"concepts/feature-flags","name":"Feature flags","see":"A page that is half new and half old.","choose":["A name was used a second time.","A call over the network for each check.","The flag was asked twice, or two servers have different rules."],"right":2,"act":"One answer for each request, and pass it on.","at":"03:11"}

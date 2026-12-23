@@ -1,0 +1,1 @@
+{"to":"concepts/fanout-write-vs-read-time","name":"Fan-out on write or on read","see":"The page is slow only for people who follow very many.","choose":["Pull over hundreds of lists.","Rights were checked when the copy was written.","The text was copied, not the id."],"right":0,"act":"Push, or read only who has posted lately.","at":"01:10"}

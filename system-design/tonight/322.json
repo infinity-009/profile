@@ -1,0 +1,1 @@
+{"to":"concepts/tls13-and-0rtt","name":"Session resumption and 0-RTT","see":"Tickets are on, and the start is not faster.","choose":["An old client or a library does not know the code.","In TLS 1.3 resumption saves no round trip.","Each load balancer has its own ticket key, or it restarts often."],"right":1,"act":"Nothing. It saves CPU.","at":"02:58"}

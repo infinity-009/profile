@@ -1,0 +1,1 @@
+{"to":"concepts/ddos-mitigation-layers","name":"DDoS defence","see":"Nothing arrives at the server, and the site is down.","choose":["The line in front of it is full.","Slow senders, or one expensive page.","The rule hits an office or a mobile network."],"right":0,"act":"Only the provider can help. Call, and lead traffic through their network.","at":"04:01"}

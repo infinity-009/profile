@@ -1,0 +1,1 @@
+{"to":"concepts/deadlocks","name":"Deadlocks","see":"“deadlock detected”, now and then, always the same two statements.","choose":["MySQL rolled back only the statement, and the code went on.","Two code paths lock the same rows in a different order.","The insert locks the parent row too."],"right":1,"act":"Sort by id in both, in one shared function.","at":"04:04"}

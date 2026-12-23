@@ -1,0 +1,1 @@
+{"to":"concepts/testing-strategy","name":"Testing strategy","see":"Everything is green, and production is broken.","choose":["Too many false alarms.","A mock agrees with your mistake.","Large tests check rules."],"right":1,"act":"A real database, and contracts between services.","at":"03:23"}

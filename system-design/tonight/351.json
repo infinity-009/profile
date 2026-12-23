@@ -1,0 +1,1 @@
+{"to":"concepts/byzantine-faults","name":"Byzantine faults","see":"Nonsense values appear on many machines within minutes.","choose":["More than a third silent, or two camps.","Bad memory, disk or network card.","One machine sent a false state, and the others passed it on."],"right":2,"act":"Stop the exchange, clear the state, add checksums before you start again.","at":"04:47"}

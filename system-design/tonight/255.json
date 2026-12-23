@@ -1,0 +1,1 @@
+{"to":"concepts/serverless-model","name":"Serverless model","see":"The database refuses connections in a peak.","choose":["A cold start with a heavy start of its own.","One connection for each call.","All tries failed, and nobody collects the rest."],"right":1,"act":"A limit on the function, and a proxy that shares connections.","at":"03:12"}

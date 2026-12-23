@@ -1,0 +1,1 @@
+{"to":"concepts/sticky-sessions","name":"Sticky sessions","see":"New servers stay empty in a peak.","choose":["The app does not send the balancer’s cookie back.","The cookie of the balancer ends before the session of the program does.","The users are tied to the old ones."],"right":2,"act":"Shorten the time that people stick, and move the session out.","at":"02:06"}

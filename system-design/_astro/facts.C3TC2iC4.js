@@ -1,0 +1,1 @@
+const e="1d0ce67ec51e",t=400,a=[{name:"Nobody comes",args:[0],want:[0,0]},{name:"One guest",args:[1],want:[1,0]},{name:"Two guests",args:[2],want:[2,1]}],s=[],n=null,o={made:e,agreed:400,edges:a,wrong:s,race:n};export{t as agreed,o as default,a as edges,e as made,n as race,s as wrong};

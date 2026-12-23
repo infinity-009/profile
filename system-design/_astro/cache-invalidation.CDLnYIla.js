@@ -1,0 +1,1 @@
+function o(a,s){const n=s,t=a;if(t<=0)return{staleSeconds:0,staleFraction:0};const e=t-(1-Math.exp(-n*t))/n;return{staleSeconds:e,staleFraction:e/t}}function i(a,s){const n=Math.max(0,a),t=Math.min(1,Math.max(0,s));return 1-Math.pow(1-t,n)}function r(a,s){const n=Math.max(0,a),t=Math.max(0,s);return n===0?0:t===0?1:n/(n+t)}export{i as m,o as t,r as v};

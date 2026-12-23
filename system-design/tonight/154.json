@@ -1,0 +1,1 @@
+{"to":"concepts/api-design","name":"API design","see":"A new field empties itself now and then.","choose":["A client repeated a POST after a timeout.","A day was sent as a moment, and a zone moved it.","An old client sends PUT, or your code turns “missing” into null."],"right":2,"act":"PATCH, and use only what was sent.","at":"02:31"}

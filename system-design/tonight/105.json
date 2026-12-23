@@ -1,0 +1,1 @@
+{"to":"concepts/migration-strategies-dual-write-shadow-read","name":"Dual write and shadow read","see":"The number of rows is right, some values are old.","choose":["The order of equal rows is not fixed.","The copy wrote over a newer change.","The request waits for the second answer."],"right":1,"act":"The version condition, and run the copy again.","at":"02:29"}

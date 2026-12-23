@@ -1,0 +1,1 @@
+{"to":"concepts/mvcc","name":"MVCC","see":"“could not serialize access due to concurrent update”","choose":["Dead versions, kept by an old snapshot.","Two changed the same row at Repeatable Read or higher.","Two statements, two snapshots."],"right":1,"act":"Repeat the whole transaction, with its reads.","at":"01:09"}

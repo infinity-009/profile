@@ -1,0 +1,1 @@
+{"to":"concepts/approximate-algorithms","name":"Approximate counting (sketches)","see":"The week has more visitors than the country has people.","choose":["The ids are not clean: capitals, spaces, or a new id for each visit.","A fair sample hardly ever catches rare things.","Daily numbers were added up."],"right":2,"act":"Merge the sketches.","at":"01:03"}

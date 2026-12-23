@@ -1,0 +1,1 @@
+{"to":"concepts/btree-vs-lsm","name":"B-tree vs LSM tree","see":"Inserts get slow when the table outgrows the memory.","choose":["Merging is behind, so there are too many files.","A merge needs room for the old and the new files.","Random keys, so each insert reads a page."],"right":2,"act":"Rising keys, or fewer indexes.","at":"01:42"}

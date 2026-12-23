@@ -1,0 +1,1 @@
+const n="175bf04ba3ce",t=400,e=[{name:"An empty box",args:[[]],want:0},{name:"A single note",args:[8],want:8},{name:"Boxes and no money",args:[[[],[[]]]],want:0}],a=[],s=null,o={made:n,agreed:400,edges:e,wrong:a,race:s};export{t as agreed,o as default,e as edges,n as made,s as race,a as wrong};

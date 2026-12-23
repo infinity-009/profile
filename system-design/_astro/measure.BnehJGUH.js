@@ -1,0 +1,2 @@
+import{t as d}from"./textWidth.DW9Qolk_.js";let l=null,a="";function c(e,n,o=500){return typeof document>"u"?d(e,n)*1.1:(l??=document.createElement("canvas").getContext("2d"),a||=getComputedStyle(document.documentElement).getPropertyValue("--sans").trim()||"serif",l.font=`${o} ${n}px ${a}`,l.measureText(e).width)}const m=(e,n,o,f)=>e.split(`
+`).flatMap(u=>{const t=[""];for(const r of u.split(" ")){const s=t.at(-1)?`${t.at(-1)} ${r}`:r;c(s,o,f)<=n||!t.at(-1)?t[t.length-1]=s:t.push(r)}return t});export{m as f,c as w};

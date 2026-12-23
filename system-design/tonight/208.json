@@ -1,0 +1,1 @@
+{"to":"concepts/oauth-flows","name":"OAuth and OpenID Connect","see":"<code>redirect_uri_mismatch</code>.","choose":["Refresh tokens ended, or the client secret has expired.","A slash too many, http for https, another port.","Your session is not saved, so you send the user away again."],"right":1,"act":"Register exactly what you send. Never allow a pattern.","at":"01:51"}

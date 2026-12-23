@@ -1,0 +1,1 @@
+const a="838c50782351",s=400,n=[{name:"No wall",args:[[1,2],0],want:[]},{name:"One kind of board",args:[[1],4],want:[1,1,1,1]}],e=[],o=null,t={made:a,agreed:400,edges:n,wrong:e,race:o};export{s as agreed,t as default,n as edges,a as made,o as race,e as wrong};

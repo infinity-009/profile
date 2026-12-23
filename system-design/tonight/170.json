@@ -1,0 +1,1 @@
+{"to":"concepts/message-schemas-and-schema-registry","name":"Schema registry","see":"“Unknown magic byte” at a reader.","choose":["The numbers there belong to another registry.","A message without the five bytes, sent by a script or with another library.","An enum got a new member."],"right":1,"act":"Find the writer, and step over the message.","at":"03:52"}

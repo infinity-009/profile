@@ -1,0 +1,1 @@
+{"to":"concepts/bulkheads","name":"Bulkheads","see":"One service hangs, and pages without it hang too.","choose":["Callers wait for a place on web threads.","The wall hid it.","The service became slower, so each call holds its place longer."],"right":0,"act":"Refuse at once when the pool is full.","at":"01:24"}

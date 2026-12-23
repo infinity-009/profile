@@ -1,0 +1,1 @@
+{"to":"concepts/timeliness-vs-integrity","name":"Timeliness vs integrity","see":"How to find it.","choose":["Copies, caches, queues, batch jobs.","Compare the time stamps.","Read from the leader, wait, a shorter path, show the age."],"right":1,"act":"Compare with the source: add it up again.","at":"02:47"}

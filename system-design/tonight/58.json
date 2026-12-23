@@ -1,0 +1,1 @@
+{"to":"concepts/shuffle-the-batch-primitive","name":"Shuffle in batch jobs","see":"One task runs for ever and has read the same as the others.","choose":["One file for each partition.","Partitions are too small.","A slow machine."],"right":2,"act":"A second copy of the task, and take the machine out.","at":"04:38"}

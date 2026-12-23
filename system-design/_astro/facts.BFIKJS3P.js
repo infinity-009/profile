@@ -1,0 +1,1 @@
+const n="33ed40cc4476",s=400,e=[{name:"An empty list",args:[[],0,7],want:[7]},{name:"Behind the last one",args:[[1,2,3],3,9],want:[1,2,3,9]},{name:"In front of a single one",args:[[5],0,4],want:[4,5]}],a=[],t=null,o={made:n,agreed:400,edges:e,wrong:a,race:t};export{s as agreed,o as default,e as edges,n as made,t as race,a as wrong};

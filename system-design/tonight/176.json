@@ -1,0 +1,1 @@
+{"to":"concepts/multi-tier-caching","name":"Multi-tier caching","see":"The old value for hours, and every server is right.","choose":["The browser, or a CDN with a long lifetime.","Nobody knows what is kept where.","The new layer takes the easy hits."],"right":0,"act":"<code>no-cache</code> for the page, and a purge.","at":"02:08"}

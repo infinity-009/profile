@@ -1,0 +1,1 @@
+{"to":"concepts/grpc-and-protobuf","name":"gRPC","see":"One pod at 100%, new ones idle.","choose":["Calls without a deadline.","Balancing per connection, or <code>pick_first</code>.","The server dies with open calls."],"right":1,"act":"<code>round_robin</code> with a headless service, or a proxy that understands HTTP/2.","at":"01:14"}

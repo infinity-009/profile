@@ -1,0 +1,1 @@
+{"to":"concepts/consumer-lag-death-spiral","name":"Consumer lag & catching up","see":"The lag grows evenly in all partitions.","choose":["The position was never confirmed, or the group has a new name.","Too little speed.","A job writes everything at once."],"right":1,"act":"Batches, then consumers up to the number of partitions.","at":"01:21"}

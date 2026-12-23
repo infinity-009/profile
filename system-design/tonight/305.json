@@ -1,0 +1,1 @@
+{"to":"concepts/latency-numbers","name":"Latency numbers","see":"The page is slow, and the slow-query log is empty.","choose":["The time is in the program or in a queue.","Half of your calls now cross zones.","Hundreds of fast queries in a row."],"right":2,"act":"Count the queries for each request, ask once.","at":"01:27"}

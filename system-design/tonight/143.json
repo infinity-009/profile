@@ -1,0 +1,1 @@
+{"to":"concepts/oltp-vs-olap","name":"OLTP vs OLAP","see":"All pages are slow at nine, the code is unchanged.","choose":["The copy is behind, or the two define “active” in different ways.","Rows and columns share the same machines.","Dashboards and reports take the cores."],"right":2,"act":"A role with limits today, a replica this week.","at":"04:16"}

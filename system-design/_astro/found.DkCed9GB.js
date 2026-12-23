@@ -1,0 +1,1 @@
+const t={layer:1,head:0},n={layer:3,head:0},o=[{layer:4,head:0},{layer:4,head:2}],E={layer:4,head:0},h={layer:2,head:0},r=({layer:a,head:e})=>`${a}.${e}`,c=[[" there",.99996],[" time",8e-6],[" she",3e-6],[" about",2e-6],["snake",2e-6]].map(([a,e],s)=>({id:-1-s,text:a,chance:e}));export{E as F,h as M,t as P,o as R,c as a,n as b,r as n};

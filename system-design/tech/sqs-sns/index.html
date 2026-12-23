@@ -1,0 +1,421 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Amazon SQS and SNS | System Design, Visually</title><meta name="description" content="If your company is on AWS, this is the queue you can have in five minutes and never repair. This page shows the one number that decides whether work is done twice, how one event reaches five services, and what to look at when the queue grows."><meta property="og:title" content="Amazon SQS and SNS"><meta property="og:description" content="If your company is on AWS, this is the queue you can have in five minutes and never repair. This page shows the one number that decides whether work is done twice, how one event reaches five services, and what to look at when the queue grows."><meta property="og:image" content="https://www.mallikarjunreddy.com/system-design/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="color-scheme" content="light dark"><link rel="preload" as="font" type="font/woff2" href="/system-design/_astro/instrument-sans-latin-wght-normal.BbzFLZTg.woff2" crossorigin><link rel="icon" type="image/svg+xml" href="/system-design/favicon.svg"><script>
+      // Before the first paint, so the page never flashes the wrong theme. ?theme=dark wins for one visit only.
+      document.documentElement.dataset.js = '';
+      try {
+        const q = new URLSearchParams(location.search).get('theme');
+        const t = q === 'dark' || q === 'light' ? q : localStorage.getItem('theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script><link rel="stylesheet" href="/system-design/_astro/_slug_.ByAKqUef.css">
+<link rel="stylesheet" href="/system-design/_astro/_slug_.C-YcdleM.css">
+<link rel="stylesheet" href="/system-design/_astro/_slug_.BO911idg.css"><script type="module" src="/system-design/_astro/page.DzuP52XJ.js"></script></head> <body> <a class="skip" href="#main">Skip to the page</a> <header class="topbar"> <a class="home-mark" href="/system-design/"> <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 23h8L22 9h8" fill="none" stroke="currentColor" stroke-width="2.8"></path><circle cx="16" cy="16" r="4.4" fill="var(--paper)" stroke="currentColor" stroke-width="2.8"></circle></svg>
+System Design
+</a>  <button class="bar-button for-menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="places">Menu</button> <div class="places" id="places"> <nav aria-label="Main"> <a href="/system-design/start">Start</a><a href="/system-design/systems">Systems</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/concepts">Lessons</a><a href="/system-design/tech" aria-current="true">Tools</a><a href="/system-design/lab">Lab</a><a href="/system-design/interview">Interview</a> <details class="more"> <summary>More</summary> <div class="more-list"> <a href="/system-design/visuals"><b>Simulations</b>All of them in one place, to play with</a><a href="/system-design/recipes"><b>Recipes</b>One job, built with one tool, and how it breaks</a><a href="/system-design/map"><b>Lesson map</b>What each lesson needs, and what it opens up</a><a href="/system-design/words"><b>Words</b>Every technical word in one plain sentence</a><a href="/system-design/review"><b>Review</b>What you have learnt and are about to forget</a> </div> </details> </nav> </div> <button class="search-open" id="site-search-open" type="button" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <span>Search</span> <kbd>/</kbd> </button> <dialog class="search" id="site-search" aria-label="Search the whole site"> <div class="search-box"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <input type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="site-search-list" aria-label="What are you looking for?" placeholder="What are you looking for?"> <button type="button">Close</button> </div> <div class="search-list" id="site-search-list" role="listbox" aria-label="Pages"> <p class="search-none search-wait" aria-hidden="true">One moment. The list of pages is on its way.</p> </div> <p class="sr-only" role="status"></p> </dialog> <script>
+  {
+    const sheet = document.getElementById('site-search');
+    const input = sheet.querySelector('input');
+    const show = () => {
+      if (sheet.open) return;
+      sheet.showModal();
+      input.focus(); // in the same breath as the press, or a phone keeps its keyboard down
+      input.select();
+      sheet.dispatchEvent(new Event('opened'));
+    };
+    document.getElementById('site-search-open').addEventListener('click', show);
+    sheet.querySelector('button').addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); }); // the page behind it
+
+    const mac = /Mac/.test(navigator.platform);
+    addEventListener('keydown', (e) => {
+      const typing = e.target.closest?.('textarea, select, [contenteditable], input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"])');
+      // On a Mac, Ctrl K cuts to the end of the line in every text box, so there it is left alone.
+      const k = e.key.toLowerCase() === 'k' && !e.altKey && !e.shiftKey && (e.metaKey || (e.ctrlKey && !(mac && typing)));
+      if (!k && (e.key !== '/' || typing || e.metaKey || e.ctrlKey || e.altKey)) return;
+      e.preventDefault();
+      show();
+    });
+    // Some pages listen for letters on the whole window. What is typed in here is none of their business.
+    sheet.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || (e.ctrlKey && !mac))) { e.preventDefault(); sheet.close(); }
+    });
+  }
+</script> <script type="module" src="/system-design/_astro/Search.astro_astro_type_script_index_0_lang.B9zIWXL4.js"></script> <button class="icon-button" id="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark"> <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"></path></svg> <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z"></path></svg> </button> </header> <div class="app" id="app" data-wide="true">  <div> <main id="main" tabindex="-1">  <article class="lesson" data-lesson=""> <header class="masthead tool-top"> <div> <h1 data-long="1">Amazon SQS and SNS</h1> <p class="standfirst">If your company is on AWS, this is the queue you can have in five minutes and never repair. This page shows the one number that decides whether work is done twice, how one event reaches five services, and what to look at when the queue grows.
+</p> </div> <svg class="drawn" viewBox="0 0 220 134" aria-hidden="true"><path d="M34 67C66 67 60 24 88 24M34 67h54M34 67C66 67 60 110 88 110" class="on"/><circle cx="24" cy="67" r="10" class="on"/><rect x="88" y="12" width="124" height="24" rx="5"/><rect x="95" y="17" width="14" height="14" rx="2" class="on"/><rect x="114" y="17" width="14" height="14" rx="2"/><rect x="133" y="17" width="14" height="14" rx="2"/><rect x="152" y="17" width="14" height="14" rx="2"/><rect x="171" y="17" width="14" height="14" rx="2"/><rect x="190" y="17" width="14" height="14" rx="2" opacity="0"/><rect x="88" y="55" width="124" height="24" rx="5"/><rect x="95" y="60" width="14" height="14" rx="2" class="on"/><rect x="114" y="60" width="14" height="14" rx="2"/><rect x="133" y="60" width="14" height="14" rx="2"/><rect x="152" y="60" width="14" height="14" rx="2"/><rect x="171" y="60" width="14" height="14" rx="2"/><rect x="190" y="60" width="14" height="14" rx="2" stroke-dasharray="3 4"/><rect x="88" y="98" width="124" height="24" rx="5"/><rect x="95" y="103" width="14" height="14" rx="2" class="on"/><rect x="114" y="103" width="14" height="14" rx="2"/><rect x="133" y="103" width="14" height="14" rx="2"/><rect x="152" y="103" width="14" height="14" rx="2"/><rect x="171" y="103" width="14" height="14" rx="2" opacity="0"/><rect x="190" y="103" width="14" height="14" rx="2" opacity="0"/></svg> </header> <p class="keep">SQS is a tray of letters. Whoever takes one makes it invisible for a while, and if they do not throw it away in time, it lies there again. SNS is a loudspeaker. It says a thing once, and every tray in the room gets a copy.
+</p> <div class="tool-use"> <p>The smallest real use:</p> <pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#ADBAC7">sqs.send_message(</span><span style="color:#F69D50">QueueUrl</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">queue, </span><span style="color:#F69D50">MessageBody</span><span style="color:#F47067">=</span><span style="color:#96D0FF">'{"employee": 4711}'</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#768390"># A worker. It waits up to 20 seconds for something to do.</span></span>
+<span class="line"><span style="color:#ADBAC7">got </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> sqs.receive_message(</span><span style="color:#F69D50">QueueUrl</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">queue, </span><span style="color:#F69D50">WaitTimeSeconds</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">20</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">for</span><span style="color:#ADBAC7"> m </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> got.get(</span><span style="color:#96D0FF">"Messages"</span><span style="color:#ADBAC7">, []):</span></span>
+<span class="line"><span style="color:#ADBAC7">    make_payslip(m[</span><span style="color:#96D0FF">"Body"</span><span style="color:#ADBAC7">])</span></span>
+<span class="line"><span style="color:#768390">    # Forget this line, and the message comes back.</span></span>
+<span class="line"><span style="color:#ADBAC7">    sqs.delete_message(</span><span style="color:#F69D50">QueueUrl</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">queue, </span><span style="color:#F69D50">ReceiptHandle</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">m[</span><span style="color:#96D0FF">"ReceiptHandle"</span><span style="color:#ADBAC7">])</span></span></code></pre> </div> <dl class="facts"> <div><dt>What kind of thing</dt><dd>Rented queue and announcement</dd></div> <div><dt>How often you meet it</dt><dd>Often</dd></div> <div><dt>Licence</dt><dd>No licence and no code to read. A service of Amazon, only at AWS, paid by the request. See part 9.</dd></div> <div class="wide"> <dt>Easier after these lessons</dt> <dd class="links"><a href="/system-design/concepts/pub-sub-vs-point-to-point">Pub/sub vs. point-to-point</a><a href="/system-design/concepts/idempotent-consumer">Idempotent consumer</a><a href="/system-design/concepts/dead-letter-queues-and-retry-topics">Dead letter queues &amp; retries</a><a href="/system-design/concepts/queue-vs-log">Queue vs. log</a></dd> </div> </dl> <div class="slot"> <span class="n">1</span> <h2>Why it exists</h2> </div>
+<p>You need a <a class="word" href="/system-design/words#queue" aria-describedby="w-queue">queue</a>. Somebody uploads a file with 5,000 employees, the browser should not wait, and a worker should do the rest. You
+could run <a href="/system-design/tech/rabbitmq">RabbitMQ</a>. Then you own three machines, their updates, their disks, and the night when one of them is full. Your team has
+four people, and none of them wants that.</p>
+<p>SQS is a queue that somebody else runs. You ask for one by name, and it is there a moment later. It was one of the first
+things that Amazon offered to other companies. A test version came in 2004, and it was open to everybody in 2006, in the same year as <a href="/system-design/tech/s3">S3</a>.</p>
+<p>SNS came later, for the other half of the problem. A queue gives each message to <em>one</em> worker. When five services want to
+hear about it, somebody has to make the copies.</p>
+<div class="slot"> <span class="n">2</span> <h2>The idea in one sentence</h2> </div>
+<p><strong>SQS hides a message while you work on it, and shows it again if you do not delete it. SNS makes a copy for everybody who asked.</strong></p>
+<p>There is no line to the worker that could break, as there is with RabbitMQ. SQS does not know if your worker is alive. It knows only
+the time. So everything hangs on one number, the <em>visibility <a class="word" href="/system-design/words#timeout" aria-describedby="w-timeout">timeout</a></em>. That is how long a message stays hidden after somebody took it.</p>
+<p>And there is no push either. Your worker asks, again and again, “is there something for me?” That sounds poor, and is a
+blessing. A slow worker asks less often, so it can never be flooded.</p>
+<div class="slot"> <span class="n">3</span> <h2>What is inside</h2> </div>
+<p>One message, from the app to the end:</p>
+<ol>
+<li><strong>Send.</strong> Your app calls <code>SendMessage</code>. When the answer comes, the message is stored on several <a class="word" href="/system-design/words#server" aria-describedby="w-server">servers</a>.</li>
+<li><strong>Receive.</strong> A worker calls <code>ReceiveMessage</code> and gets up to ten. Each comes with a <em>receipt handle</em>, a ticket for this one delivery.</li>
+<li><strong>Hidden.</strong> The clock starts, 30 seconds if you set nothing. Nobody else sees the message. It is “in flight”.</li>
+<li><strong>Delete.</strong> The worker is finished and calls <code>DeleteMessage</code> with the ticket. Only now is the message gone.</li>
+<li><strong>Or it comes back.</strong> The time is over and nobody has deleted it. The next worker gets it, and its counter goes up by one.</li>
+<li><strong>Or it is put aside.</strong> The counter is above the limit you set (<code>maxReceiveCount</code>), and SQS moves it to the <em><a class="word" href="/system-design/words#dead-letter-queue" aria-describedby="w-dead-letter-queue">dead-letter queue</a></em>.</li>
+</ol>
+<p>Step 5 is right when the worker is dead. When it is only slow, this happens:</p>
+<figure class="dgm dgm-flow"> <div class="dgm-frame"> <svg viewBox="-6 -6 548.9 348" style="--w: 549" role="img" aria-label="The shaded part is the mistake. The job takes 45 seconds, the message is hidden for 30, and for 15 seconds two workers make the same payslip. Nobody did anything wrong except the person who left the default."> <defs> <marker id="fl-plain" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-plain"></path> </marker><marker id="fl-ok" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-ok"></path> </marker><marker id="fl-bad" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-bad"></path> </marker> </defs> <g class="dgm-band"> <rect x="0" y="174" width="444" height="102"></rect> </g> <g class="dgm-lane dgm-ok"> <line x1="74" y1="32" x2="74" y2="330" class="dgm-lifeline"></line> <rect x="6" y="0" width="136" height="32" rx="12"></rect> <text y="20.5"> <tspan x="74" dy="0">Worker A</tspan> </text> </g><g class="dgm-lane dgm-plain"> <line x1="222" y1="32" x2="222" y2="330" class="dgm-lifeline"></line> <rect x="154" y="0" width="136" height="32" rx="12"></rect> <text y="20.5"> <tspan x="222" dy="0">SQS</tspan> </text> </g><g class="dgm-lane dgm-bad"> <line x1="370" y1="32" x2="370" y2="330" class="dgm-lifeline"></line> <rect x="302" y="0" width="136" height="32" rx="12"></rect> <text y="20.5"> <tspan x="370" dy="0">Worker B</tspan> </text> </g> <g class="dgm-band"><text x="10" y="191">both work on it</text></g> <g class="dgm-step dgm-plain"> <path d="M 74 70 H 208" class="dgm-edge dgm-plain" marker-end="url(#fl-plain)"></path> <text class="dgm-slabel" y="62"> <tspan x="148" dy="0">is there something?</tspan> </text>  </g><g class="dgm-step dgm-plain"> <path d="M 222 112 H 88" class="dgm-edge dgm-plain dgm-dash" marker-end="url(#fl-plain)"></path> <text class="dgm-slabel" y="104"> <tspan x="148" dy="0">payslip 4711</tspan> </text> <text class="dgm-note dgm-note-r" y="109"> <tspan x="536.9" dy="0">hidden</tspan><tspan x="536.9" dy="14">for 30 s</tspan> </text> </g><g class="dgm-step dgm-plain"> <path d="M 370 154 H 236" class="dgm-edge dgm-plain" marker-end="url(#fl-plain)"></path> <text class="dgm-slabel" y="146"> <tspan x="296" dy="0">is there something?</tspan> </text> <text class="dgm-note dgm-note-r" y="158"> <tspan x="536.9" dy="0">after 30 s</tspan> </text> </g><g class="dgm-step dgm-plain dgm-in"> <path d="M 222 220 H 356" class="dgm-edge dgm-plain dgm-dash" marker-end="url(#fl-plain)"></path> <text class="dgm-slabel" y="212"> <tspan x="296" dy="0">payslip 4711</tspan> </text>  </g><g class="dgm-step dgm-plain dgm-in"> <path d="M 74 262 H 208" class="dgm-edge dgm-plain" marker-end="url(#fl-plain)"></path> <text class="dgm-slabel" y="254"> <tspan x="148" dy="0">delete 4711</tspan> </text> <text class="dgm-note dgm-note-r" y="266"> <tspan x="536.9" dy="0">after 45 s</tspan> </text> </g><g class="dgm-step dgm-plain"> <path d="M 370 304 H 236" class="dgm-edge dgm-plain" marker-end="url(#fl-plain)"></path> <text class="dgm-slabel" y="296"> <tspan x="296" dy="0">delete 4711</tspan> </text> <text class="dgm-note dgm-note-r" y="301"> <tspan x="536.9" dy="0">the second</tspan><tspan x="536.9" dy="14">payslip is out</tspan> </text> </g> </svg> </div> <figcaption>The shaded part is the mistake. The job takes 45 seconds, the message is hidden for 30, and for 15 seconds two workers make the same payslip. Nobody did anything wrong except the person who left the default.</figcaption> <details class="dgm-alt"> <summary>Read this diagram as a list of steps</summary> <ol> <li> <b>Worker A to SQS:</b> is there something?  </li><li> <b>SQS to Worker A:</b> payslip 4711  (hidden for 30 s) </li><li> <b>Worker B to SQS:</b> is there something?  (after 30 s) </li><li> <b>SQS to Worker B:</b> payslip 4711  </li><li> <b>Worker A to SQS:</b> delete 4711  (after 45 s) </li><li> <b>Worker B to SQS:</b> delete 4711  (the second payslip is out) </li> </ol> </details> </figure>
+<p><strong>Two kinds of queue.</strong> A <em>standard</em> queue is fast without a limit you would notice. It may deliver a message twice, and in another order. A
+<em><a class="word" href="/system-design/words#fifo" aria-describedby="w-fifo">FIFO</a></em> queue keeps the order inside a <em>message group</em>, for example one employee, and refuses a repeat from the sender for five minutes. Its name must end in
+<code>.fifo</code>.</p>
+<p><strong>SNS</strong> has no queue inside. A <em>topic</em> is a name with a list of subscribers. A subscriber can be a queue, a Lambda function, a web address, a
+phone. So the usual design is one topic, and behind it one SQS queue for each service. What happens without those queues?</p>
+<div class="predict" data-predict="one-queue-three-services" data-lesson="sqs-sns" data-answer="1"> <p class="predict-ask">Have a guess before you read on.</p> <p class="predict-q">Payroll, mail and audit all want to know when somebody joins. To save work, all three read from the same SQS queue, with two programs each. How many of the new employees does payroll hear about?</p> <div class="predict-opts"> <button type="button" data-i="0">All of them, because every reader sees every message</button><button type="button" data-i="1">About a third, because each message goes to one program</button><button type="button" data-i="2">None, because the fastest service takes everything</button><button type="button" data-i="3">All of them, but some of them twice</button> </div> <div class="predict-reveal" hidden> <p class="predict-verdict"></p> <div class="predict-because">A queue gives a message to <b>one</b> reader, and hides it from the others. Six programs share the queue, and two of them belong to payroll. So payroll gets about 2 of every 6. There is no error, because for the queue all is well. With SNS in front, each service gets a queue and a full copy.</div> </div> <button type="button" class="predict-skip">Show it without guessing</button> </div>
+<figure class="rig breakout"> <pub-sub-vs-point-to-point-rig><div class="panel st-panel"><svg class="st" viewBox="0 0 678 290" role="img" aria-label="A broker with 1 queue and three services. Email handled 9 of 25 events, Payroll handled 8 of 25 events, Statistics handled 8 of 25 events."><rect fill="var(--panel)" stroke="var(--edge-hi)" x="0" y="0" width="96" height="288" rx="9"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="48" y="149" font-size="14">broker</text><path fill="none" stroke="var(--edge-hi)" stroke-linecap="round" d="M96 144L 170 144"></path><rect fill="var(--panel)" stroke="var(--edge-hi)" x="170" y="129" width="210" height="30" rx="6"></rect><path fill="none" stroke="var(--edge-hi)" stroke-linecap="round" d="M380 144L 516 30"></path><path fill="none" stroke="var(--edge-hi)" stroke-linecap="round" d="M380 144L 516 132"></path><path fill="none" stroke="var(--edge-hi)" stroke-linecap="round" d="M380 144L 516 234"></path><path fill="none" stroke="var(--edge-hi)" stroke-linecap="round" d="M380 144L 516 54"></path><path fill="none" stroke="var(--edge-hi)" stroke-linecap="round" d="M380 144L 516 156"></path><path fill="none" stroke="var(--edge-hi)" stroke-linecap="round" d="M380 144L 516 258"></path><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="275" y="120.4" font-size="12.5">one queue for everybody</text><rect fill="none" stroke="color-mix(in oklab, var(--line-blue) 42%, var(--panel))" x="502" y="0" width="176" height="84" rx="9"></rect><text fill="var(--line-blue)" font-weight="560" text-anchor="start" x="550" y="26" font-size="14">Email</text><text fill="var(--ink)" font-weight="440" text-anchor="start" x="550" y="46.6" font-size="13">has done 9 of 25</text><text fill="var(--crimson)" font-weight="560" text-anchor="start" x="550" y="67.6" font-size="13">never heard of 16</text><rect fill="none" stroke="color-mix(in oklab, var(--line-violet) 42%, var(--panel))" x="502" y="102" width="176" height="84" rx="9"></rect><text fill="var(--line-violet)" font-weight="560" text-anchor="start" x="550" y="128" font-size="14">Payroll</text><text fill="var(--ink)" font-weight="440" text-anchor="start" x="550" y="148.6" font-size="13">has done 8 of 25</text><text fill="var(--crimson)" font-weight="560" text-anchor="start" x="550" y="169.6" font-size="13">never heard of 17</text><rect fill="none" stroke="color-mix(in oklab, var(--line-pink) 42%, var(--panel))" x="502" y="204" width="176" height="84" rx="9"></rect><text fill="var(--line-pink)" font-weight="560" text-anchor="start" x="550" y="230" font-size="14">Statistics</text><text fill="var(--ink)" font-weight="440" text-anchor="start" x="550" y="250.6" font-size="13">has done 8 of 25</text><text fill="var(--crimson)" font-weight="560" text-anchor="start" x="550" y="271.6" font-size="13">never heard of 17</text><rect fill="color-mix(in oklab, var(--line-blue) 16%, var(--panel))" stroke="var(--line-blue)" x="516" y="21" width="18" height="18" rx="5"></rect><rect fill="color-mix(in oklab, var(--line-violet) 16%, var(--panel))" stroke="var(--line-violet)" x="516" y="123" width="18" height="18" rx="5"></rect><rect fill="color-mix(in oklab, var(--line-pink) 16%, var(--panel))" stroke="var(--line-pink)" x="516" y="225" width="18" height="18" rx="5"></rect><rect fill="color-mix(in oklab, var(--line-blue) 16%, var(--panel))" stroke="var(--line-blue)" x="516" y="45" width="18" height="18" rx="5"></rect><rect fill="color-mix(in oklab, var(--line-violet) 16%, var(--panel))" stroke="var(--line-violet)" x="516" y="147" width="18" height="18" rx="5"></rect><rect fill="color-mix(in oklab, var(--line-pink) 16%, var(--panel))" stroke="var(--line-pink)" x="516" y="249" width="18" height="18" rx="5"></rect><circle fill="var(--ink)" cx="322.3" cy="144" r="4.5"></circle></svg><div class="controls"><button type="button" class="st-run">Pause</button><div class="toggles" role="group" data-c="way"><button type="button" data-v="one" aria-pressed="true">All on one queue</button><button type="button" data-v="each" aria-pressed="false">One for each service</button><button type="button" data-v="all" aria-pressed="false">One for each program</button></div><label data-c="programs"><span>Programs in each service</span><input type="range" min="1" max="3" step="1" value="2" aria-label="Programs in each service" aria-valuetext="2"><output aria-hidden="true">2</output></label><label data-c="down"><input type="checkbox"><span>Payroll is switched off</span></label><label data-c="keep" hidden><input type="checkbox" checked><span>The broker keeps the copies</span></label></div><div class="readouts"><div class="ro"><span class="k">Copies of each event</span><span class="v">1</span></div><div class="ro" data-level="bad"><span class="k">Never heard of</span><span class="v">50</span></div><div class="ro" data-level="ok"><span class="k">Done again</span><span class="v">0</span></div><div class="ro"><span class="k">Sent for 100,000 events</span><span class="v">200 MB</span></div></div><p class="verdict">All 6 programs read from one queue, so an event goes to <b>one</b> of them. Payroll has heard of only <b>8 of 25</b> people who joined. Now press <b>One for each service</b>.</p></div></pub-sub-vs-point-to-point-rig> <figcaption>It opens with all services on one queue. Press <b>One for each service</b>, which is SNS with three SQS queues behind it. Then tick <b>Payroll is switched off</b>. The copies wait in its queue. Now take the tick away from <b>The broker keeps the copies</b>. That is SNS without a queue.</figcaption> </figure>
+<div class="slot"> <span class="n">4</span> <h2>Ten minutes with it</h2> </div>
+<p>You need no <a class="word" href="/system-design/words#aws" aria-describedby="w-aws">AWS</a> account for a first try. <code>moto</code> is a small program that answers like AWS, on your laptop. It is for tests, and it forgets
+everything when you stop it.</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F69D50">uv</span><span style="color:#96D0FF"> add</span><span style="color:#96D0FF"> boto3</span><span style="color:#96D0FF"> &quot;moto[server]&quot;</span></span>
+<span class="line"><span style="color:#F69D50">uv</span><span style="color:#96D0FF"> run</span><span style="color:#96D0FF"> moto_server</span><span style="color:#6CB6FF"> -p</span><span style="color:#6CB6FF"> 5000</span><span style="color:#768390">          # leave it running</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#768390"># in a second window</span></span>
+<span class="line"><span style="color:#F47067">export</span><span style="color:#ADBAC7"> AWS_ENDPOINT_URL</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">http://localhost:5000</span></span>
+<span class="line"><span style="color:#F47067">export</span><span style="color:#ADBAC7"> AWS_ACCESS_KEY_ID</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">test AWS_SECRET_ACCESS_KEY</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">test</span></span>
+<span class="line"><span style="color:#F47067">export</span><span style="color:#ADBAC7"> AWS_DEFAULT_REGION</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">ap-south-1</span></span></code></pre>
+<p>First two queues. The second one is the drawer for messages that never succeed:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> json</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> boto3</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">sqs </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> boto3.client(</span><span style="color:#96D0FF">&quot;sqs&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> arn_of</span><span style="color:#ADBAC7">(url):</span></span>
+<span class="line"><span style="color:#ADBAC7">    got </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> sqs.get_queue_attributes(</span><span style="color:#F69D50">QueueUrl</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">url, </span><span style="color:#F69D50">AttributeNames</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">[</span><span style="color:#96D0FF">&quot;QueueArn&quot;</span><span style="color:#ADBAC7">])</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#ADBAC7"> got[</span><span style="color:#96D0FF">&quot;Attributes&quot;</span><span style="color:#ADBAC7">][</span><span style="color:#96D0FF">&quot;QueueArn&quot;</span><span style="color:#ADBAC7">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">drawer </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> sqs.create_queue(</span></span>
+<span class="line"><span style="color:#F69D50">    QueueName</span><span style="color:#F47067">=</span><span style="color:#96D0FF">&quot;payroll-dead&quot;</span><span style="color:#ADBAC7">,</span></span>
+<span class="line"><span style="color:#F69D50">    Attributes</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">{</span><span style="color:#96D0FF">&quot;MessageRetentionPeriod&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">&quot;1209600&quot;</span><span style="color:#ADBAC7">},     </span><span style="color:#768390"># 14 days</span></span>
+<span class="line"><span style="color:#ADBAC7">)[</span><span style="color:#96D0FF">&quot;QueueUrl&quot;</span><span style="color:#ADBAC7">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">queue </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> sqs.create_queue(</span></span>
+<span class="line"><span style="color:#F69D50">    QueueName</span><span style="color:#F47067">=</span><span style="color:#96D0FF">&quot;payroll&quot;</span><span style="color:#ADBAC7">,</span></span>
+<span class="line"><span style="color:#F69D50">    Attributes</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">{</span></span>
+<span class="line"><span style="color:#96D0FF">        &quot;VisibilityTimeout&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">&quot;60&quot;</span><span style="color:#ADBAC7">,</span></span>
+<span class="line"><span style="color:#96D0FF">        &quot;ReceiveMessageWaitTimeSeconds&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">&quot;20&quot;</span><span style="color:#ADBAC7">,</span></span>
+<span class="line"><span style="color:#96D0FF">        &quot;RedrivePolicy&quot;</span><span style="color:#ADBAC7">: json.dumps({</span></span>
+<span class="line"><span style="color:#96D0FF">            &quot;deadLetterTargetArn&quot;</span><span style="color:#ADBAC7">: arn_of(drawer),</span></span>
+<span class="line"><span style="color:#96D0FF">            &quot;maxReceiveCount&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">5</span><span style="color:#ADBAC7">,</span></span>
+<span class="line"><span style="color:#ADBAC7">        }),</span></span>
+<span class="line"><span style="color:#ADBAC7">    },</span></span>
+<span class="line"><span style="color:#ADBAC7">)[</span><span style="color:#96D0FF">&quot;QueueUrl&quot;</span><span style="color:#ADBAC7">]</span></span></code></pre>
+<p>Then the worker. <strong>The line that people forget is <code>change_message_visibility</code>.</strong> If a job may take longer than the timeout, a
+second <a class="word" href="/system-design/words#thread" aria-describedby="w-thread">thread</a> has to ask for more time while the first one works.</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> threading</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> keep_hidden</span><span style="color:#ADBAC7">(message, stop):</span></span>
+<span class="line"><span style="color:#F47067">    while</span><span style="color:#F47067"> not</span><span style="color:#ADBAC7"> stop.wait(</span><span style="color:#6CB6FF">20</span><span style="color:#ADBAC7">):                  </span><span style="color:#768390"># every 20 seconds</span></span>
+<span class="line"><span style="color:#ADBAC7">        sqs.change_message_visibility(</span></span>
+<span class="line"><span style="color:#F69D50">            QueueUrl</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">queue,</span></span>
+<span class="line"><span style="color:#F69D50">            ReceiptHandle</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">message[</span><span style="color:#96D0FF">&quot;ReceiptHandle&quot;</span><span style="color:#ADBAC7">],</span></span>
+<span class="line"><span style="color:#F69D50">            VisibilityTimeout</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">60</span><span style="color:#ADBAC7">,             </span><span style="color:#768390"># 60 from now</span></span>
+<span class="line"><span style="color:#ADBAC7">        )</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> work_once</span><span style="color:#ADBAC7">(handle, wait</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">20</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#ADBAC7">    got </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> sqs.receive_message(</span></span>
+<span class="line"><span style="color:#F69D50">        QueueUrl</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">queue,</span></span>
+<span class="line"><span style="color:#F69D50">        WaitTimeSeconds</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">wait,                 </span><span style="color:#768390"># long polling</span></span>
+<span class="line"><span style="color:#F69D50">        MaxNumberOfMessages</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">,</span></span>
+<span class="line"><span style="color:#F69D50">        MessageSystemAttributeNames</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">[</span><span style="color:#96D0FF">&quot;ApproximateReceiveCount&quot;</span><span style="color:#ADBAC7">],</span></span>
+<span class="line"><span style="color:#ADBAC7">    )</span></span>
+<span class="line"><span style="color:#F47067">    for</span><span style="color:#ADBAC7"> message </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> got.get(</span><span style="color:#96D0FF">&quot;Messages&quot;</span><span style="color:#ADBAC7">, []):</span></span>
+<span class="line"><span style="color:#ADBAC7">        stop </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> threading.Event()</span></span>
+<span class="line"><span style="color:#ADBAC7">        threading.Thread(</span></span>
+<span class="line"><span style="color:#F69D50">            target</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">keep_hidden, </span><span style="color:#F69D50">args</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">(message, stop), </span><span style="color:#F69D50">daemon</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">True</span></span>
+<span class="line"><span style="color:#ADBAC7">        ).start()</span></span>
+<span class="line"><span style="color:#F47067">        try</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">            handle(json.loads(message[</span><span style="color:#96D0FF">&quot;Body&quot;</span><span style="color:#ADBAC7">]))</span></span>
+<span class="line"><span style="color:#F47067">        except</span><span style="color:#6CB6FF"> Exception</span><span style="color:#F47067"> as</span><span style="color:#ADBAC7"> error:</span></span>
+<span class="line"><span style="color:#ADBAC7">            tries </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> message[</span><span style="color:#96D0FF">&quot;Attributes&quot;</span><span style="color:#ADBAC7">][</span><span style="color:#96D0FF">&quot;ApproximateReceiveCount&quot;</span><span style="color:#ADBAC7">]</span></span>
+<span class="line"><span style="color:#6CB6FF">            print</span><span style="color:#ADBAC7">(</span><span style="color:#96D0FF">&quot;try&quot;</span><span style="color:#ADBAC7">, tries, </span><span style="color:#96D0FF">&quot;failed:&quot;</span><span style="color:#ADBAC7">, error)   </span><span style="color:#768390"># it will come back</span></span>
+<span class="line"><span style="color:#F47067">        else</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">            sqs.delete_message(</span></span>
+<span class="line"><span style="color:#F69D50">                QueueUrl</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">queue, </span><span style="color:#F69D50">ReceiptHandle</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">message[</span><span style="color:#96D0FF">&quot;ReceiptHandle&quot;</span><span style="color:#ADBAC7">]</span></span>
+<span class="line"><span style="color:#ADBAC7">            )</span></span>
+<span class="line"><span style="color:#F47067">        finally</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">            stop.set()</span></span></code></pre>
+<p>If your job is always short, leave the thread out and set a timeout with plenty of room.</p>
+<p>Now the loudspeaker. <strong>A queue does not let SNS in until you say so</strong>, and this is why the first try so often delivers nothing:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#ADBAC7">sns </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> boto3.client(</span><span style="color:#96D0FF">&quot;sns&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">topic </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> sns.create_topic(</span><span style="color:#F69D50">Name</span><span style="color:#F47067">=</span><span style="color:#96D0FF">&quot;employees&quot;</span><span style="color:#ADBAC7">)[</span><span style="color:#96D0FF">&quot;TopicArn&quot;</span><span style="color:#ADBAC7">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">sqs.set_queue_attributes(</span><span style="color:#F69D50">QueueUrl</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">queue, </span><span style="color:#F69D50">Attributes</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">{</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;Policy&quot;</span><span style="color:#ADBAC7">: json.dumps({</span></span>
+<span class="line"><span style="color:#96D0FF">        &quot;Version&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">&quot;2012-10-17&quot;</span><span style="color:#ADBAC7">,</span></span>
+<span class="line"><span style="color:#96D0FF">        &quot;Statement&quot;</span><span style="color:#ADBAC7">: [{</span></span>
+<span class="line"><span style="color:#96D0FF">            &quot;Effect&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">&quot;Allow&quot;</span><span style="color:#ADBAC7">,</span></span>
+<span class="line"><span style="color:#96D0FF">            &quot;Principal&quot;</span><span style="color:#ADBAC7">: {</span><span style="color:#96D0FF">&quot;Service&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">&quot;sns.amazonaws.com&quot;</span><span style="color:#ADBAC7">},</span></span>
+<span class="line"><span style="color:#96D0FF">            &quot;Action&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">&quot;sqs:SendMessage&quot;</span><span style="color:#ADBAC7">,</span></span>
+<span class="line"><span style="color:#96D0FF">            &quot;Resource&quot;</span><span style="color:#ADBAC7">: arn_of(queue),</span></span>
+<span class="line"><span style="color:#96D0FF">            &quot;Condition&quot;</span><span style="color:#ADBAC7">: {</span><span style="color:#96D0FF">&quot;ArnEquals&quot;</span><span style="color:#ADBAC7">: {</span><span style="color:#96D0FF">&quot;aws:SourceArn&quot;</span><span style="color:#ADBAC7">: topic}},</span></span>
+<span class="line"><span style="color:#ADBAC7">        }],</span></span>
+<span class="line"><span style="color:#ADBAC7">    }),</span></span>
+<span class="line"><span style="color:#ADBAC7">})</span></span>
+<span class="line"><span style="color:#ADBAC7">sns.subscribe(</span></span>
+<span class="line"><span style="color:#F69D50">    TopicArn</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">topic, </span><span style="color:#F69D50">Protocol</span><span style="color:#F47067">=</span><span style="color:#96D0FF">&quot;sqs&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#F69D50">Endpoint</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">arn_of(queue),</span></span>
+<span class="line"><span style="color:#F69D50">    Attributes</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">{</span></span>
+<span class="line"><span style="color:#96D0FF">        &quot;RawMessageDelivery&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">&quot;true&quot;</span><span style="color:#ADBAC7">,          </span><span style="color:#768390"># the body, and no envelope</span></span>
+<span class="line"><span style="color:#96D0FF">        &quot;FilterPolicy&quot;</span><span style="color:#ADBAC7">: json.dumps({</span><span style="color:#96D0FF">&quot;country&quot;</span><span style="color:#ADBAC7">: [</span><span style="color:#96D0FF">&quot;IN&quot;</span><span style="color:#ADBAC7">]}),</span></span>
+<span class="line"><span style="color:#ADBAC7">    },</span></span>
+<span class="line"><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> joined</span><span style="color:#ADBAC7">(employee_id, country):</span></span>
+<span class="line"><span style="color:#ADBAC7">    sns.publish(</span></span>
+<span class="line"><span style="color:#F69D50">        TopicArn</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">topic,</span></span>
+<span class="line"><span style="color:#F69D50">        Message</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">json.dumps({</span><span style="color:#96D0FF">&quot;employee&quot;</span><span style="color:#ADBAC7">: employee_id}),</span></span>
+<span class="line"><span style="color:#F69D50">        MessageAttributes</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">{</span></span>
+<span class="line"><span style="color:#96D0FF">            &quot;country&quot;</span><span style="color:#ADBAC7">: {</span><span style="color:#96D0FF">&quot;DataType&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">&quot;String&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;StringValue&quot;</span><span style="color:#ADBAC7">: country},</span></span>
+<span class="line"><span style="color:#ADBAC7">        },</span></span>
+<span class="line"><span style="color:#ADBAC7">    )</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">joined(</span><span style="color:#6CB6FF">4711</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;IN&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">joined(</span><span style="color:#6CB6FF">4712</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;DE&quot;</span><span style="color:#ADBAC7">)                </span><span style="color:#768390"># payroll in India never sees this one</span></span>
+<span class="line"><span style="color:#ADBAC7">work_once(</span><span style="color:#6CB6FF">print</span><span style="color:#ADBAC7">)</span></span></code></pre>
+<p>Break it. Write a handler that sleeps for 90 seconds, take the thread out, and start two workers. Both say that they have made the payslip.</p>
+<div class="slot"> <span class="n">5</span> <h2>Ways to set it up</h2> </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>You get</th><th>You pay</th></tr></thead><tbody><tr><td>Standard queue</td><td>Speed without planning, any number of workers</td><td>Now and then a message twice, and no order</td></tr><tr><td>FIFO queue</td><td>Order inside a message group, and no repeats from the sender within 5 minutes</td><td>300 calls a second for each action. One stuck message holds its group</td></tr><tr><td>FIFO with high <a class="word" href="/system-design/words#throughput" aria-describedby="w-throughput">throughput</a></td><td>Up to 9,000 calls a second in Mumbai, 70,000 in Virginia</td><td>Repeats are only noticed inside a group. You need many groups, or it does not help</td></tr><tr><td>Standard queue with <code>MessageGroupId</code></td><td><em>Fair queues</em>. When one customer sends 100,000 messages, the others do not wait behind them</td><td>A higher price for each request. It gives no order</td></tr><tr><td>SNS with one queue for each service</td><td>Everybody gets everything, and may be away</td><td>One more place to look at for each service</td></tr><tr><td>SQS with <a href="/system-design/tech/lambda">Lambda</a></td><td>No worker to run at all. AWS asks the queue for you</td><td>Set the timeout of the queue well above that of the function. One failed message in ten brings back all ten, unless you report which one failed</td></tr></tbody></table>
+<p><strong>Take ten at once only if they are quick.</strong> The clock runs for all ten from the moment you receive them. With ten jobs of 5 seconds and a timeout of
+30, the last four are given to somebody else while they still lie in your list.</p>
+<div class="slot"> <span class="n">6</span> <h2>The numbers</h2> </div>
+<p><strong>What runs out first is time, and not space.</strong> Any number of messages may wait. But each of them has a date on which it is deleted.</p>
+<ul>
+<li><strong>4 days, then a message is deleted, read or not.</strong> You can set 1 minute to 14 days. A worker that stops on Thursday evening before a long weekend
+has lost its first messages by Monday evening. Set 14 days. The bill counts requests, so a longer time costs nothing.</li>
+<li><strong>30 seconds hidden</strong> by default, 12 hours at most, counted from the moment it was received.</li>
+<li><strong>1 MiB for a message.</strong> Many pages still say 256 KB, which was the old limit. For SNS 256 KB is still the default, and you can raise it to 1 MiB. A PDF belongs into <a href="/system-design/tech/s3">S3</a>, and
+its name into the message.</li>
+<li><strong>15 minutes</strong> is the longest delay. <strong>10 messages</strong> go into one call. <strong>20 seconds</strong> is the longest wait for an empty queue.</li>
+<li><strong>About 120,000 messages may be in flight.</strong> If each is held for 60 seconds, that is 2,000 a second, by
+<a href="/system-design/concepts/littles-law">Little’s law</a>. At the limit you get no more messages, and with long <a class="word" href="/system-design/words#polling" aria-describedby="w-polling">polling</a> you get no error either.</li>
+<li><strong>300 calls a second in a FIFO queue</strong>, so up to 3,000 messages in <a class="word" href="/system-design/words#batch" aria-describedby="w-batch">batches</a> of ten. But one group goes one after another. If a job takes 0.2 seconds, a group does 5 a second.</li>
+<li><strong>SNS tries 100,015 times over 23 days</strong> to reach a queue or a Lambda function. For a phone or a mail address it is 50 times in 6 hours. Then the message is thrown away, unless the subscription has a dead-letter queue.</li>
+</ul>
+<p><strong>The bill counts requests, not messages.</strong> A message is sent, received and deleted, so it costs three. 15,000 payslips are 45,000 requests, and the first
+million each month is free. Every 64 KB counts as one more, so 1 MiB costs 16. What surprises people is the empty tray. A worker that asks with a
+wait of 20 seconds makes 3 calls a minute, 129,600 in 30 days. A worker that asks without waiting, a hundred times a second, makes 259 million.</p>
+<div class="slot"> <span class="n">7</span> <h2>What people build with it</h2> </div>
+<p><strong>Uploads and long jobs.</strong> The browser puts a file into <a class="word" href="/system-design/words#s3" aria-describedby="w-s3">S3</a>, S3 sends a message, and a worker reads the file. If a hundred people upload at once, the queue gets longer
+and nothing breaks.</p>
+<p><strong>One event for many.</strong> “Employee joined”, “payroll approved”. The lesson <a href="/system-design/concepts/pub-sub-vs-point-to-point">pub/sub vs. point-to-point</a> has the reasons.</p>
+<p><strong>A valve.</strong> The tax office takes 5 requests a second. Five workers with one request a second each keep to it, and the queue holds the rest. See
+<a href="/system-design/concepts/backpressure">backpressure</a>.</p>
+<p><strong>As the <a class="word" href="/system-design/words#broker" aria-describedby="w-broker">broker</a> of Celery.</strong> That works, with the rule from part 3. A task with late <a class="word" href="/system-design/words#acknowledgement" aria-describedby="w-acknowledgement">acks</a> that runs longer than the visibility timeout is run a second time. See <a href="/system-design/tech/celery">Celery</a>.</p>
+<p>What it does not solve is saving a row <em>and</em> sending a message together. That is the job of <a href="/system-design/concepts/the-outbox-pattern">the outbox pattern</a>.</p>
+<div class="slot"> <span class="n">8</span> <h2>When it breaks</h2> </div>
+<p><code>$Q</code> is the address of the queue, and <code>$DEAD</code> that of the drawer. The first command answers most questions:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F69D50">aws</span><span style="color:#96D0FF"> sqs</span><span style="color:#96D0FF"> get-queue-attributes</span><span style="color:#6CB6FF"> --queue-url</span><span style="color:#96D0FF"> &quot;</span><span style="color:#ADBAC7">$Q</span><span style="color:#96D0FF">&quot;</span><span style="color:#6CB6FF"> --attribute-names</span><span style="color:#96D0FF"> All</span></span></code></pre>
+<div class="faults table-wrap">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>What you see</th><th>What it usually is</th><th>What proves it</th><th>What to do</th></tr></thead><tbody><tr><td>Work is done twice, when it is slow</td><td>The job takes longer than the visibility timeout</td><td><code>VisibilityTimeout</code> in the answer, beside the slowest job in your <a class="word" href="/system-design/words#log" aria-describedby="w-log">log</a></td><td>Extend it while you work, or raise it. And make the job safe to repeat</td></tr><tr><td>The queue grows, and the workers are up</td><td>They fail, or are too few</td><td><code>ApproximateNumberOfMessages</code> (waiting) and <code>…NotVisible</code> (in hand). Many waiting and few in hand means that the workers do not take them</td><td>Read the worker’s log. Then add workers</td></tr><tr><td>It grows, nothing comes out, and there is no error</td><td>About 120,000 are in flight. Somebody forgets to delete</td><td><code>ApproximateNumberOfMessagesNotVisible</code> near 120,000</td><td>Find the path in the code without a <code>delete</code>. The messages come back by themselves</td></tr><tr><td>SNS publishes, and the queue stays empty</td><td>The queue does not allow it, or the filter does not fit</td><td><code>Policy</code> in the answer, and <code>aws sns get-subscription-attributes --subscription-arn …</code> for the filter</td><td>Add the policy from part 4. A changed filter needs up to 15 minutes</td></tr><tr><td>The body is <a class="word" href="/system-design/words#json" aria-describedby="w-json">JSON</a> with the real message as a text inside it</td><td>SNS has put it into an envelope</td><td><code>RawMessageDelivery</code> is <code>false</code> in the same command</td><td>Switch it on, or unpack twice</td></tr><tr><td>One employee is stuck, all others go on</td><td>A FIFO queue. The first message of the group fails again and again</td><td><code>aws sqs receive-message --queue-url &quot;$Q&quot; --message-system-attribute-names All</code>, and look at <code>MessageGroupId</code> and the count</td><td>A dead-letter queue, if this message may be skipped. If not, repair the code now</td></tr><tr><td>Messages are gone, and nobody deleted them</td><td>They were older than the retention time</td><td><code>MessageRetentionPeriod</code> is 345600, which is 4 days</td><td>14 days, and an alarm on the age</td></tr><tr><td>The drawer is full</td><td>Nobody looked</td><td><code>aws sqs get-queue-attributes --queue-url &quot;$DEAD&quot; --attribute-names All</code></td><td>Repair the cause. Then <code>aws sqs start-message-move-task --source-arn …</code> sends them back</td></tr><tr><td>The bill is high, and there is hardly any traffic</td><td>Workers ask without waiting</td><td><code>ReceiveMessageWaitTimeSeconds</code> is 0, and so is <code>WaitTimeSeconds</code> in your code</td><td>20 seconds</td></tr></tbody></table></div>
+<p>Be careful with <code>receive-message</code> in the row about the stuck employee. It hides the message from your workers and counts as a try, like every other receive.</p>
+<p><strong>What to watch</strong>, all of it in CloudWatch:</p>
+<ul>
+<li><strong><code>ApproximateAgeOfOldestMessage</code>.</strong> The best number of all, because it is the wait that people feel. Alarm at half of what you
+have promised. One trap: after three failed tries, a message goes to the back of a standard queue, and this number no longer counts it.</li>
+<li><strong>Messages in the drawer.</strong> More than 0 is worth a look on the same day.</li>
+<li><strong>Give the drawer 14 days.</strong> In a standard queue, a message keeps its old date when it moves. After 3 days in the queue and with 4 days in the drawer, you
+would have one day left to look at it.</li>
+</ul>
+<div class="slot"> <span class="n">9</span> <h2>When not to use it, and the alternatives</h2> </div>
+<p><strong>When somebody wants to read again.</strong> A deleted message is gone. If a new team wants last month, or a bug must be repaired by reading everything
+once more, you need <a href="/system-design/tech/kafka">Kafka</a>.</p>
+<p><strong>When you may have to leave AWS.</strong> The calls are Amazon’s own. Put them behind two functions of yours, <code>send</code> and <code>work</code>, and leaving is a week and not a year.</p>
+<p><strong>When the jobs are few and belong to your data.</strong> Then a <a href="/system-design/recipes/job-queue-postgres">queue in Postgres</a> saves the job together with the row.</p>
+<p><strong>When the rules are complicated.</strong> EventBridge is the bigger brother of SNS. It routes events by their content, takes events from other AWS services, and has a scheduler for “every morning at
+nine”. Its newer kind of bus can also keep events and play them again. SNS is the simpler choice when your own app speaks to your own queues.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>SQS and SNS</th><th>RabbitMQ</th><th>Kafka</th><th>Google Pub/Sub</th><th>Azure Service Bus</th></tr></thead><tbody><tr><td>A dead worker is noticed</td><td>When the time is over</td><td>At once, the connection breaks</td><td>When its <a class="word" href="/system-design/words#heartbeat" aria-describedby="w-heartbeat">heartbeats</a> stop</td><td>When its lease on the message ends</td><td>See its manual</td></tr><tr><td>One event for many</td><td>SNS makes copies into queues</td><td>Exchanges</td><td>Every group reads the same log</td><td>Topic and subscriptions</td><td>Topic and subscriptions, with rules</td></tr><tr><td>Order</td><td>FIFO queue, by group</td><td>One queue, one worker</td><td>In each <a class="word" href="/system-design/words#partition" aria-describedby="w-partition">partition</a></td><td>See its manual</td><td>With sessions</td></tr><tr><td>Later, at a time</td><td>15 minutes at most</td><td>Not built in</td><td>No</td><td>See its manual</td><td>Yes, scheduled messages</td></tr><tr><td>To run</td><td>Nothing</td><td>Three machines</td><td>Three machines or more</td><td>Nothing</td><td>Nothing</td></tr><tr><td>Who decides</td><td>Amazon</td><td>Broadcom, open code</td><td>Apache, open code</td><td>Google</td><td>Microsoft</td></tr></tbody></table>
+<p><strong>Who decides.</strong> Amazon alone. There is no second maker, and nobody outside can repair or keep it.
+Prices differ by region, so look at the page for yours before you do the sum.</p>
+<h3>Sources</h3>
+<div class="sources"><div class="src"><p><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html">SQS: Message quotas</a>, <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-queues.html">standard queues</a> and <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-fifo.html">FIFO queues</a>
+<span class="what">1 MiB, 4 and 14 days, 15 minutes, 120,000 in flight, and the speeds by region. Read, like all pages here, in December 2026.</span></p></div><div class="src"><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html">SQS: Visibility timeout</a><span class="what">How a message is hidden, how to extend it, and the end after 12 hours.</span></div><div class="src"><p><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html">SQS: Dead-letter queues</a> and the <a href="https://docs.aws.amazon.com/cli/latest/reference/sqs/start-message-move-task.html">command that sends them back</a>
+<span class="what">What the counter means, and why a message keeps its old date.</span></p></div><div class="src"><p><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html">SQS: Exactly-once processing</a>, <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fair-queues.html">fair queues</a> and <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-short-and-long-polling.html">short and long polling</a>
+<span class="what">The five minutes, the quiet neighbours, and why an empty answer does not always mean an empty queue.</span></p></div><div class="src"><p><a href="https://docs.aws.amazon.com/sns/latest/dg/subscribe-sqs-queue-to-sns-topic.html">SNS: Subscribing a queue</a>, <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-large-payload-raw-message-delivery.html">raw delivery</a>, <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-subscription-filter-policies.html">filter policies</a>, <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-message-delivery-retries.html">retries</a> and <a href="https://docs.aws.amazon.com/general/latest/gr/sns.html">quotas</a>
+<span class="what">The policy that everybody forgets, the envelope, the 15 minutes, and the 100,015 tries.</span></p></div><div class="src"><p><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html">SQS: Standard queues</a> and <a href="https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html">Lambda: Errors with SQS</a>
+<span class="what">Where a message is stored before you get the “ok”, and why one failure brings back a whole batch.</span></p></div><div class="src"><a href="https://aws.amazon.com/sqs/pricing/">SQS: Pricing</a><span class="what">A million requests free each month, and 64 KB for each.</span></div><div class="src"><p><a href="https://docs.aws.amazon.com/boto3/latest/reference/services/sqs/client/receive_message.html">boto3: receive_message</a>, the <a href="https://docs.aws.amazon.com/cli/latest/reference/sqs/get-queue-attributes.html">command line</a> and <a href="https://docs.getmoto.org/en/latest/docs/server_mode.html">moto as a server</a>
+<span class="what">The calls in part 4 and the words in part 8.</span></p></div><div class="src"><p><a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html">EventBridge</a>, <a href="https://docs.cloud.google.com/pubsub/docs/overview">Google Pub/Sub</a> and <a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-messaging-overview">Azure Service Bus</a>
+<span class="what">The relatives, in their makers’ words.</span></p></div><div class="src"><a href="https://en.wikipedia.org/wiki/Amazon_Simple_Queue_Service">Wikipedia: Amazon Simple Queue Service</a><span class="what">The years 2004 and 2006.</span></div></div><div class="word-card" popover="manual"><b>Queue</b><p id="w-queue">A line of work waiting for something to be free to do it.</p><p class="picture">Like people waiting at a ticket counter.</p><a href="/system-design/concepts/queueing">Lesson: Queueing and utilisation</a></div><div class="word-card" popover="manual"><b>Timeout</b><p id="w-timeout">The longest you are willing to wait before giving up.</p><p class="picture">Like hanging up after ten rings.</p><a href="/system-design/concepts/timeouts-how-to-pick-one">Lesson: Timeouts, how to pick one</a></div><div class="word-card" popover="manual"><b>Server</b><p id="w-server">A computer, or a program on it, that waits for requests and answers them.</p><p class="picture">Like a waiter: you ask, they bring.</p><a href="/system-design/concepts/peer-to-peer-vs-client-server">Lesson: Peer-to-peer or client-server</a></div><div class="word-card" popover="manual"><b>Dead-letter queue</b><p id="w-dead-letter-queue">A side box for messages that keep failing, so they do not hold up the rest.</p><p class="picture">Like the shelf at the post office for letters without an address.</p><a href="/system-design/concepts/dead-letter-queues-and-retry-topics">Lesson: Dead letter queues &amp; retries</a></div><div class="word-card" popover="manual"><b>FIFO</b><p id="w-fifo">First in, first out: whatever arrived first is handled first.</p><p class="picture">Like a fair line at a bakery.</p><a href="/system-design/concepts/priority-and-delay-queues">Lesson: Priority and delay queues</a></div><div class="word-card" popover="manual"><b>AWS</b><p id="w-aws">Amazon’s cloud, where you rent computers and storage and pay for what you use.</p><p class="picture">Like renting a car instead of buying one.</p></div><div class="word-card" popover="manual"><b>Thread</b><p id="w-thread">One line of work inside a program, which can have many going at once.</p><p class="picture">Like one cook in a kitchen that has several.</p><a href="/system-design/concepts/blocking-vs-async">Lesson: Blocking vs async</a></div><div class="word-card" popover="manual"><b>Throughput</b><p id="w-throughput">How much work gets finished each second.</p><p class="picture">Like counting the cars that pass a toll gate in an hour, not how fast each one drives.</p><a href="/system-design/concepts/throughput-vs-latency">Lesson: Throughput vs latency</a></div><div class="word-card" popover="manual"><b>Polling</b><p id="w-polling">Asking again and again whether something is ready.</p><p class="picture">Like a child in the car asking “are we there yet?”</p><a href="/system-design/concepts/push-vs-pull">Lesson: Push vs. pull</a></div><div class="word-card" popover="manual"><b>Batch</b><p id="w-batch">A group of items handled together in one go.</p><p class="picture">Like baking twenty loaves at once instead of one at a time.</p><a href="/system-design/concepts/throughput-vs-latency">Lesson: Throughput vs latency</a></div><div class="word-card" popover="manual"><b>S3</b><p id="w-s3">Amazon’s online file store, which keeps huge numbers of files cheaply.</p><p class="picture">Like a warehouse where you rent only as much space as you use.</p><a href="/system-design/concepts/object-storage-durability">Lesson: Object storage and durability</a></div><div class="word-card" popover="manual"><b>Broker</b><p id="w-broker">The program in the middle that takes in messages and hands them on.</p><p class="picture">Like a post office.</p><a href="/system-design/concepts/broker-vs-brokerless">Lesson: Broker vs. brokerless</a></div><div class="word-card" popover="manual"><b>Acknowledgement</b><p id="w-acknowledgement">A short reply that says “I got it”.</p><p class="picture">Like signing for a parcel.</p></div><div class="word-card" popover="manual"><b>Log</b><p id="w-log">A list of what happened, in order, with new lines only ever added at the end.</p><p class="picture">Like a ship’s logbook.</p><a href="/system-design/concepts/queue-vs-log">Lesson: Queue vs. log</a></div><div class="word-card" popover="manual"><b>JSON</b><p id="w-json">A common way to write data as plain text that both people and programs can read.</p><p class="picture">Like a list with a name and a value on each line.</p><a href="/system-design/concepts/binary-schema-encodings">Lesson: Protobuf, Avro and JSON</a></div><div class="word-card" popover="manual"><b>Heartbeat</b><p id="w-heartbeat">A small regular message that says “I am still alive”.</p><p class="picture">Like a hiker who texts home every hour.</p><a href="/system-design/concepts/failure-detection">Lesson: Failure detection</a></div><div class="word-card" popover="manual"><b>Partition</b><p id="w-partition">One slice of the data or the work, handled apart from the other slices.</p><p class="picture">Like the lanes of a running track.</p><a href="/system-design/concepts/range-vs-hash-partitioning">Lesson: Range vs hash partitioning</a></div>  <div class="slot"> <span class="n">10</span> <h2>What it can and cannot do</h2> </div> <div class="table-wrap"> <table> <thead><tr><th>You need</th><th>Can it?</th><th>What to know</th></tr></thead> <tbody> <tr> <th scope="row">Each job to one worker (work queue)</th> <td class="good">Yes</td> <td>Any number of workers read from one queue, and nobody has to set up a machine for it.</td> </tr><tr> <th scope="row">A worker dies, the job lives (acknowledgement)</th> <td class="good">Yes</td> <td>The word for “done” is delete. What is not deleted in time (30 seconds by default) is given to somebody else.</td> </tr><tr> <th scope="row">One message to many (pub/sub)</th> <td class="good">Yes</td> <td>SNS makes the copies, and one SQS queue for each service keeps them. SNS alone forgets a message once it is delivered or given up.</td> </tr><tr> <th scope="row">Put bad messages aside (dead letters)</th> <td class="good">Yes</td> <td>Two lines of settings. After so many tries the message moves to another queue, and one command brings it back.</td> </tr><tr> <th scope="row">Try again later, by itself (delayed retry)</th> <td class="good">Yes</td> <td>Do not delete it, and it returns. Change its visibility timeout to choose when.</td> </tr><tr> <th scope="row">Not now, but tomorrow at nine (delay)</th> <td class="warn">With limits</td> <td>At most 15 minutes. For tomorrow at nine, take EventBridge Scheduler.</td> </tr><tr> <th scope="row">In order for each customer (order by key)</th> <td class="good">Yes</td> <td>Only in a FIFO queue, inside one message group. A standard queue promises no order.</td> </tr><tr> <th scope="row">Urgent things first (priority)</th> <td class="bad">No</td> <td>Make two queues, and let the workers look into the important one first.</td> </tr><tr> <th scope="row">Rules decide who gets it (routing)</th> <td class="warn">With limits</td> <td>Filter policies in SNS, up to 200 for a topic. For finer rules, EventBridge.</td> </tr><tr> <th scope="row">A log to read again (ordered log)</th> <td class="bad">No</td> <td>A deleted message is gone. To read last week again you need Kafka or Kinesis.</td> </tr><tr> <th scope="row">Millions that wait (long backlog)</th> <td class="good">Yes</td> <td>As many as you like may wait, but none for longer than 14 days. The default is 4 days.</td> </tr><tr> <th scope="row">Every night at two (schedule)</th> <td class="bad">No</td> <td>EventBridge Scheduler does it, and can put the message into the queue for you.</td> </tr><tr> <th scope="row">Saved means saved (durable)</th> <td class="good">Yes</td> <td>A confirmed message is stored on several servers. What you lose is what nobody has read within 4 days.</td> </tr><tr> <th scope="row">More machines for more writes (scaling out)</th> <td class="good">Yes</td> <td>A standard queue has no limit that you will meet. A FIFO queue has one, 300 calls a second, unless you switch it to high throughput.</td> </tr><tr> <th scope="row">Nothing to run (managed)</th> <td class="good">Yes</td> <td>The whole point. No machine, no version, no disk. You still have to watch the age of the oldest message.</td> </tr> </tbody> </table> </div> <p><a href="/system-design/tech#matrix">Start from what you need, and see which tools can do it</a></p>  <section class="asked" id="asked"> <div class="slot"><h2>In the interview</h2></div> <p class="asked-lede">Say your answer aloud before you open it. Talking is half of the job.</p> <ol> <li> <p class="asked-who">Everybody is asked this</p> <details> <summary><span>What is the difference between SQS and SNS?</span></summary> <div class="asked-a"> <p>SQS is a queue. A message waits there until one worker takes it and deletes it. SNS is a topic. It sends each message at once to everybody who has subscribed, and keeps nothing for somebody who comes later.</p><p>In most designs I use both. The HR app publishes “employee joined” to one topic, and payroll, mail and audit each have a queue of their own that is subscribed. So each service gets every event, and each can be down for a day without losing one.</p> <p class="asked-then"><b>Then they ask:</b> <span>Why not let SNS call the services directly?</span></p> </div> </details> </li><li>  <details> <summary><span>A worker takes a message from SQS and dies. What happens to the message?</span></summary> <div class="asked-a"> <p>Nothing at first. It was never removed, only hidden, for 30 seconds by default. Nobody confirms it, so it becomes visible again, and the next worker gets it.</p><p>That gives at least once. The same thing happens when the worker is not dead but slow, and then two workers do the same job. So the handler must notice that a job was done before, for example with a unique key on employee and month.</p> <p class="asked-then"><b>Then they ask:</b> <span>How is that different from RabbitMQ?</span></p> </div> </details> </li><li> <p class="asked-who">The harder one</p> <details> <summary><span>How long should the visibility timeout be?</span></summary> <div class="asked-a"> <p>Longer than the slowest normal job, with some room. For payslips that take 2 seconds and sometimes 20, I take 2 minutes. If it is too short, jobs are done twice. If it is too long, a job whose worker died waits that long before anybody tries again.</p><p>When the time varies a lot, I do not guess. I set a minute, and while the worker works, it extends the time every 20 seconds with <code>ChangeMessageVisibility</code>. Then a dead worker is noticed within a minute, and a slow one is left alone. The end is 12 hours after the message was received, and no extension goes beyond it.</p> <p class="asked-then"><b>Then they ask:</b> <span>You take ten messages at once. What does that do to the timeout?</span></p> </div> </details> </li><li>  <details> <summary><span>Standard queue or FIFO queue?</span></summary> <div class="asked-a"> <p>Standard, unless order matters. It has no limit on speed worth talking about, and it may deliver twice and out of order. My handler must be safe to repeat anyway.</p><p>FIFO when changes to one thing must be handled in order, for example the salary changes of one employee. The employee id is the message group, so different people still go in parallel. The price is a limit of 300 calls a second for each action, more with high throughput mode, and that one stuck message holds back its whole group. Before I take it, I ask if a version number in the event would do. Then order does not matter, and a standard queue is enough.</p> <p class="asked-then"><b>Then they ask:</b> <span>What do you choose as the message group, and what if you use the same one for everything?</span></p> </div> </details> </li><li>  <details> <summary><span>AWS says that a FIFO queue processes exactly once. Do you believe it?</span></summary> <div class="asked-a"> <p>For what it means, yes. If my sender repeats a message within five minutes with the same deduplication id, the queue keeps one. So a sender that is not sure can safely send again.</p><p>It does not cover my side. If my worker saves the payslip and dies before it deletes the message, the message comes back, and the work is done again. If my sender repeats after six minutes, there are two. So I still keep a table of what I have done.</p> <p class="asked-then"><b>Then they ask:</b> <span>Where do you put the row that says “done”, and why there?</span></p> </div> </details> </li><li> <p class="asked-who">For a senior job</p> <details> <summary><span>One event, “employee joined”, must reach five services. Two of them only care about India. Draw it.</span></summary> <div class="asked-a"> <p>One SNS topic, five SQS queues, one for each service, and behind each queue a dead-letter queue. The country goes into the event as an attribute, and the two subscriptions have a filter policy for it, so the others are never delivered and never paid for in the queue.</p><p>The app saves the employee and must publish the event, and those are two systems. If it dies between them, nobody hears of the new employee. So I write the event into an outbox table in the same transaction, and a small program publishes it. That can publish twice, so all five handlers must be safe to repeat.</p><p>What I watch is the age of the oldest message in each of the five, and any message at all in a dead-letter queue.</p> <p class="asked-then"><b>Then they ask:</b> <span>A sixth service arrives and also wants everybody who joined last year.</span></p> </div> </details> </li><li>  <details> <summary><span>200 events a second. SQS or Kafka?</span></summary> <div class="asked-a"> <p>The rate does not decide it. Both carry 200 a second without noticing. I ask who reads, and how often. If each event is one job for one kind of worker, SQS, because a bad message can step aside and nobody has to run anything.</p><p>If four teams want the same events, one of them joins next year and wants the history, and order for each customer matters, then Kafka. With SQS I could build the first part with SNS, but not the history.</p><p>I also do the sum of the requests. 200 a second are 518 million messages in 30 days, and each is sent, received and deleted. That is 1.6 billion requests, or a tenth of it in batches of ten. That is a real line on the bill, and I compare it with three small brokers and the person who looks after them.</p> <p class="asked-then"><b>Then they ask:</b> <span>Which of the two would you rather explain to the person on call at night?</span></p> </div> </details> </li> </ol> </section> <section class="used" aria-labelledby="used"> <div class="slot"><h2 id="used">Built with it here</h2></div>  <h3>Systems you can grow until they break</h3> <ul><li><a href="/system-design/systems/video-on-demand"><b>Video streaming</b><span>The files are enormous and the bandwidth bill is the design.</span></a></li><li><a href="/system-design/systems/business-saas"><b>Business software</b><span>Ten thousand companies share one system and must never see each other.</span></a></li><li><a href="/system-design/systems/job-scheduler"><b>Job scheduler</b><span>Run it at 9:00 even if a machine died, and do no harm if it runs twice.</span></a></li><li><a href="/system-design/systems/message-queue"><b>Message log</b><span>Never lose an event, and let slow readers fall behind safely.</span></a></li></ul>  <h3>Lessons that lean on it</h3> <ul><li><a href="/system-design/concepts/pub-sub-vs-point-to-point"><b>Pub/sub vs. point-to-point</b><span>How to make sure that every service hears the news, once</span></a></li><li><a href="/system-design/concepts/queue-vs-log"><b>Queue vs. log</b><span>Is a message gone once somebody has read it? Everything else follows from that</span></a></li><li><a href="/system-design/concepts/competing-consumers-and-work-stealing"><b>Competing consumers, work stealing</b><span>Why some workers sit idle while messages are still waiting</span></a></li><li><a href="/system-design/concepts/exactly-once-and-delivery-semantics"><b>Delivery semantics</b><span>Why your queue delivers some messages twice</span></a></li><li><a href="/system-design/concepts/dead-letter-queues-and-retry-topics"><b>Dead letter queues &amp; retries</b><span>One broken message must not stop all the others</span></a></li><li><a href="/system-design/concepts/head-of-line-blocking"><b>Head-of-line blocking</b><span>One slow item at the front stops everybody behind it</span></a></li><li><a href="/system-design/concepts/message-ordering-per-key"><b>Message ordering per key</b><span>What Kafka means when it says that your messages stay in order</span></a></li><li><a href="/system-design/concepts/multi-tenancy-noisy-neighbours"><b>Noisy neighbours</b><span>Keep one busy customer from slowing down all the others</span></a></li></ul>  </section> <nav class="lesson-foot" aria-label="Other tools"> <a href="/system-design/tech/celery"><span class="k">Before</span>Celery</a> <a href="/system-design/tech/s3"><span class="k">After</span>Amazon S3</a> </nav> </article> <script type="module" src="/system-design/_astro/_...slug_.astro_astro_type_script_index_0_lang.diVGFJ28.js"></script>  </main> <footer class="site-foot"> <p>A free course in how big systems and AI work. Every number in a simulation is worked out in your browser while you watch.</p> <nav aria-label="Everything on this site"> <a href="/system-design/start">Start</a><a href="/system-design/systems">Systems</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/concepts">Lessons</a><a href="/system-design/tech">Tools</a><a href="/system-design/lab">Lab</a><a href="/system-design/interview">Interview</a><a href="/system-design/visuals">Simulations</a><a href="/system-design/recipes">Recipes</a><a href="/system-design/map">Lesson map</a><a href="/system-design/words">Words</a><a href="/system-design/review">Review</a> </nav> </footer> </div> </div> <script type="module">const a=document.documentElement,h=document.getElementById("app"),t=document.querySelector(".topbar .more"),n=document.getElementById("menu-toggle"),s=document.getElementById("rail-toggle"),o=e=>e?.getAttribute("aria-expanded")==="true";document.fonts.ready.then(()=>{const e=a.dataset.theme;a.dataset.theme=e??(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),e||delete a.dataset.theme});const l=e=>{n.setAttribute("aria-expanded",String(e)),t.open=e,a.style.overflow=e?"hidden":""},d=e=>{s&&(s.setAttribute("aria-expanded",String(e)),h.dataset.rail=e?"open":"closed",e&&dispatchEvent(new Event("rail-open")))};n.addEventListener("click",()=>{d(!1),l(!o(n))});s?.addEventListener("click",()=>{l(!1),d(!o(s))});document.addEventListener("click",e=>{const r=e.target;t.open&&!o(n)&&!t.contains(r)&&(t.open=!1),o(s)&&!r.closest("#rail, #rail-toggle, .parts-line")&&d(!1)});t.addEventListener("focusout",e=>{!o(n)&&e.relatedTarget&&!t.contains(e.relatedTarget)&&(t.open=!1)});addEventListener("keydown",e=>{e.key==="Escape"&&(o(n)?(l(!1),n.focus()):t.open?(t.open=!1,t.querySelector("summary").focus()):o(s)&&(d(!1),s.focus()))});document.addEventListener("keydown",e=>{const r=e.target.closest?.('[role="tab"]'),i={ArrowRight:1,ArrowLeft:-1}[e.key];if(!r||!i||e.defaultPrevented)return;const c=[...r.closest('[role="tablist"]').querySelectorAll('[role="tab"]')],m=c[(c.indexOf(r)+i+c.length)%c.length];e.preventDefault(),e.stopPropagation(),m.focus(),m.click()});const f=()=>{l(!1),d(!1)};matchMedia("(min-width: 46.01rem)").addEventListener("change",f);addEventListener("pageshow",e=>{e.persisted&&f()});document.getElementById("theme").addEventListener("click",()=>{const e=(a.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";a.dataset.theme=e?"light":"dark";try{localStorage.setItem("theme",a.dataset.theme)}catch{}dispatchEvent(new Event("themechange"))});</script> </body> </html>
