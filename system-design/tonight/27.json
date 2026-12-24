@@ -1,1 +1,0 @@
-{"to":"concepts/saga-vs-transaction","name":"Sagas","see":"“It was confirmed, and then it was not”","choose":["Something visible happened before the turning point.","No worker looks at old sagas, or a step after the turning point is refused.","A repeat with a new key after a timeout."],"right":0,"act":"Move it behind, or show “in progress”","at":"04:45"}

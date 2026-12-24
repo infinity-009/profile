@@ -1,0 +1,372 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ray | System Design, Visually</title><meta name="description" content="Your Python script needs eight hours, and seven of your eight processor cores do nothing. Ray spreads the work over all of them, and later over many machines and GPUs, with nearly the same code. This page shows tasks and actors, the loop that makes everything slow again, and what happens when a machine dies."><meta property="og:title" content="Ray"><meta property="og:description" content="Your Python script needs eight hours, and seven of your eight processor cores do nothing. Ray spreads the work over all of them, and later over many machines and GPUs, with nearly the same code. This page shows tasks and actors, the loop that makes everything slow again, and what happens when a machine dies."><meta property="og:image" content="https://www.mallikarjunreddy.com/system-design/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="color-scheme" content="light dark"><link rel="preload" as="font" type="font/woff2" href="/system-design/_astro/instrument-sans-latin-wght-normal.BbzFLZTg.woff2" crossorigin><link rel="icon" type="image/svg+xml" href="/system-design/favicon.svg"><script>
+      // Before the first paint, so the page never flashes the wrong theme. ?theme=dark wins for one visit only.
+      document.documentElement.dataset.js = '';
+      try {
+        const q = new URLSearchParams(location.search).get('theme');
+        const t = q === 'dark' || q === 'light' ? q : localStorage.getItem('theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script><style>:root{--word-card: min(21rem, 100vw - 2rem)}a.word,a.word:hover{color:inherit;text-decoration:underline dotted 1.5px var(--slate);text-underline-offset:.26em;cursor:help}a.word:hover,a.word[aria-expanded=true]{color:var(--ink);text-decoration-color:var(--ink)}.word-card[popover]{position:absolute;inset:auto;width:var(--word-card);margin:0;padding:1rem 1.2rem 1.1rem;border:1px solid var(--edge-hi);border-radius:var(--r-panel);background:var(--panel);color:var(--ink);font:400 1rem/1.5 var(--face)}.word-card b{display:block;font:560 1.125rem/1.35 var(--face);letter-spacing:-.018em}.word-card p{margin:.25rem 0 0;color:var(--ink-soft);text-wrap:pretty}.word-card .picture{color:var(--slate)}.word-card a{display:inline-block;margin-top:.6rem}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.DqY6v2Ak.css">
+<style>.crumbs[data-astro-cid-5qhezwrn]{display:flex;margin-bottom:.9rem;flex-wrap:wrap;gap:.1rem 1.2rem;font:480 .95rem/1.5 var(--face);color:var(--slate)}.crumbs[data-astro-cid-5qhezwrn] ol[data-astro-cid-5qhezwrn]{display:flex;flex-wrap:wrap;gap:0;margin:0;padding:0;list-style:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]{display:flex;margin:0;padding:0}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:not(:last-child):after{content:"›";align-self:center;margin:0 .55rem}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{color:var(--ink-soft);text-decoration:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:last-child a[data-astro-cid-5qhezwrn]{color:var(--ink)}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]:hover{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}@media(max-width:40rem){.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{display:inline-block;padding:.3rem 0}}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.K9liMedN.css">
+<link rel="stylesheet" href="/system-design/_astro/_slug_.C14TmcZF.css">
+<link rel="stylesheet" href="/system-design/_astro/_slug_.BO911idg.css"><script type="module" src="/system-design/_astro/page.DzuP52XJ.js"></script><style>.you-see{max-width:41rem;color:var(--ink-soft)}.you-see p{margin:0}.you-see b{color:var(--ink)}
+</style></head> <body> <a class="skip" href="#main">Skip to the page</a> <header class="topbar"> <a class="home-mark" href="/system-design/" aria-label="Home"> <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 23h8L22 9h8" fill="none" stroke="currentColor" stroke-width="2.8"></path><circle cx="16" cy="16" r="4.4" fill="var(--paper)" stroke="currentColor" stroke-width="2.8"></circle></svg> <span>System Design</span> </a>  <button class="bar-button for-menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="places">Menu</button> <div class="places" id="places"> <nav aria-label="Main"> <a href="/system-design/start">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a> <details class="more" data-here="true"> <summary>Look up</summary> <div class="more-list"> <div> <p>Look something up</p> <a href="/system-design/concepts"><b>All lessons</b>System design lessons by area, with a filter</a><a href="/system-design/systems"><b>All systems</b>WhatsApp, UPI, Uber and the others, designed in full</a><a href="/system-design/problems"><b>Written designs</b>Design documents, one decision at a time</a><a href="/system-design/tech" aria-current="true"><b>Tools</b>Postgres, Redis, Kafka: internals, limits, when to choose which</a><a href="/system-design/recipes"><b>Code recipes</b>Locks, idempotency, rate limits: code with its test</a><a href="/system-design/words"><b>Glossary</b>Every technical term in one sentence</a><a href="/system-design/map"><b>Concept map</b>What to read before a lesson you want to reach</a> </div><div> <p>Try something out</p> <a href="/system-design/visuals"><b>Simulations</b>Every simulation of the lessons on one page</a><a href="/system-design/lab"><b>System lab</b>Connect servers, caches and queues, and load them</a><a href="/system-design/ai/serve"><b>LLM serving simulator</b>Tune batching and memory while requests arrive</a><a href="/system-design/ai/chips"><b>Chip explorer</b>What a GPU can do for the model you choose</a><a href="/system-design/ai/models"><b>Model explorer</b>GPT-2, Llama, DeepSeek: every layer, drawn to scale</a><a href="/system-design/ai/code"><b>AI code gym</b>Write attention, Adam or BPE in Python, checked here</a><a href="/system-design/dsa/which"><b>Pattern practice</b>Read a problem, name the pattern that solves it</a> </div> </div> </details> </nav> </div> <button class="search-open" id="site-search-open" type="button" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <span>Search</span> <kbd>/</kbd> </button> <dialog class="search" id="site-search" aria-label="Search the whole site"> <div class="search-box"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <input type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="site-search-list" aria-label="What are you looking for?" placeholder="What are you looking for?"> <button type="button">Close</button> </div> <div class="search-list" id="site-search-list" role="listbox" aria-label="Pages"> <p class="search-none search-wait" aria-hidden="true">One moment. The list of pages is on its way.</p> </div> <p class="sr-only" role="status"></p> </dialog> <script>
+  {
+    const sheet = document.getElementById('site-search');
+    const input = sheet.querySelector('input');
+    const show = () => {
+      if (sheet.open) return;
+      sheet.showModal();
+      input.focus(); // in the same breath as the press, or a phone keeps its keyboard down
+      input.select();
+      sheet.dispatchEvent(new Event('opened'));
+    };
+    document.getElementById('site-search-open').addEventListener('click', show);
+    sheet.querySelector('button').addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); }); // the page behind it
+
+    const mac = /Mac/.test(navigator.platform);
+    addEventListener('keydown', (e) => {
+      const typing = e.target.closest?.('textarea, select, [contenteditable], input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"])');
+      // On a Mac, Ctrl K cuts to the end of the line in every text box, so there it is left alone.
+      const k = e.key.toLowerCase() === 'k' && !e.altKey && !e.shiftKey && (e.metaKey || (e.ctrlKey && !(mac && typing)));
+      if (!k && (e.key !== '/' || typing || e.metaKey || e.ctrlKey || e.altKey)) return;
+      e.preventDefault();
+      show();
+    });
+    // Some pages listen for letters on the whole window. What is typed in here is none of their business.
+    sheet.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || (e.ctrlKey && !mac))) { e.preventDefault(); sheet.close(); }
+    });
+  }
+</script> <script type="module" src="/system-design/_astro/Search.astro_astro_type_script_index_0_lang.Dbk7X3jN.js"></script> <button class="icon-button" id="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark"> <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"></path></svg> <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z"></path></svg> </button> </header> <div class="app" id="app" data-wide="true">  <div> <main id="main" tabindex="-1">  <article class="lesson" data-lesson=""> <header class="masthead tool-top"> <div> <nav class="crumbs" aria-label="Where you are" data-astro-cid-5qhezwrn> <ol data-astro-cid-5qhezwrn><li data-astro-cid-5qhezwrn><a href="/system-design/tech" data-astro-cid-5qhezwrn>Tools</a></li><li data-astro-cid-5qhezwrn><a href="/system-design/tech#ai" data-astro-cid-5qhezwrn>Machine learning</a></li></ol>  </nav>  <h1>Ray</h1> <p class="standfirst">Your Python script needs eight hours, and seven of your eight processor cores do nothing. Ray spreads the work over all of them, and later over many machines and GPUs, with nearly the same code. This page shows tasks and actors, the loop that makes everything slow again, and what happens when a machine dies.
+</p> </div> <svg class="drawn" viewBox="0 0 220 134" aria-hidden="true"><path d="M32 67C58 67 54 37 82 37M32 67C58 67 54 97 82 97M142 37h8M142 97h8" class="on"/><rect x="82" y="10" width="60" height="54" rx="6"/><rect x="91" y="20" width="11" height="14" rx="2" class="on"/><rect x="106" y="20" width="11" height="14" rx="2"/><rect x="121" y="20" width="11" height="14" rx="2"/><rect x="91" y="39" width="11" height="14" rx="2" class="on"/><rect x="106" y="39" width="11" height="14" rx="2"/><rect x="121" y="39" width="11" height="14" rx="2"/><rect x="150" y="10" width="60" height="54" rx="6"/><rect x="159" y="20" width="11" height="14" rx="2"/><rect x="174" y="20" width="11" height="14" rx="2"/><rect x="189" y="20" width="11" height="14" rx="2" class="on"/><rect x="159" y="39" width="11" height="14" rx="2"/><rect x="174" y="39" width="11" height="14" rx="2"/><rect x="189" y="39" width="11" height="14" rx="2" class="on"/><rect x="82" y="70" width="60" height="54" rx="6"/><rect x="91" y="80" width="11" height="14" rx="2"/><rect x="106" y="80" width="11" height="14" rx="2" class="on"/><rect x="121" y="80" width="11" height="14" rx="2"/><rect x="91" y="99" width="11" height="14" rx="2"/><rect x="106" y="99" width="11" height="14" rx="2" class="on"/><rect x="121" y="99" width="11" height="14" rx="2"/><rect x="150" y="70" width="60" height="54" rx="6"/><rect x="159" y="80" width="11" height="14" rx="2" class="on"/><rect x="174" y="80" width="11" height="14" rx="2"/><rect x="189" y="80" width="11" height="14" rx="2"/><rect x="159" y="99" width="11" height="14" rx="2" class="on"/><rect x="174" y="99" width="11" height="14" rx="2"/><rect x="189" y="99" width="11" height="14" rx="2"/><circle cx="24" cy="67" r="9" class="on"/></svg> </header> <p class="keep">One word above a function, and it runs on another machine. The same word above a class, and the object lives there and remembers.
+</p> <div class="tool-use"> <p>The smallest real use</p> <pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#DCBDFB">@ray.remote</span></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> read</span><span style="color:#ADBAC7">(path):                    </span><span style="color:#768390"># may run on any machine</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#ADBAC7"> text_of(path)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">refs </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [read.remote(p) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> p </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> paths]   </span><span style="color:#768390"># starts all, waits for none</span></span>
+<span class="line"><span style="color:#ADBAC7">texts </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> ray.get(refs)                    </span><span style="color:#768390"># now wait, once</span></span></code></pre> </div> <dl class="facts"> <div><dt>What kind of thing</dt><dd>Distributed computing for Python</dd></div> <div><dt>How often you meet it</dt><dd>In AI systems</dd></div> <div><dt>Licence</dt><dd>Apache 2.0. A project of the PyTorch Foundation since October 2025. See part 9.</dd></div> <div class="wide"> <dt>Lessons to know first</dt> <dd class="links"><a href="/system-design/concepts/actor-model-and-distributed-actors">Actor model</a><a href="/system-design/concepts/gpu-scheduling-gang-and-topology-aware">GPU scheduling</a><a href="/system-design/concepts/backpressure">Backpressure</a><a href="/system-design/concepts/idempotency">Idempotency</a></dd> </div> </dl> <div class="slot"> <span class="n">1</span> <h2>Why it exists</h2> </div>
+<p>You have 200 contracts as PDF files, and a model that finds the notice period in each. Reading one takes two seconds. A loop needs seven minutes, and that
+is fine. Then the company sends 200,000, and the loop needs four and a half days.</p>
+<p>You could cut the list into parts, copy the script to ten machines and start it by hand. Then one machine dies at 60%, two finish early and
+stand idle, and the model has to be loaded for every file, because nothing stays in memory between two of them.</p>
+<p><strong>Ray</strong> comes from UC Berkeley and was made for such work: ordinary Python functions and objects that live on other machines. The company
+<strong>Anyscale</strong> grew up around it and sells it as a service.</p>
+<div class="slot"> <span class="n">2</span> <h2>Core idea in one sentence</h2> </div>
+<p><strong>Put <code>@ray.remote</code> over a function and it runs elsewhere. Put it over a class, and it lives elsewhere and remembers.</strong></p>
+<p>Think of an office with many helpers. A <em>task</em> is a slip of paper: “read this contract, bring me the text”. Any helper can do it, and then forgets it. An <em>actor</em> is a
+colleague with a desk. This one has studied tax law for a year. You do not want to teach that to somebody new for each
+question, so you always go to the same desk, and there you wait in line.</p>
+<p>Three things follow:</p>
+<ul>
+<li><strong>You get a ticket, not an answer.</strong> <code>read.remote(path)</code> returns at once with a <em>reference</em>. The answer comes when you ask for it with
+<code>ray.get</code>.</li>
+<li><strong>If you wait after each ticket, you have gained nothing.</strong> Hand out all slips first.</li>
+<li><strong>A desk serves one person at a time.</strong> Two hundred helpers do not help if all of them wait at one desk.</li>
+</ul>
+<div class="slot"> <span class="n">3</span> <h2>Architecture and main parts</h2> </div>
+<ol>
+<li><strong>Your script is the <em>driver</em>.</strong> <code>ray.init()</code> starts Ray on your laptop, or connects to a <a class="word" href="/system-design/words#cluster" aria-describedby="w-cluster">cluster</a>.</li>
+<li><strong>Each machine has a manager</strong> (the <em>raylet</em>). It starts worker processes and knows what is free here.</li>
+<li><strong>You say what a task needs</strong>: <code>num_cpus</code>, <code>num_gpus</code>, <code>memory</code>. Ray looks for a machine that has it free. It is a promise on paper. A task that
+asked for one core may still use eight, and nobody stops it.</li>
+<li><strong>Results lie on a shared shelf</strong>, the <em><a class="word" href="/system-design/words#object-storage" aria-describedby="w-object-storage">object store</a></em>, in the memory of the machine where they were made. All processes on that machine read the
+same copy. Another machine gets one over the network when it needs it.</li>
+<li><strong>If the shelf is full, Ray puts objects on the disk.</strong> The program goes on, slower.</li>
+<li><strong>One machine is the head.</strong> It keeps the list of machines, actors and jobs.</li>
+</ol>
+<p>An actor is the part people misjudge, because it looks like an ordinary object:</p>
+<figure class="rig breakout"> <actor-model-and-distributed-actors-rig><div class="panel st-panel"><svg class="st" viewBox="0 0 678 300" role="img" aria-label="48 messages wait in the mailbox of one cart, and a new one waits 98 ms."><text fill="var(--ink-soft)" font-weight="440" text-anchor="start" x="272" y="15.6" font-size="13">Its mailbox. A block is a message, as wide as its work</text><rect fill="var(--panel)" stroke="var(--edge-hi)" x="0" y="28" width="190" height="64" rx="9"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="95" y="56" font-size="14">cart #8842</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="95" y="73.4" font-size="12.5">one at a time</text><rect fill="none" stroke="var(--edge)" x="272" y="28" width="406" height="24" rx="4"></rect><text fill="var(--slate)" font-weight="440" text-anchor="end" x="264" y="44.4" font-size="12.5">0 ms</text><rect fill="none" stroke="var(--edge)" x="272" y="60" width="406" height="24" rx="4"></rect><text fill="var(--slate)" font-weight="440" text-anchor="end" x="264" y="76.4" font-size="12.5">100</text><rect fill="none" stroke="var(--edge)" x="272" y="92" width="406" height="24" rx="4"></rect><text fill="var(--slate)" font-weight="440" text-anchor="end" x="264" y="108.4" font-size="12.5">200</text><rect fill="none" stroke="var(--edge)" x="272" y="124" width="406" height="24" rx="4"></rect><text fill="var(--slate)" font-weight="440" text-anchor="end" x="264" y="140.4" font-size="12.5">300</text><rect fill="none" stroke="var(--edge)" x="272" y="156" width="406" height="24" rx="4"></rect><text fill="var(--slate)" font-weight="440" text-anchor="end" x="264" y="172.4" font-size="12.5">400</text><rect fill="none" stroke="var(--edge)" x="272" y="188" width="406" height="24" rx="4"></rect><text fill="var(--slate)" font-weight="440" text-anchor="end" x="264" y="204.4" font-size="12.5">500</text><rect fill="none" stroke="var(--edge)" x="272" y="220" width="406" height="24" rx="4"></rect><text fill="var(--slate)" font-weight="440" text-anchor="end" x="264" y="236.4" font-size="12.5">600</text><rect fill="none" stroke="var(--edge)" x="272" y="252" width="406" height="24" rx="4"></rect><text fill="var(--slate)" font-weight="440" text-anchor="end" x="264" y="268.4" font-size="12.5">700</text><rect fill="var(--teal)" x="272" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="280.1" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="288.2" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="296.4" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="304.5" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="312.6" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="320.7" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="328.8" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="337" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="345.1" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="353.2" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="361.3" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="369.4" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="377.6" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="385.7" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="393.8" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="401.9" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="410" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="418.2" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="426.3" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="434.4" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="442.5" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="450.6" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="458.8" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="466.9" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="475" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="483.1" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="491.2" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="499.4" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="507.5" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="515.6" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="523.7" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="531.8" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="540" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="548.1" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="556.2" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="564.3" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="572.4" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="580.6" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="588.7" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="596.8" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="604.9" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="613" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="621.2" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="629.3" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="637.4" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="645.5" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="653.6" y="28" width="6.7" height="24" rx="3"></rect><rect fill="var(--line-blue)" x="661.8" y="28" width="6.7" height="24" rx="3"></rect><rect fill="none" stroke="var(--ink)" stroke-width="1.5" x="669.9" y="28" width="6.7" height="24" rx="3"></rect><text fill="var(--ink)" font-weight="560" text-anchor="end" x="676.6" y="76.6" font-size="13">a new one</text><text fill="var(--slate)" font-weight="440" text-anchor="start" x="0" y="127.4" font-size="12.5">messages waiting</text><path fill="none" stroke="var(--edge)" stroke-linecap="round" d="M31.9 246L 190 246"></path><text fill="var(--slate)" font-weight="440" text-anchor="end" x="23.9" y="250.4" font-size="12.5">0</text><path fill="none" stroke="var(--edge)" stroke-linecap="round" d="M31.9 193L 190 193"></path><text fill="var(--slate)" font-weight="440" text-anchor="end" x="23.9" y="197.4" font-size="12.5">50</text><path fill="none" stroke="var(--edge)" stroke-linecap="round" d="M31.9 140L 190 140"></path><text fill="var(--slate)" font-weight="440" text-anchor="end" x="23.9" y="144.4" font-size="12.5">100</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="37.1" y="265.4" font-size="12.5">0%</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="110.9" y="265.4" font-size="12.5">50%</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="174.2" y="265.4" font-size="12.5">100%</text><text fill="var(--slate)" font-weight="440" text-anchor="end" x="190" y="285.4" font-size="12.5">how busy it is</text><path fill="none" stroke="var(--line-blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M31.9 246L33.4 246L35 246L36.6 246L38.2 246L39.8 246L41.4 246L42.9 246L44.5 246L46.1 246L47.7 246L49.3 246L50.8 246L52.4 246L54 246L55.6 246L57.2 246L58.7 246L60.3 246L61.9 246L63.5 245.9L65.1 245.9L66.7 245.9L68.2 245.9L69.8 245.9L71.4 245.9L73 245.9L74.6 245.9L76.1 245.9L77.7 245.9L79.3 245.9L80.9 245.9L82.5 245.8L84 245.8L85.6 245.8L87.2 245.8L88.8 245.8L90.4 245.8L92 245.8L93.5 245.7L95.1 245.7L96.7 245.7L98.3 245.7L99.9 245.7L101.4 245.6L103 245.6L104.6 245.6L106.2 245.6L107.8 245.5L109.3 245.5L110.9 245.5L112.5 245.4L114.1 245.4L115.7 245.4L117.3 245.3L118.8 245.3L120.4 245.2L122 245.2L123.6 245.2L125.2 245.1L126.7 245L128.3 245L129.9 244.9L131.5 244.9L133.1 244.8L134.7 244.7L136.2 244.6L137.8 244.6L139.4 244.5L141 244.4L142.6 244.3L144.1 244.2L145.7 244L147.3 243.9L148.9 243.8L150.5 243.6L152 243.4L153.6 243.3L155.2 243.1L156.8 242.8L158.4 242.6L160 242.3L161.5 242L163.1 241.7L164.7 241.3L166.3 240.9L167.9 240.4L169.4 239.8L171 239.2L172.6 238.4L174.2 237.4L175.8 236.2L177.3 234.8L178.9 232.9L180.5 230.4L182.1 226.9L183.7 221.6L185.3 212.8L186.8 195.1L188.4 142.1"></path><path fill="none" stroke="var(--ink)" stroke-linecap="round" d="M186.8 246L 186.8 195.1" opacity="0.5"></path><circle fill="var(--line-blue)" stroke="var(--panel)" stroke-width="2" cx="186.8" cy="195.1" r="5"></circle><text fill="var(--line-blue)" font-weight="560" text-anchor="end" x="176.8" y="187.7" font-size="13">48</text></svg><div class="controls"><div class="toggles" role="group" data-c="view"><button type="button" data-v="mail" aria-pressed="true">The mailbox</button><button type="button" data-v="bug" aria-pressed="false">One bug</button></div><label data-c="busy"><span>The actor is busy</span><input type="range" min="0" max="7" step="1" value="6" aria-label="The actor is busy" aria-valuetext="98% of the time"><output aria-hidden="true">98% of the time</output></label><label data-c="work"><span>Each message takes</span><input type="range" min="0" max="3" step="1" value="1" aria-label="Each message takes" aria-valuetext="2 ms"><output aria-hidden="true">2 ms</output></label><div class="st-clock" data-c="t" hidden><button type="button" class="st-play">Play</button><label><span>Since the bug</span><input type="range" min="0" max="1" step="0.0025" value="0" aria-label="Since the bug" aria-valuetext="0 s"><output aria-hidden="true">0 s</output></label></div><div class="toggles" role="group" data-c="group" hidden><button type="button" data-v="1" aria-pressed="true">Restart one actor</button><button type="button" data-v="8" aria-pressed="false">Restart its whole group</button></div><label data-c="blind" hidden><span>Nobody notices for</span><input type="range" min="0" max="3" step="1" value="1" aria-label="Nobody notices for" aria-valuetext="5 s"><output aria-hidden="true">5 s</output></label></div><div class="readouts"><div class="ro" data-level="bad"><span class="k">Messages waiting</span><span class="v">48.02</span></div><div class="ro"><span class="k">A new one waits</span><span class="v">98 ms</span></div><div class="ro"><span class="k">It gets</span><span class="v">490 of 500/s</span></div></div><p class="verdict">This cart is busy 98% of the time, and on average <b>48</b> messages wait in its mailbox. A new one waits 98 ms for 2 ms of work. Now make each message take longer, and count the blocks.</p></div></actor-model-and-distributed-actors-rig> <figcaption>The actor in the picture is the cart of a shop. Think of your model instead. It opens at 98%. Pull <b>The actor is busy</b> down to 80%, and see how many blocks go away. Then choose <b>One bug</b>, to see why each actor has a memory of its own.</figcaption> </figure>
+
+<p>On top of these two ideas stand libraries, and most people use those: <strong>Ray Data</strong> for large sets of files, <strong>Ray Train</strong> for training with PyTorch,
+<strong>Ray Tune</strong> for trying many settings, and <strong>Ray Serve</strong> for models behind a web address.</p>
+<div class="slot"> <span class="n">4</span> <h2>Quick start with code</h2> </div>
+<p>Most commands and settings on this page were compared with the manuals. None of them has been run for this page.</p>
+<p>Install it, and save this as <code>contracts.py</code>. The sleeping stands for the slow work:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F69D50">uv</span><span style="color:#96D0FF"> add</span><span style="color:#96D0FF"> ray</span></span></code></pre>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> time</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> ray</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">ray.init()                      </span><span style="color:#768390"># all cores of this machine</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#DCBDFB">@ray.remote</span></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> read</span><span style="color:#ADBAC7">(path):</span></span>
+<span class="line"><span style="color:#ADBAC7">    time.sleep(</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">)               </span><span style="color:#768390"># opening a PDF</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#F47067"> f</span><span style="color:#96D0FF">&quot;text of </span><span style="color:#F47067">{</span><span style="color:#ADBAC7">path</span><span style="color:#F47067">}</span><span style="color:#96D0FF">&quot;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#DCBDFB">@ray.remote</span></span>
+<span class="line"><span style="color:#F47067">class</span><span style="color:#F69D50"> Model</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#6CB6FF"> __init__</span><span style="color:#ADBAC7">(self):</span></span>
+<span class="line"><span style="color:#ADBAC7">        time.sleep(</span><span style="color:#6CB6FF">5</span><span style="color:#ADBAC7">)           </span><span style="color:#768390"># loading the weights, once</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">.seen </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> 0</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> notice_period</span><span style="color:#ADBAC7">(self, text):</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">.seen </span><span style="color:#F47067">+=</span><span style="color:#6CB6FF"> 1</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#6CB6FF"> len</span><span style="color:#ADBAC7">(text) </span><span style="color:#F47067">%</span><span style="color:#6CB6FF"> 6</span><span style="color:#F47067"> +</span><span style="color:#6CB6FF"> 1</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">self</span><span style="color:#ADBAC7">.seen</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">paths </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [</span><span style="color:#F47067">f</span><span style="color:#96D0FF">&quot;contract-</span><span style="color:#F47067">{</span><span style="color:#ADBAC7">n</span><span style="color:#F47067">}</span><span style="color:#96D0FF">.pdf&quot;</span><span style="color:#F47067"> for</span><span style="color:#ADBAC7"> n </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> range</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">40</span><span style="color:#ADBAC7">)]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">start </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> time.perf_counter()</span></span>
+<span class="line"><span style="color:#ADBAC7">texts </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [read.remote(p) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> p </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> paths]       </span><span style="color:#768390"># 40 tickets, at once</span></span>
+<span class="line"><span style="color:#ADBAC7">model </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> Model.remote()</span></span>
+<span class="line"><span style="color:#ADBAC7">answers </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [model.notice_period.remote(t) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> t </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> texts]</span></span>
+<span class="line"><span style="color:#6CB6FF">print</span><span style="color:#ADBAC7">(ray.get(answers)[</span><span style="color:#F47067">-</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">])</span></span>
+<span class="line"><span style="color:#6CB6FF">print</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">round</span><span style="color:#ADBAC7">(time.perf_counter() </span><span style="color:#F47067">-</span><span style="color:#ADBAC7"> start), </span><span style="color:#96D0FF">&quot;seconds&quot;</span><span style="color:#ADBAC7">)</span></span></code></pre>
+<p>Look at the last lines. The tickets of <code>read</code> go straight into the model, and <strong>your script never touches a text</strong>. Ray waits for each text and brings it to
+the actor. On a machine with eight cores, the reading takes about 40 ÷ 8 = 5 seconds and not 40.</p>
+<p><strong>The line that everybody gets wrong</strong> is this one. It looks harmless:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#ADBAC7">texts </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [ray.get(read.remote(p)) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> p </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> paths]      </span><span style="color:#768390"># wrong</span></span></code></pre>
+<p>Now each round hands out one slip and waits for it. Forty seconds, on any number of machines. Try it.</p>
+<p><strong>Then break something.</strong> Give the actor a line <code>os._exit(1)</code> when <code>self.seen</code> is 25 (and <code>import os</code> on top). The process of the actor dies in the
+middle. <code>ray.get</code> raises <code>RayActorError</code>, because an actor is not started again by itself. Now write <code>@ray.remote(max_restarts=1, max_task_retries=1)</code>. A new
+actor comes, loads its weights again, and <code>seen</code> begins at 1. It has forgotten the first twenty-four.</p>
+<p>For thousands of files, use Ray Data. It cuts the list into blocks, keeps the memory in check, and gives the model whole <a class="word" href="/system-design/words#batch" aria-describedby="w-batch">batches</a>:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> ray</span></span>
+<span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> ray.data </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> ActorPoolStrategy</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">class</span><span style="color:#F69D50"> NoticePeriod</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#6CB6FF"> __init__</span><span style="color:#ADBAC7">(self):</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">.model </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> load_model().to(</span><span style="color:#96D0FF">&quot;cuda&quot;</span><span style="color:#ADBAC7">).eval()     </span><span style="color:#768390"># yours</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#6CB6FF"> __call__</span><span style="color:#ADBAC7">(self, batch):</span></span>
+<span class="line"><span style="color:#ADBAC7">        batch[</span><span style="color:#96D0FF">&quot;months&quot;</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">.model.predict(batch[</span><span style="color:#96D0FF">&quot;text&quot;</span><span style="color:#ADBAC7">])</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#ADBAC7"> batch</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">(</span></span>
+<span class="line"><span style="color:#ADBAC7">    ray.data.read_parquet(</span><span style="color:#96D0FF">&quot;s3://contracts/texts/&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    .map_batches(</span></span>
+<span class="line"><span style="color:#ADBAC7">        NoticePeriod,</span></span>
+<span class="line"><span style="color:#F69D50">        compute</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">ActorPoolStrategy(</span><span style="color:#F69D50">size</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">8</span><span style="color:#ADBAC7">),   </span><span style="color:#768390"># eight copies</span></span>
+<span class="line"><span style="color:#F69D50">        num_gpus</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">,                          </span><span style="color:#768390"># one card for each</span></span>
+<span class="line"><span style="color:#F69D50">        batch_size</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">32</span><span style="color:#ADBAC7">,</span></span>
+<span class="line"><span style="color:#ADBAC7">    )</span></span>
+<span class="line"><span style="color:#ADBAC7">    .write_parquet(</span><span style="color:#96D0FF">&quot;s3://contracts/answers/&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">)</span></span></code></pre>
+<div class="slot"> <span class="n">5</span> <h2>Deployment options</h2> </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Set-up</th><th>You get</th><th>You pay</th></tr></thead><tbody><tr><td><strong><code>ray.init()</code> on one machine</strong></td><td>All its cores and <a class="word" href="/system-design/words#gpu" aria-describedby="w-gpu">GPUs</a>, and nothing to run. Enough for surprisingly much</td><td>It ends with your script</td></tr><tr><td>A cluster by hand: <code>ray get-auth-token --generate</code> and <code>ray start --head</code>, then <code>ray start --address=…</code> on the others</td><td>Several machines in ten minutes</td><td>Every machine needs the same Python, the same packages and, since 2.61, a copy of the token file <code>~/.ray/auth_token</code>. You repair it yourself</td></tr><tr><td><strong>KubeRay, <code>RayJob</code></strong></td><td><a class="word" href="/system-design/words#kubernetes" aria-describedby="w-kubernetes">Kubernetes</a> makes a cluster for one job, and takes it away afterwards</td><td>Some minutes to start. You must know <a href="/system-design/tech/kubernetes">Kubernetes</a></td></tr><tr><td>KubeRay, <code>RayCluster</code></td><td>A cluster that stays, for notebooks and tries</td><td>It costs money at night. Forgotten actors hold GPUs</td></tr><tr><td>KubeRay, <code>RayService</code></td><td>Ray Serve, with new versions without a gap</td><td>One more layer between the user and your code</td></tr><tr><td>Anyscale</td><td>Somebody else runs it</td><td>A contract, and a price for each hour</td></tr></tbody></table>
+<p><strong>For jobs, take a fresh cluster each time.</strong> Then no job can break another one, and nobody forgets to switch it off.</p>
+<p>When several workers must start together, reserve their places with a <em>placement group</em>. It is all or nothing. Without it, two trainings can each hold
+half of the GPUs and wait for ever for the other half. The lesson on <a href="/system-design/concepts/gpu-scheduling-gang-and-topology-aware">starting together</a> shows that.</p>
+<div class="slot"> <span class="n">6</span> <h2>Limits and performance numbers</h2> </div>
+<p><strong>What runs out first is memory</strong>, on the shelf for objects or in the workers. The processors come second.</p>
+<ul>
+<li><strong>30% of the memory</strong> of a machine is the shelf, and at most 200 GB. On a machine with 64 GB, that is about 19 GB. What does not fit goes to the disk.</li>
+<li><strong>At 95% of the machine’s memory</strong> Ray begins to kill workers, so that the machine itself survives. It looks four times a second. Killed tasks are tried again.</li>
+<li><strong>About 0.16 ms for each task.</strong> The manual measures 10,000 tiny tasks in 1.6 seconds, and the same work in a plain loop in 0.17. In <a class="word" href="/system-design/words#packet" aria-describedby="w-packet">packets</a> of a thousand it takes 0.03. So
+let a task work for at least some tens of milliseconds.</li>
+<li><strong>Three more tries</strong> for a task whose worker died. <strong>None</strong> when your own code raised an error, unless you set <code>retry_exceptions</code>. <strong>None</strong> for an actor.</li>
+<li><strong>A table of 500 MB given to 200 tasks</strong> as an ordinary argument is copied to the shelf 200 times, 100 GB. <code>ref = ray.put(table)</code> puts it there once, and you pass <code>ref</code>.</li>
+<li><strong>How large can it get?</strong> The project tests with more than 2,000 machines, 40,000 actors and 10,000 tasks at the same time. You will meet other limits before.</li>
+<li><strong>How many GPUs do I need?</strong> Documents ÷ (documents a second for one GPU × seconds you have). For 10 million, 300 a second and one hour: 10,000,000 ÷ (300 × 3,600) = 9.3, so ten.</li>
+</ul>
+<div class="slot"> <span class="n">7</span> <h2>Common use cases</h2> </div>
+<p><strong>A model over millions of files.</strong> Texts, pictures, calls. This is the easiest good reason to use it.</p>
+<p><strong>Training on many GPUs.</strong> Ray starts the workers and restarts them when a machine dies, and <a href="/system-design/tech/pytorch">PyTorch</a> does the training. See <a href="/system-design/concepts/distributed-model-training">distributed
+training</a>.</p>
+<p><strong>Learning by trying.</strong> One group of actors plays or writes answers, another judges, a third one trains. These parts must talk to each other all the time, and that is hard
+to do with ordinary batch jobs. The course shows the idea in <a href="/system-design/ai/learning-to-reason">learning to reason</a>.</p>
+<p><strong>Several models behind one address</strong>, with Ray Serve. One reads the photo, one finds the text, one checks it, and each has its own number of copies:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> ray </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> serve</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#DCBDFB">@serve.deployment</span><span style="color:#ADBAC7">(</span><span style="color:#F69D50">num_replicas</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">2</span><span style="color:#ADBAC7">, </span><span style="color:#F69D50">ray_actor_options</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">{</span><span style="color:#96D0FF">&quot;num_gpus&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">0.5</span><span style="color:#ADBAC7">})</span></span>
+<span class="line"><span style="color:#F47067">class</span><span style="color:#F69D50"> NoticePeriod</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#6CB6FF"> __init__</span><span style="color:#ADBAC7">(self):</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">.model </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> load_model()          </span><span style="color:#768390"># yours</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">    async</span><span style="color:#F47067"> def</span><span style="color:#6CB6FF"> __call__</span><span style="color:#ADBAC7">(self, request):</span></span>
+<span class="line"><span style="color:#ADBAC7">        body </span><span style="color:#F47067">=</span><span style="color:#F47067"> await</span><span style="color:#ADBAC7"> request.json()</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#ADBAC7"> {</span><span style="color:#96D0FF">&quot;months&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">self</span><span style="color:#ADBAC7">.model.predict(body[</span><span style="color:#96D0FF">&quot;text&quot;</span><span style="color:#ADBAC7">])}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">serve.run(NoticePeriod.bind())             </span><span style="color:#768390"># http://localhost:8000</span></span></code></pre>
+<div class="slot"> <span class="n">8</span> <h2>Common failures and fixes</h2> </div>
+<div class="faults table-wrap">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>What you see</th><th>What it usually is</th><th>What proves it</th><th>What to do</th></tr></thead><tbody><tr><td>No faster than a loop</td><td><code>ray.get</code> inside the loop</td><td><code>ray summary tasks</code> shows one running task</td><td>Start all, then one <code>ray.get</code> on the list</td></tr><tr><td>Slower than a loop</td><td>The tasks are tiny</td><td>The time of one task, without Ray</td><td>A thousand pieces in one task</td></tr><tr><td>It hangs, and a task never starts</td><td>It asks for something nobody has free</td><td><code>ray status</code>, under “Demands”</td><td>Ask for less, add a machine, or end forgotten actors</td></tr><tr><td>It gets slow after an hour, and the disk is busy</td><td>The shelf is full, and objects go to the disk</td><td><code>ray memory --stats-only</code></td><td>Do not collect everything with <code>ray.get</code>. Write results from the tasks. Drop references you do not need</td></tr><tr><td><code>OutOfMemoryError</code>, or workers disappear</td><td>Too many large tasks on one machine</td><td><code>ray logs raylet.out --node-id ID</code>, and look for “memory pressure”</td><td>Give the task <code>memory=…</code> or more <code>num_cpus</code>, so that fewer run side by side</td></tr><tr><td><code>RayActorError</code></td><td>The process of the actor died</td><td><code>ray logs actor --id ID</code></td><td>Repair the cause. Then <code>max_restarts</code>, and save the state outside</td></tr><tr><td>It works on your laptop, and <code>ModuleNotFoundError</code> in the cluster</td><td>The other machines have other packages</td><td><code>ray list tasks --filter &quot;state=FAILED&quot; --detail</code></td><td>One image for all machines</td></tr><tr><td>CUDA out of memory, although each actor asked for half a GPU</td><td>The half is only a number for the planning</td><td><code>nvidia-smi</code> on that machine</td><td>Limit the memory in the model’s own settings, or one actor for each card</td></tr><tr><td>Everything is gone at once</td><td>The head machine died</td><td>Its <a class="word" href="/system-design/words#log" aria-describedby="w-log">log</a>. All other machines report that they cannot reach it</td><td>Run no work on the head. For services, KubeRay with <a class="word" href="/system-design/words#redis" aria-describedby="w-redis">Redis</a>. For jobs, start again and skip what is done</td></tr></tbody></table></div>
+<p><strong>What to watch.</strong> The dashboard is on port 8265, and Ray gives its numbers to <a href="/system-design/tech/prometheus-grafana">Prometheus</a>.</p>
+<ul>
+<li><strong>How busy are the GPUs?</strong> Below 70% in a batch job, the reading in front of them is too slow.</li>
+<li><strong>Tasks that wait for resources</strong>, for more than ten minutes. Something asks for what does not exist.</li>
+<li><strong>Bytes written from the shelf to the disk.</strong> Any steady growth means that you keep too much.</li>
+<li><strong>The memory of the head machine.</strong> At 80%, look. It holds the whole cluster.</li>
+</ul>
+<div class="slot"> <span class="n">9</span> <h2>When not to use it, and the alternatives</h2> </div>
+<p><strong>When one machine is enough</strong>, and the work is one function over a list. Python has that built in, without anything to install:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> concurrent.futures </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> ProcessPoolExecutor</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">with</span><span style="color:#ADBAC7"> ProcessPoolExecutor() </span><span style="color:#F47067">as</span><span style="color:#ADBAC7"> pool:</span></span>
+<span class="line"><span style="color:#ADBAC7">    texts </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> list</span><span style="color:#ADBAC7">(pool.map(read, paths, </span><span style="color:#F69D50">chunksize</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">20</span><span style="color:#ADBAC7">))</span></span></code></pre>
+<p><strong>When the work must survive the night.</strong> “Send this mail, and try again tomorrow” belongs into a <a class="word" href="/system-design/words#queue" aria-describedby="w-queue">queue</a> such as <a href="/system-design/tech/celery">Celery</a> or a <a href="/system-design/recipes/job-queue-postgres">table in
+Postgres</a>. The tasks of Ray live in memory and die with the cluster.</p>
+<p><strong>When it is a table and a question in <a class="word" href="/system-design/words#sql" aria-describedby="w-sql">SQL</a>.</strong> Then <a href="/system-design/tech/spark">Spark</a> or <a href="/system-design/tech/snowflake-bigquery">BigQuery</a>.</p>
+<p><strong>When strangers bring the code.</strong> Ray runs whatever it is given, and does not separate jobs from each other. There is a password by token, on by default since
+version 2.61. The manual still says: keep the cluster in a closed network. Never put port 8265 on the internet.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>Ray</th><th>Dask</th><th>Spark</th><th>A pool of processes</th></tr></thead><tbody><tr><td>Best at</td><td>Python with GPUs, models, objects that remember</td><td>pandas and NumPy that got too large</td><td>Tables, <a class="word" href="/system-design/words#join" aria-describedby="w-join">joins</a>, SQL</td><td>One function over a list</td></tr><tr><td>You write</td><td>Functions and classes</td><td>Nearly the same as pandas</td><td>DataFrames or SQL</td><td>Two lines</td></tr><tr><td>GPUs</td><td>Counted and handed out</td><td>Not its first aim</td><td>Possible</td><td>Your own work</td></tr><tr><td>Machines</td><td>One to thousands</td><td>One to a cluster</td><td>One to thousands</td><td>One</td></tr><tr><td>Take it when</td><td>The work is a model over files, or training</td><td>Your notebook does not fit into memory</td><td>The data team has it already</td><td>Always try this first</td></tr></tbody></table>
+<p><strong>Who decides.</strong> The licence is Apache 2.0. Anyscale gave Ray to the PyTorch Foundation on 22 October 2025, where <a href="/system-design/tech/vllm">vLLM</a> and PyTorch live as well. So the name
+and the rules no longer belong to one company, but many of the people who write it still work there. In December 2026 the version is 2.61.</p>
+<h3>Sources</h3>
+<div class="sources"><div class="src"><p><a href="https://docs.ray.io/en/latest/ray-core/walkthrough.html">Ray: Core walkthrough</a> and <a href="https://docs.ray.io/en/latest/ray-core/scheduling/resources.html">resources</a>
+<span class="what">Tasks, actors, objects, and why a CPU or half a GPU is only a number for the planning. All pages were read in December 2026.</span></p></div><div class="src"><p><a href="https://docs.ray.io/en/latest/ray-core/patterns/ray-get-loop.html">Ray: ray.get in a loop</a>, <a href="https://docs.ray.io/en/latest/ray-core/patterns/too-fine-grained-tasks.html">tasks that are too small</a> and <a href="https://docs.ray.io/en/latest/ray-core/patterns/index.html">all patterns</a>
+<span class="what">The usual mistakes, and the measurement in part 6.</span></p></div><div class="src"><p><a href="https://docs.ray.io/en/latest/ray-core/scheduling/memory-management.html">Ray: Memory</a>, <a href="https://docs.ray.io/en/latest/ray-core/objects/object-spilling.html">spilling</a> and <a href="https://docs.ray.io/en/latest/ray-core/scheduling/ray-oom-prevention.html">out of memory</a>
+<span class="what">The 30%, the 200 GB, the 95%, and who is killed first.</span></p></div><div class="src"><p><a href="https://docs.ray.io/en/latest/ray-core/fault_tolerance/tasks.html">Ray: When tasks fail</a>, <a href="https://docs.ray.io/en/latest/ray-core/fault_tolerance/actors.html">when actors fail</a> and <a href="https://docs.ray.io/en/latest/ray-core/fault_tolerance/gcs.html">when the head fails</a>
+<span class="what">What is tried again, and what is lost.</span></p></div><div class="src"><p><a href="https://docs.ray.io/en/latest/data/batch_inference.html">Ray Data: Batch inference</a> and <a href="https://docs.ray.io/en/latest/data/comparisons.html">comparison with others</a>
+<span class="what"><code>map_batches</code> with a class, and how the makers see Spark.</span></p></div><div class="src"><p><a href="https://docs.ray.io/en/latest/serve/index.html">Ray Serve</a>, <a href="https://docs.ray.io/en/latest/cluster/kubernetes/index.html">Ray on Kubernetes</a>, <a href="https://docs.ray.io/en/latest/ray-core/configure.html">starting a cluster</a> and <a href="https://docs.ray.io/en/latest/ray-core/scheduling/placement-group.html">placement groups</a>
+<span class="what">The ways to set it up.</span></p></div><div class="src"><p><a href="https://docs.ray.io/en/latest/ray-security/index.html">Ray: Security</a> and <a href="https://docs.ray.io/en/latest/ray-observability/reference/cli.html">commands to look inside</a>
+<span class="what">Why the network must be closed, and the commands of part 8.</span></p></div><div class="src"><p><a href="https://github.com/ray-project/ray/blob/master/release/benchmarks/README.md">Ray: Scalability tests</a> and <a href="https://pypi.org/project/ray/">PyPI: ray</a>
+<span class="what">The largest clusters they test, the version and the licence.</span></p></div><div class="src"><a href="https://pytorch.org/blog/pytorch-foundation-welcomes-ray-to-deliver-a-unified-open-source-ai-compute-stack/">PyTorch Foundation welcomes Ray, October 2025</a><span class="what">Who decides about it now, and where it comes from.</span></div><div class="src"><a href="https://docs.dask.org/en/stable/why.html">Dask: Why Dask?</a><span class="what">What Dask is for, in its own words.</span></div></div><div class="word-card" popover="manual"><b>Cluster</b><p id="w-cluster">A group of machines that work together and look like one from outside.</p><p class="picture">Like a taxi company: many cars, one phone number.</p></div><div class="word-card" popover="manual"><b>Object storage</b><p id="w-object-storage">Online storage for whole files of any size, each saved and fetched by its name.</p><p class="picture">Like a left-luggage office with endless shelves.</p><a href="/system-design/concepts/blob-storage-vs-database">Lesson: Storing files and blobs</a></div><div class="word-card" popover="manual"><b>Batch</b><p id="w-batch">A group of items handled together in one go.</p><p class="picture">Like baking twenty loaves at once instead of one at a time.</p><a href="/system-design/concepts/throughput-vs-latency">Lesson: Throughput vs latency</a></div><div class="word-card" popover="manual"><b>GPU</b><p id="w-gpu">A chip that does thousands of small sums at once, which is what AI models need.</p><p class="picture">Like a hall full of students doing one sum each, instead of one professor doing them all.</p><a href="/system-design/concepts/gpu-memory-arithmetic">Lesson: GPU memory</a></div><div class="word-card" popover="manual"><b>Kubernetes</b><p id="w-kubernetes">A tool that runs programs across many machines and restarts them or adds copies when needed.</p><p class="picture">Like a shift manager who sees that a cook is ill and calls in another.</p><a href="/system-design/concepts/kubernetes-reconciliation">Lesson: Kubernetes reconciliation</a></div><div class="word-card" popover="manual"><b>Packet</b><p id="w-packet">A small piece of data sent over a network; one photo may be cut into thousands.</p><p class="picture">Like posting a book one page per envelope.</p><a href="/system-design/concepts/packet-loss-and-retransmit">Lesson: Packet loss and retransmission</a></div><div class="word-card" popover="manual"><b>Log</b><p id="w-log">A list of what happened, in order, with new lines only ever added at the end.</p><p class="picture">Like a ship’s logbook.</p><a href="/system-design/concepts/queue-vs-log">Lesson: Queue vs. log</a></div><div class="word-card" popover="manual"><b>Redis</b><p id="w-redis">A very fast store that works from memory, and can keep a copy on disk.</p><p class="picture">Like the notepad beside the phone.</p></div><div class="word-card" popover="manual"><b>Queue</b><p id="w-queue">A line of work waiting for something to be free to do it.</p><p class="picture">Like people waiting at a ticket counter.</p><a href="/system-design/concepts/queueing">Lesson: Queueing and utilisation</a></div><div class="word-card" popover="manual"><b>SQL</b><p id="w-sql">The language most databases use for questions and changes.</p><p class="picture">Like ordering a meal: you say what you want, and not how to cook it.</p><a href="/system-design/concepts/sql-vs-nosql">Lesson: SQL vs NoSQL</a></div><div class="word-card" popover="manual"><b>Join</b><p id="w-join">Matching up rows from two tables that belong together, such as orders and their customers.</p><p class="picture">Like putting each photo beside the right name.</p><a href="/system-design/concepts/join-algorithms">Lesson: Join algorithms</a></div>  <div class="slot"> <span class="n">10</span> <h2>What it can and cannot do</h2> </div> <div class="table-wrap"> <table> <thead><tr><th>You need</th><th>Can it?</th><th>What to know</th></tr></thead> <tbody> <tr> <th scope="row">Hands out GPUs</th> <td class="good">Yes</td> <td>Write <code>num_gpus=1</code> and it waits for a free one. Half a GPU is possible too, but Ray does not guard the memory on the card.</td> </tr><tr> <th scope="row">Any kind of model</th> <td class="good">Yes</td> <td>It runs Python, so any model that Python can load.</td> </tr><tr> <th scope="row">Several GPUs (sharding)</th> <td class="warn">With limits</td> <td>It places the parts of a job on several cards, all or nothing. The cutting itself is done by PyTorch or vLLM.</td> </tr><tr> <th scope="row">Teach a model (training)</th> <td class="warn">With limits</td> <td>It starts the workers and restarts them. The training is still PyTorch.</td> </tr><tr> <th scope="row">More copies when it gets busy (autoscaling)</th> <td class="warn">With limits</td> <td>Ray Serve changes the number of copies, and the cluster can ask for machines. On Kubernetes you need KubeRay for that.</td> </tr><tr> <th scope="row">Starts again after a crash</th> <td class="warn">With limits</td> <td>A task is tried again three times when its worker dies. An actor is not started again unless you say so, and then it has forgotten everything.</td> </tr><tr> <th scope="row">Each job to one worker (work queue)</th> <td class="warn">With limits</td> <td>Good inside one running program. The list of tasks is in memory, so for work that must survive the night take a real queue.</td> </tr><tr> <th scope="row">Code from strangers (strong isolation)</th> <td class="bad">No</td> <td>Whoever reaches the cluster can run any code on it. Two customers need two clusters.</td> </tr> </tbody> </table> </div> <p><a href="/system-design/tech#matrix">Start from what you need, and see which tools can do it</a></p>  <section class="asked" id="asked"> <div class="slot"><h2>Interview questions</h2></div> <p class="asked-lede">Say your answer aloud before you open it. Talking is half of the job.</p> <ol> <li> <p class="asked-who">Everybody is asked this</p> <details> <summary><span>Task or actor?</span></summary> <div class="asked-a"> <p>A task is a function that runs somewhere and forgets. An actor is an object that lives in a process of its own and remembers.</p><p>I take tasks for everything that needs only its input, because Ray can run them anywhere and repeat them. I take an actor when something is dear to load, such as a model that needs a minute, or when there is a state that all must share. An actor does one call at a time, so one actor is also a queue. If it gets full, I start several.</p> <p class="asked-then"><b>Then they ask:</b> <span>The actor dies. What is left of its state?</span></p> </div> </details> </li><li>  <details> <summary><span>Somebody put <code>@ray.remote</code> over a function, and the program is not faster. What do you look at first?</span></summary> <div class="asked-a"> <p>At the place of <code>ray.get</code>. If it stands inside the loop, each round starts one task and waits for it. Then only one runs at a time, with the extra cost of sending it. I start all tasks first, keep the references, and call <code>ray.get</code> once at the end.</p><p>The second reason is that the pieces are too small. Sending a task costs in the order of a tenth of a millisecond. If the work itself takes less than that, I put a thousand of them into one task.</p> <p class="asked-then"><b>Then they ask:</b> <span>And if both are fine and it is still slow?</span></p> </div> </details> </li><li> <p class="asked-who">The harder one</p> <details> <summary><span>Ray or Spark?</span></summary> <div class="asked-a"> <p>It depends on what the work looks like. Tables, joins and sums that one can say in SQL are Spark's work. It has an optimiser for that, and Ray has no SQL.</p><p>Ray is better for Python that is not a table. Images, sound, a model on a GPU, a simulation, a tree of tasks that depends on what came out before. Its data library also streams, so that processors read files while the GPUs calculate. In a company with both, Spark makes the table of documents, and Ray runs the model over it.</p> <p class="asked-then"><b>Then they ask:</b> <span>The company has only Spark. Would you add Ray for one nightly job?</span></p> </div> </details> </li><li>  <details> <summary><span>What happens when a machine of the cluster dies?</span></summary> <div class="asked-a"> <p>Tasks that ran there are started again elsewhere, up to three times. Results that lay in its memory are calculated again from the tasks that made them. So a task may run twice, and it must be safe to repeat.</p><p>Actors are different. By default they are not started again, and the caller gets an error. With <code>max_restarts</code> Ray builds a new one, but it only runs the constructor. If the state matters, the actor must save it itself.</p><p>The head machine is special. It keeps the list of everything, in memory. If it dies, the cluster dies, unless that list is kept outside, for example in Redis.</p> <p class="asked-then"><b>Then they ask:</b> <span>So how do you make a job of ten hours safe?</span></p> </div> </details> </li><li>  <details> <summary><span>A task waits for a GPU and never starts. Why?</span></summary> <div class="asked-a"> <p>Ray counts what is asked for, not what is used. So either nothing in the cluster has what the task asks for, for example two GPUs on machines with one. Or somebody holds it, often an actor of a notebook that nobody closed.</p><p>I look at <code>ray status</code>. It lists what is free, what is used, and what is asked for and cannot be given. Then I look for old actors with <code>ray list actors</code>. If several workers must start together, I reserve them with a placement group. Otherwise two jobs can each hold half of the cards and wait for the other half.</p> <p class="asked-then"><b>Then they ask:</b> <span>What does <code>num_cpus=1</code> do to a task that starts eight threads?</span></p> </div> </details> </li><li> <p class="asked-who">For a senior job</p> <details> <summary><span>Run a language model over 10 million documents, once. How?</span></summary> <div class="asked-a"> <p>That is work without a user who waits, so I need no web server. I use Ray Data. Ordinary processors read and cut the documents, and a fixed number of actors, one for each GPU, hold the model and get the pieces in batches.</p><p>Then the sum. If one GPU does 300 documents a second, it needs 33,000 seconds, about nine hours. Eight GPUs need a bit more than one. I measure that number with ten thousand real documents before I rent anything.</p><p>The hard parts are the end and the middle. Results go to storage in pieces, and each piece has a name that follows from its input. So when the job dies after six hours, it skips what is there. And I put documents that fail into a list of their own, because in 10 million there are always some.</p> <p class="asked-then"><b>Then they ask:</b> <span>The GPUs are only 40% busy. What is wrong?</span></p> </div> </details> </li><li>  <details> <summary><span>Would you run your web product on Ray Serve?</span></summary> <div class="asked-a"> <p>If a request goes through several models with Python in between, yes, it fits well. Each part has its own number of copies and its own share of a GPU, and the parts call each other like functions.</p><p>For one language model I would first look at vLLM alone behind a normal load balancer. It is less to run. And for an app without models, Django and Kubernetes do the job, and more people know them.</p><p>Whatever I choose, the cluster stands in a closed network. Anybody who reaches Ray's dashboard or its job port can run code there. Newer versions ask for a token, but the network is the real wall.</p> <p class="asked-then"><b>Then they ask:</b> <span>How do you put a new version out without an outage?</span></p> </div> </details> </li> </ol> </section> <section class="used" aria-labelledby="used"> <div class="slot"><h2 id="used">Where this site uses it</h2></div>  <h3>Systems</h3> <ul><li><a href="/system-design/systems/ask-your-docs"><b>Ask your documents</b><span>Give the model the right page, and only pages you may see.</span></a></li><li><a href="/system-design/systems/live-cricket"><b>Live sport streaming</b><span>Sixty million people press play during the same over.</span></a></li><li><a href="/system-design/systems/ai-chat"><b>AI assistant</b><span>The scarce thing is the GPU, and no answer has a known length.</span></a></li><li><a href="/system-design/systems/content-moderation"><b>Content moderation</b><span>Machines handle the flood and people handle the doubt.</span></a></li><li><a href="/system-design/systems/image-generation"><b>Image generation</b><span>Every request is a small factory job.</span></a></li></ul>  </section> <nav class="lesson-foot" aria-label="Other tools"> <a href="/system-design/tech/vllm"><span class="k">Before</span>vLLM</a> <a href="/system-design/tech/pytorch"><span class="k">After</span>PyTorch</a> </nav> </article> <script type="module" src="/system-design/_astro/_...slug_.astro_astro_type_script_index_0_lang.Cth91GP0.js"></script>  </main> <footer class="site-foot"> <p>Three free courses for engineers: system design, AI and algorithms. Every number in a simulation is worked out in your browser while you watch.</p> <nav aria-label="Everything on this site"> <div><p>Learn</p><a href="/system-design/start">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a></div><div><p>Look something up</p><a href="/system-design/concepts">All lessons</a><a href="/system-design/systems">All systems</a><a href="/system-design/problems">Written designs</a><a href="/system-design/tech">Tools</a><a href="/system-design/recipes">Code recipes</a><a href="/system-design/words">Glossary</a><a href="/system-design/map">Concept map</a></div><div><p>Try something out</p><a href="/system-design/visuals">Simulations</a><a href="/system-design/lab">System lab</a><a href="/system-design/ai/serve">LLM serving simulator</a><a href="/system-design/ai/chips">Chip explorer</a><a href="/system-design/ai/models">Model explorer</a><a href="/system-design/ai/code">AI code gym</a><a href="/system-design/dsa/which">Pattern practice</a></div> </nav> </footer> </div> </div> <script type="module">const a=document.documentElement,h=document.getElementById("app"),t=document.querySelector(".topbar .more"),n=document.getElementById("menu-toggle"),s=document.getElementById("rail-toggle"),o=e=>e?.getAttribute("aria-expanded")==="true";document.fonts.ready.then(()=>{const e=a.dataset.theme;a.dataset.theme=e??(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),e||delete a.dataset.theme});const l=e=>{n.setAttribute("aria-expanded",String(e)),t.open=e,a.style.overflow=e?"hidden":""},d=e=>{s&&(s.setAttribute("aria-expanded",String(e)),h.dataset.rail=e?"open":"closed",e&&dispatchEvent(new Event("rail-open")))};n.addEventListener("click",()=>{d(!1),l(!o(n))});s?.addEventListener("click",()=>{l(!1),d(!o(s))});document.addEventListener("click",e=>{const r=e.target;t.open&&!o(n)&&!t.contains(r)&&(t.open=!1),o(s)&&!r.closest("#rail, #rail-toggle, .parts-line")&&d(!1)});t.addEventListener("focusout",e=>{!o(n)&&e.relatedTarget&&!t.contains(e.relatedTarget)&&(t.open=!1)});addEventListener("keydown",e=>{e.key==="Escape"&&(o(n)?(l(!1),n.focus()):t.open?(t.open=!1,t.querySelector("summary").focus()):o(s)&&(d(!1),s.focus()))});document.addEventListener("keydown",e=>{const r=e.target.closest?.('[role="tab"]'),i={ArrowRight:1,ArrowLeft:-1}[e.key];if(!r||!i||e.defaultPrevented)return;const c=[...r.closest('[role="tablist"]').querySelectorAll('[role="tab"]')],m=c[(c.indexOf(r)+i+c.length)%c.length];e.preventDefault(),e.stopPropagation(),m.focus(),m.click()});const f=()=>{l(!1),d(!1)};matchMedia("(min-width: 46.01rem)").addEventListener("change",f);addEventListener("pageshow",e=>{e.persisted&&f()});document.getElementById("theme").addEventListener("click",()=>{const e=(a.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";a.dataset.theme=e?"light":"dark";try{localStorage.setItem("theme",a.dataset.theme)}catch{}dispatchEvent(new Event("themechange"))});</script> </body> </html>

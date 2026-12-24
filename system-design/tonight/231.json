@@ -1,1 +1,0 @@
-{"to":"concepts/multi-tenancy-noisy-neighbours","name":"Noisy neighbours","see":"Everybody is slow, and one customer has most of the query time.","choose":["A place was taken and never given back, after a crash.","One line for all.","A report or an export."],"right":2,"act":"Stop that query, set their limit lower for today, then call them.","at":"03:52"}

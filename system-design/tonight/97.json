@@ -1,1 +1,0 @@
-{"to":"concepts/cqrs","name":"CQRS","see":"People save twice, because the page shows the old value.","choose":["Too many views, or a level too high.","Nothing was planned for one’s own change.","Tables and view were written in two steps, and one was lost."],"right":1,"act":"Show the answer of the save, or wait for its number.","at":"02:14"}

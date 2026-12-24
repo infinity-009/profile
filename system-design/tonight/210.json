@@ -1,1 +1,0 @@
-{"to":"concepts/coordination-avoidance","name":"Coordination avoidance","see":"Two accounts with the same email address.","choose":["The check was a query, and not a unique index.","A server got back a block of numbers that it had used.","The shares are not moved early enough."],"right":0,"act":"A unique index. Over several regions, one place that decides.","at":"03:59"}

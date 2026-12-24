@@ -1,1 +1,0 @@
-const a="484a7499a95b",t=400,e=[{name:"Nothing goes by",args:[[]],want:[]},{name:"The same twice in a row",args:[[7,7]],want:[0,1]},{name:"Nothing comes back",args:[[3,11,19]],want:[]}],n=[],s=null,o={made:a,agreed:400,edges:e,wrong:n,race:s};export{t as agreed,o as default,e as edges,a as made,s as race,n as wrong};

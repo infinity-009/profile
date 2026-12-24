@@ -1,1 +1,0 @@
-{"to":"concepts/semantic-caching","name":"Semantic caching","see":"A good answer to another question.","choose":["A failed answer was stored.","Few hits, and each miss pays for the vector too.","The limit is too low, or one word decides."],"right":2,"act":"A second look at facts, a higher limit.","at":"04:50"}

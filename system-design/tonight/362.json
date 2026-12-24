@@ -1,1 +1,0 @@
-{"to":"concepts/blocking-vs-async","name":"Blocking vs async","see":"Async everywhere, and not faster.","choose":["Something blocks inside an <code>async</code> function.","<code>await</code> line by line.","The clock runs while the calls wait for their turn."],"right":1,"act":"Start the calls together.","at":"03:16"}

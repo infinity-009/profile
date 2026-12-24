@@ -1,1 +1,0 @@
-{"to":"concepts/dataflow-engines","name":"Dataflow engines (Spark)","see":"The same files are read two or three times.","choose":["Several results from one plan, and nothing kept.","One long task, or a source that gives no more.","The default number of pieces after a shuffle."],"right":0,"act":"Cache what is shared, or write it down.","at":"03:04"}

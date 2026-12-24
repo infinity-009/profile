@@ -1,1 +1,0 @@
-{"to":"tech/terraform","name":"Terraform","see":"<code>Error acquiring the state lock</code>.","choose":["<code>prevent_destroy</code> stood in the same block, and went with it.","Somebody else is at it, or a job was killed.","You changed something that the cloud cannot change in a running one."],"right":1,"act":"The message itself. It names who, when, and an ID.","at":"03:12"}

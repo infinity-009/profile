@@ -1,1 +1,0 @@
-{"to":"concepts/batch-joins","name":"Joins in batch jobs","see":"Far more rows come out than went in.","choose":["The key repeats on both sides.","Every row is compared with every row.","A few keys repeat."],"right":0,"act":"Make one side unique before the join.","at":"03:50"}

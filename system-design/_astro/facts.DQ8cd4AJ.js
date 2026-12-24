@@ -1,1 +1,0 @@
-const a="f389a0185a3c",o=400,e=[{name:"No roads at all",args:[[],"A"],want:{A:0}},{name:"One road",args:[[["A","B",4]],"A"],want:{A:0,B:4}},{name:"A place that no road leads to",args:[[["B","A",4]],"A"],want:{A:0}}],n=[],t=null,s={made:a,agreed:400,edges:e,wrong:n,race:t};export{o as agreed,s as default,e as edges,a as made,t as race,n as wrong};

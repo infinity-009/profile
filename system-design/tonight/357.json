@@ -1,1 +1,0 @@
-{"to":"concepts/pagination","name":"Pagination","see":"Users see the same rows again while scrolling.","choose":["The total is counted for every page.","A transaction committed later than its timestamp says.","An offset in a list that grows at the top."],"right":2,"act":"A cursor. Until then, drop repeats by id in the app.","at":"01:33"}

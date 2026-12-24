@@ -1,1 +1,0 @@
-{"to":"concepts/game-days-and-dr-drills","name":"Game days and DR drills","see":"Ten minutes pass and no alarm comes.","choose":["The runbook has commands and no decision.","Nobody planned the way back.","The alarm watches a machine that is part of the failure."],"right":2,"act":"Send the check from outside, and drill the alarm by itself.","at":"03:09"}

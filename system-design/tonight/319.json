@@ -1,1 +1,0 @@
-{"to":"concepts/warm-up-and-cold-start","name":"Warm-up & cold start","see":"Slow answers for some minutes after each release.","choose":["The whole fleet is new at once.","Caches inside the process are empty.","Every warm-up waits for something that is not there yet."],"right":0,"act":"Release in small steps, warm up before “ready”","at":"01:58"}

@@ -1,1 +1,0 @@
-{"to":"concepts/event-sourcing","name":"Event sourcing","see":"After a release, some accounts cannot be loaded.","choose":["A replay ran the actions too.","An old form of an event that the new code does not know.","Normal, the projection works afterwards."],"right":1,"act":"An upcaster, and a test with one event of every form.","at":"02:41"}

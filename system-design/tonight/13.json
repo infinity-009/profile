@@ -1,1 +1,0 @@
-{"to":"concepts/profiling-and-flame-graphs","name":"Profiling and flame graphs","see":"One wide box: parsing or writing JSON.","choose":["The same thing is read again and again, or far too much is sent.","More traffic, or a slower machine type.","Very many small objects."],"right":0,"act":"Do it once, or send less.","at":"03:09"}

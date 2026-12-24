@@ -1,1 +1,0 @@
-{"to":"concepts/cdc-and-log-tailing","name":"Change data capture (CDC)","see":"The disk of the main database fills, and the tables do not grow.","choose":["One <code>UPDATE</code> touched every row.","A slot without a reader.","The sink is too slow, often one write for each event."],"right":1,"act":"Start the reader, or drop the slot, then set a limit.","at":"04:42"}

@@ -1,1 +1,0 @@
-{"to":"concepts/priority-and-delay-queues","name":"Priority and delay queues","see":"One kind of job has not run for days, without an error.","choose":["Workers have fetched others in advance, or are busy with long jobs.","Strict order, and never a gap.","Jobs with the same due time."],"right":1,"act":"A share of the turns, and an alarm on its age.","at":"02:41"}

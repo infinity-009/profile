@@ -1,1 +1,0 @@
-{"to":"concepts/embedding-drift-and-index-migration","name":"Changing the embedding model","see":"All results are nonsense since the release.","choose":["Questions from the new model, documents from the old.","The job or the building of the index uses the same database.","The provider’s limit."],"right":0,"act":"Switch both together, with one setting for the pair.","at":"01:15"}

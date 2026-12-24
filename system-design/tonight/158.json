@@ -1,1 +1,0 @@
-{"to":"concepts/metastable-failure","name":"Metastable failure","see":"The bad release is rolled back, and nothing changes.","choose":["You opened before the cache was full.","A loop has taken over.","Each error costs more than a success."],"right":1,"act":"Stop searching, take load away or switch off retries.","at":"04:24"}

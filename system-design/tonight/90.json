@@ -1,1 +1,0 @@
-{"to":"concepts/system-models-taxonomy","name":"System models","see":"Confirmed data is missing after a restart.","choose":["A node with amnesia under an old name.","“the disk keeps it”: fsync is off, or the storage lies about it.","“2 seconds of silence mean dead”"],"right":1,"act":"Switch it on, test with a real power cut.","at":"01:49"}

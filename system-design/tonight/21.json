@@ -1,1 +1,0 @@
-{"to":"concepts/cost-of-replication-factor","name":"Cost of the replication factor","see":"Data is gone on all copies.","choose":["A copy in a zone that had one already.","A delete or a bug, copied faithfully.","Two of three copies stood in that zone."],"right":1,"act":"Restore the backup up to a minute before. Stop writes first.","at":"04:14"}

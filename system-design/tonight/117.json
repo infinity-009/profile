@@ -1,1 +1,0 @@
-{"to":"concepts/message-ordering-per-key","name":"Message ordering per key","see":"A row has an old value, and the log is right.","choose":["The test topic has one partition.","The highest finished offset was committed, not the lowest open one.","Threads in the consumer, or a rebalance in that second."],"right":2,"act":"Lanes by key, and a version in the write.","at":"04:55"}

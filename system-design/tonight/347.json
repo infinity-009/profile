@@ -1,1 +1,0 @@
-{"to":"concepts/geospatial-indexes","name":"Geospatial indexes","see":"Everything appears in the sea near Africa.","choose":["The column has the type <code>geometry</code>, and the unit is degrees.","Latitude and longitude were 0, because they were missing.","Thousands of places in one cell."],"right":1,"act":"Refuse (0, 0) and empty values when they come in.","at":"04:32"}

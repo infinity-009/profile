@@ -1,1 +1,0 @@
-{"to":"concepts/agent-loop-termination-and-budgets","name":"Stopping an agent loop","see":"Runs always end exactly at the limit.","choose":["Circles, or a limit that is too tight.","The fingerprint has only the call.","Nobody said when it is good enough."],"right":0,"act":"Read ten of them. Are the last steps new or repeated?","at":"03:57"}

@@ -1,1 +1,0 @@
-{"to":"concepts/total-order-broadcast","name":"Total order broadcast","see":"Copies differ, and no message was lost.","choose":["The read went to a copy that is behind.","One order, and each write waits for more of them.","A step that is not deterministic: time, random, an outside call."],"right":2,"act":"Write the finished value into the log.","at":"04:33"}

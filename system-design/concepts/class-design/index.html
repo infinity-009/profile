@@ -1,0 +1,716 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Class design (low-level design) | System Design, Visually</title><meta name="description" content="“Design a parking garage” is a different interview from “design YouTube”. You design the classes of one program, and you write code. You will learn to see which interview it is, to get from the words to the classes in 35 minutes, and the one idea that decides most of it.
+"><meta property="og:title" content="Class design (low-level design)"><meta property="og:description" content="“Design a parking garage” is a different interview from “design YouTube”. You design the classes of one program, and you write code. You will learn to see which interview it is, to get from the words to the classes in 35 minutes, and the one idea that decides most of it.
+"><meta property="og:image" content="https://www.mallikarjunreddy.com/system-design/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="color-scheme" content="light dark"><link rel="preload" as="font" type="font/woff2" href="/system-design/_astro/instrument-sans-latin-wght-normal.BbzFLZTg.woff2" crossorigin><link rel="icon" type="image/svg+xml" href="/system-design/favicon.svg"><script>
+      // Before the first paint, so the page never flashes the wrong theme. ?theme=dark wins for one visit only.
+      document.documentElement.dataset.js = '';
+      try {
+        const q = new URLSearchParams(location.search).get('theme');
+        const t = q === 'dark' || q === 'light' ? q : localStorage.getItem('theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script><script>{function lastPages(text, base) {
+let all;
+try { all = JSON.parse(text); } catch { return []; }
+if (!all || typeof all !== 'object' || Array.isArray(all)) return [];
+return Object.entries(all)
+.filter(([course, p]) => ['start', 'ai', 'dsa'].includes(course) && typeof p?.to === 'string' && p.to.startsWith(base + '/') && !p.to.includes('//') && typeof p.name === 'string' && p.name)
+.map(([course, { to, name, step }]) => ({ course, to, name, step: typeof step === 'string' ? step : '' }))
+.reverse();
+}
+function openPage(text, base, { course, to, name, step }) {
+const before = lastPages(text, base).reverse().filter((p) => p.course !== course);
+return JSON.stringify(Object.fromEntries([...before, { course, to, name, step }].map(({ course: c, ...p }) => [c, p])));
+}
+
+const base = '/system-design';
+const kept = () => { try { return localStorage.getItem('sdv.last.v1'); } catch { return null; } };
+try { localStorage.setItem('sdv.last.v1', openPage(kept(), base, { ...{"course":"start","name":"Class design (low-level design)","step":"classes"}, to: location.pathname })); } catch { /* storage is blocked */ }
+}</script><style>:root{--word-card: min(21rem, 100vw - 2rem)}a.word,a.word:hover{color:inherit;text-decoration:underline dotted 1.5px var(--slate);text-underline-offset:.26em;cursor:help}a.word:hover,a.word[aria-expanded=true]{color:var(--ink);text-decoration-color:var(--ink)}.word-card[popover]{position:absolute;inset:auto;width:var(--word-card);margin:0;padding:1rem 1.2rem 1.1rem;border:1px solid var(--edge-hi);border-radius:var(--r-panel);background:var(--panel);color:var(--ink);font:400 1rem/1.5 var(--face)}.word-card b{display:block;font:560 1.125rem/1.35 var(--face);letter-spacing:-.018em}.word-card p{margin:.25rem 0 0;color:var(--ink-soft);text-wrap:pretty}.word-card .picture{color:var(--slate)}.word-card a{display:inline-block;margin-top:.6rem}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.DqY6v2Ak.css">
+<style>.crumbs[data-astro-cid-5qhezwrn]{display:flex;margin-bottom:.9rem;flex-wrap:wrap;gap:.1rem 1.2rem;font:480 .95rem/1.5 var(--face);color:var(--slate)}.crumbs[data-astro-cid-5qhezwrn] ol[data-astro-cid-5qhezwrn]{display:flex;flex-wrap:wrap;gap:0;margin:0;padding:0;list-style:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]{display:flex;margin:0;padding:0}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:not(:last-child):after{content:"›";align-self:center;margin:0 .55rem}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{color:var(--ink-soft);text-decoration:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:last-child a[data-astro-cid-5qhezwrn]{color:var(--ink)}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]:hover{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}@media(max-width:40rem){.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{display:inline-block;padding:.3rem 0}}
+.ways{table-layout:fixed;min-width:40rem}.ways :is(th,td){min-width:0;padding:1.1rem 1.6rem 1.2rem 0}.ways tr>:first-child{width:8.2rem;padding-right:1rem}.ways tbody th{color:var(--slate);font:400 1rem/1.5 var(--face)}.ways tbody td{color:var(--ink-soft);font:400 1rem/1.55 var(--face)}.ways tbody tr:first-child td{color:var(--ink)}.ways thead th{padding-bottom:1.3rem;vertical-align:top}.ways thead a{color:var(--ink);font:var(--title-w) 1.35rem/1.15 var(--face);letter-spacing:-.03em;text-decoration:none}.ways thead a:hover{text-decoration:underline;text-decoration-thickness:1px}@media(max-width:46rem){.ways{display:block;min-width:0}.ways thead{display:none}.ways :is(tbody,tr,th,td){display:block}.ways tr>:first-child{width:auto}.ways tbody tr{padding:1.3rem 0 1.2rem;border-top:1px solid var(--edge-hi)}.ways tbody :is(th,td){padding:0;border:0}.ways tbody th{padding-bottom:.2rem;color:var(--ink);font:var(--title-w) 1.25rem/1.25 var(--face);letter-spacing:-.025em}.ways tbody td{margin-top:.7rem}.ways td[data-way]:before{content:attr(data-way);display:block;color:var(--slate)}.ways tbody td:not([data-way]) a{display:block;padding:.35rem 0}}.ways small{display:block;margin-top:.4rem;color:var(--slate);font:400 1rem/1.4 var(--face)}p[data-astro-cid-sjh5edtt]{max-width:37rem;margin:.9rem 0 2rem;color:var(--ink-soft);font-size:1.125rem}
+.inshort{container-type:inline-size;display:grid;gap:1.2rem}.inshort h2{margin:0;font-size:1.3rem;line-height:1.2;letter-spacing:-.025em}.inshort p{margin:0}.is-what{max-width:41rem;margin-top:-.95rem!important;color:var(--ink);font-size:1.125rem;line-height:1.55;text-wrap:pretty}.is-drawing{display:grid;gap:1.5rem;position:relative;padding:1.3rem 1.4rem;border:1px solid var(--edge);border-radius:var(--r-panel);background:var(--map)}.is-drawing figure{display:grid;gap:.7rem;margin:0}.is-drawing figure+figure{padding-top:1.4rem;border-top:1px solid var(--edge)}.is-drawing figcaption{color:var(--ink-soft);font:560 1rem/1.3 var(--face);letter-spacing:-.015em}.is-drawing svg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--face)}.is-drawing svg.is-tall{display:none}.is-line{fill:none;stroke:var(--slate);stroke-width:1.5}.is-head{fill:var(--slate)}.is-drawing text{text-anchor:middle;fill:var(--ink);font-weight:560;letter-spacing:-.012em}.is-drawing .is-says{fill:var(--ink-soft);font-weight:480;letter-spacing:0;stroke:var(--map);stroke-width:6px;stroke-linejoin:round;paint-order:stroke}.is-body{fill:var(--panel);stroke:var(--edge-hi)}.is-sign{fill:none;stroke:var(--ink-soft);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.is-box[data-mark] .is-body{fill:var(--ink);stroke:var(--ink)}.is-box[data-mark] text{fill:var(--paper);font-weight:600}.is-box[data-mark] .is-sign{stroke:var(--paper)}.is-ring{fill:none;stroke:var(--line-cyan);stroke-width:2;opacity:0;transition:opacity .16s}.is-dot{opacity:0;fill:var(--dot-c);offset-rotate:0deg;filter:drop-shadow(0 0 calc(5px * var(--glow) * 2) var(--dot-c))}.is-dot[data-c="0"]{--dot-c: var(--line-cyan)}.is-dot[data-c="1"]{--dot-c: var(--line-violet)}.is-dot[data-c="2"]{--dot-c: var(--line-blue)}.is-below{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:1rem 2.6rem}.is-how{max-width:41rem;margin:0;padding:0;list-style:none;counter-reset:how;gap:0}.is-how li{counter-increment:how;display:grid;grid-template-columns:2.4rem minmax(0,1fr);align-items:baseline;margin:0;padding:.3rem 0;color:var(--ink);font-size:1rem;line-height:1.42;cursor:default}.is-how li:before{content:counter(how);display:grid;place-items:center;width:1.65rem;height:1.65rem;border:1px solid var(--edge-hi);border-radius:50%;color:var(--ink-soft);font:480 .88rem/1 var(--mono);transition:border-color .16s,color .16s}.is-how li:hover:before{border-color:var(--line-cyan);color:var(--ink)}.is-when{display:grid;align-content:start;gap:.8rem;margin:.3rem 0 0;font-size:1rem}.is-when dt{font-weight:560}.is-when dd{margin:.1rem 0 0;color:var(--ink-soft);line-height:1.5}.inshort:has(.is-how li:nth-child(1):hover) [data-steps~="1"] .is-ring,.inshort:has(.is-how li:nth-child(2):hover) [data-steps~="2"] .is-ring,.inshort:has(.is-how li:nth-child(3):hover) [data-steps~="3"] .is-ring,.inshort:has(.is-how li:nth-child(4):hover) [data-steps~="4"] .is-ring,.inshort:has(.is-how li:nth-child(5):hover) [data-steps~="5"] .is-ring{opacity:1}@media(prefers-reduced-motion:no-preference){.inshort[data-live] .is-dot{animation:is-go 1.15s cubic-bezier(.45,.05,.55,.95) var(--at) both}.inshort[data-live] .is-ring{animation-name:var(--rings);animation-duration:2.6s}.inshort[data-live] .is-how li:before{animation:is-now 2.6s var(--at)}}@keyframes is-go{0%{offset-distance:0%;opacity:0}8%,92%{opacity:1}to{offset-distance:100%;opacity:0}}@keyframes is-on{10%,88%{opacity:1}}@keyframes is-now{10%,88%{border-color:var(--line-cyan);background:var(--line-cyan);color:var(--on-line)}}@container (max-width: 36rem){.is-below{grid-template-columns:minmax(0,1fr)}.is-drawing{padding:1.1rem .7rem}.is-drawing svg.is-wide{display:none}.is-drawing svg.is-tall{display:block;max-width:25rem;margin-inline:auto}}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.K9liMedN.css">
+<link rel="stylesheet" href="/system-design/_astro/_slug_.C14TmcZF.css"><script type="module" src="/system-design/_astro/page.DzuP52XJ.js"></script><style>.you-see{max-width:41rem;color:var(--ink-soft)}.you-see p{margin:0}.you-see b{color:var(--ink)}
+</style></head> <body> <a class="skip" href="#main">Skip to the page</a> <header class="topbar"> <a class="home-mark" href="/system-design/" aria-label="Home"> <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 23h8L22 9h8" fill="none" stroke="currentColor" stroke-width="2.8"></path><circle cx="16" cy="16" r="4.4" fill="var(--paper)" stroke="currentColor" stroke-width="2.8"></circle></svg> <span>System Design</span> </a> <button class="bar-button for-lessons" id="rail-toggle" type="button" aria-expanded="false" aria-controls="rail">This step</button> <button class="bar-button for-menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="places">Menu</button> <div class="places" id="places"> <nav aria-label="Main"> <a href="/system-design/start" aria-current="true">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a> <details class="more"> <summary>Look up</summary> <div class="more-list"> <div> <p>Look something up</p> <a href="/system-design/concepts"><b>All lessons</b>System design lessons by area, with a filter</a><a href="/system-design/systems"><b>All systems</b>WhatsApp, UPI, Uber and the others, designed in full</a><a href="/system-design/problems"><b>Written designs</b>Design documents, one decision at a time</a><a href="/system-design/tech"><b>Tools</b>Postgres, Redis, Kafka: internals, limits, when to choose which</a><a href="/system-design/recipes"><b>Code recipes</b>Locks, idempotency, rate limits: code with its test</a><a href="/system-design/words"><b>Glossary</b>Every technical term in one sentence</a><a href="/system-design/map"><b>Concept map</b>What to read before a lesson you want to reach</a> </div><div> <p>Try something out</p> <a href="/system-design/visuals"><b>Simulations</b>Every simulation of the lessons on one page</a><a href="/system-design/lab"><b>System lab</b>Connect servers, caches and queues, and load them</a><a href="/system-design/ai/serve"><b>LLM serving simulator</b>Tune batching and memory while requests arrive</a><a href="/system-design/ai/chips"><b>Chip explorer</b>What a GPU can do for the model you choose</a><a href="/system-design/ai/models"><b>Model explorer</b>GPT-2, Llama, DeepSeek: every layer, drawn to scale</a><a href="/system-design/ai/code"><b>AI code gym</b>Write attention, Adam or BPE in Python, checked here</a><a href="/system-design/dsa/which"><b>Pattern practice</b>Read a problem, name the pattern that solves it</a> </div> </div> </details> </nav> </div> <button class="search-open" id="site-search-open" type="button" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <span>Search</span> <kbd>/</kbd> </button> <dialog class="search" id="site-search" aria-label="Search the whole site"> <div class="search-box"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <input type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="site-search-list" aria-label="What are you looking for?" placeholder="What are you looking for?"> <button type="button">Close</button> </div> <div class="search-list" id="site-search-list" role="listbox" aria-label="Pages"> <p class="search-none search-wait" aria-hidden="true">One moment. The list of pages is on its way.</p> </div> <p class="sr-only" role="status"></p> </dialog> <script>
+  {
+    const sheet = document.getElementById('site-search');
+    const input = sheet.querySelector('input');
+    const show = () => {
+      if (sheet.open) return;
+      sheet.showModal();
+      input.focus(); // in the same breath as the press, or a phone keeps its keyboard down
+      input.select();
+      sheet.dispatchEvent(new Event('opened'));
+    };
+    document.getElementById('site-search-open').addEventListener('click', show);
+    sheet.querySelector('button').addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); }); // the page behind it
+
+    const mac = /Mac/.test(navigator.platform);
+    addEventListener('keydown', (e) => {
+      const typing = e.target.closest?.('textarea, select, [contenteditable], input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"])');
+      // On a Mac, Ctrl K cuts to the end of the line in every text box, so there it is left alone.
+      const k = e.key.toLowerCase() === 'k' && !e.altKey && !e.shiftKey && (e.metaKey || (e.ctrlKey && !(mac && typing)));
+      if (!k && (e.key !== '/' || typing || e.metaKey || e.ctrlKey || e.altKey)) return;
+      e.preventDefault();
+      show();
+    });
+    // Some pages listen for letters on the whole window. What is typed in here is none of their business.
+    sheet.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || (e.ctrlKey && !mac))) { e.preventDefault(); sheet.close(); }
+    });
+  }
+</script> <script type="module" src="/system-design/_astro/Search.astro_astro_type_script_index_0_lang.Dbk7X3jN.js"></script> <button class="icon-button" id="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark"> <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"></path></svg> <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z"></path></svg> </button> </header> <div class="app" id="app"> <aside class="rail" id="rail"><nav class="rail-step" aria-label="The lessons of this step"><p><small>Interview preparation, step 3 of 9</small><a href="/system-design/start#classes">Class design (LLD) round</a></p><ol><li><a href="/system-design/concepts/class-design" aria-current="page">Class design (low-level design)</a><ol class="rail-parts" data-parts-list><li><a href="#part-1"><span>1</span>The problem</a></li><li><a href="#part-2"><span>2</span>Try it</a></li><li><a href="#part-3"><span>3</span>The idea</a></li><li><a href="#part-4"><span>4</span>How it works</a></li><li><a href="#part-5"><span>5</span>The numbers</a></li><li><a href="#part-6"><span>6</span>When to use what</a></li><li><a href="#part-7"><span>7</span>In real life</a></li><li><a href="#part-8"><span>8</span>Do it yourself</a></li><li><a href="#part-9"><span>9</span>When it breaks</a></li><li><a href="#asked"><span></span>Interview questions</a></li></ol></li><li><a href="/system-design/concepts/class-design-worked">Class design: worked problems</a></li><li><a href="/system-design/concepts/concurrency-worked">Concurrency interview problems</a></li><li class="rail-more">More on this</li><li><a href="/system-design/concepts/class-design-more">Class design interview problems</a></li><li class="rail-on"><a href="/system-design/start#client-rounds"><small>Next step</small>Front-end and mobile rounds</a></li></ol></nav></aside> <div> <main id="main" tabindex="-1">  <div class="read-page"> <article class="read"> <header class="masthead"> <nav class="crumbs" aria-label="Where you are" data-astro-cid-5qhezwrn> <ol data-astro-cid-5qhezwrn><li data-astro-cid-5qhezwrn><a href="/system-design/start" data-astro-cid-5qhezwrn>System design</a></li><li data-astro-cid-5qhezwrn><a href="/system-design/start#ready" data-astro-cid-5qhezwrn>Interview preparation</a></li><li data-astro-cid-5qhezwrn><a href="/system-design/start#classes" data-astro-cid-5qhezwrn>Step 3: Class design (LLD) round</a></li></ol> <span data-astro-cid-5qhezwrn>Lesson 1 of 3</span> </nav>  <h1>Class design (low-level design)</h1> <p class="surprise">How to pass a low-level design interview: classes, invariants, locks and patterns</p> <p class="why-now">  
+About 31 minutes, and it builds on <a href="/system-design/concepts/design-interview-method">System design interview method</a>, <a href="/system-design/concepts/lock-taxonomy-and-granularity">Database locks</a> and <a href="/system-design/concepts/layered-hexagonal-clean">Layered, hexagonal, clean</a>.
+</p> </header> <section class="inshort" aria-labelledby="in-short"> <h2 id="in-short">In short</h2> <p class="is-what">Class design, or low-level design, divides one program into objects with state, methods and invariants. Each invariant is enforced by the object that owns the data for it, so no caller can break it, whichever way it comes.</p> <div class="is-drawing" data-many> <figure role="img" aria-label="The rule stands outside: The door, A new app (both change it), then Spot: free or not (one forgot to look), then Two cars in it"> <figcaption>The rule stands outside</figcaption> <svg class="is-wide" viewBox="-6 -6 752 181" aria-hidden="true">  <path class="is-line" d="M119.6 38.6L122.6 38.6C139.6 38.6 139.6 84.1 156.6 84.1L270.2 84.1M119.6 129.7L122.6 129.7C139.6 129.7 139.6 84.1 156.6 84.1L270.2 84.1"></path> <path class="is-head" d="M277.2 84.1l-7 -4.5v9z"></path> <path class="is-line" d="M446.8 84.1L590.4 84.1"></path> <path class="is-head" d="M597.4 84.1l-7 -4.5v9z"></path> <circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M119.6 38.6L122.6 38.6C139.6 38.6 139.6 84.1 156.6 84.1L270.2 84.1'); --at: 0.30s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M446.8 84.1L590.4 84.1'); --at: 1.57s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M119.6 129.7L122.6 129.7C139.6 129.7 139.6 84.1 156.6 84.1L270.2 84.1'); --at: 2.00s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M446.8 84.1L590.4 84.1'); --at: 3.27s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M119.6 38.6L122.6 38.6C139.6 38.6 139.6 84.1 156.6 84.1L270.2 84.1'); --at: 3.70s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M446.8 84.1L590.4 84.1'); --at: 4.97s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M119.6 129.7L122.6 129.7C139.6 129.7 139.6 84.1 156.6 84.1L270.2 84.1'); --at: 5.40s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M446.8 84.1L590.4 84.1'); --at: 6.67s"></circle> <text class="is-says" font-size="14"><tspan x="214.4" y="75.1">both change it</tspan></text><text class="is-says" font-size="14"><tspan x="519.1" y="75.1">one forgot to look</tspan></text> <g class="is-box">  <rect class="is-body" x="0" y="0" width="119.6" height="77.13" rx="9"></rect>  <text font-size="16.50"><tspan x="59.8" y="44.2">The door</tspan></text> </g><g class="is-box">  <rect class="is-body" x="0" y="91.13" width="119.6" height="77.13" rx="9"></rect> <g class="is-sign" transform="translate(49.8 106.1) scale(0.8333)"><path d="m7 11 2-2-2-2"></path><path d="M11 13h4"></path><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect></g> <text font-size="16.50"><tspan x="59.8" y="148.8">A new app</tspan></text> </g><g class="is-box">  <rect class="is-body" x="278.2" y="55.129999999999995" width="168.6" height="58" rx="9"></rect>  <text font-size="16.50"><tspan x="362.5" y="89.7">Spot: free or not</tspan></text> </g><g class="is-box">  <rect class="is-body" x="598.4" y="55.129999999999995" width="141.6" height="58" rx="9"></rect>  <text font-size="16.50"><tspan x="669.2" y="89.7">Two cars in it</tspan></text> </g> </svg><svg class="is-tall" viewBox="-6 -6 342 320" aria-hidden="true">  <path class="is-line" d="M80.5 75.9L80.5 78.9C80.5 95.9 165 95.9 165 112.9L165 145.9M249.5 75.9L249.5 78.9C249.5 95.9 165 95.9 165 112.9L165 145.9"></path> <path class="is-head" d="M165 152.9l-4.5 -7h9z"></path> <path class="is-line" d="M165 201.9L165 251.9"></path> <path class="is-head" d="M165 258.9l-4.5 -7h9z"></path> <circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M80.5 75.9L80.5 78.9C80.5 95.9 165 95.9 165 112.9L165 145.9'); --at: 0.30s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 201.9L165 251.9'); --at: 1.57s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M249.5 75.9L249.5 78.9C249.5 95.9 165 95.9 165 112.9L165 145.9'); --at: 2.00s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M165 201.9L165 251.9'); --at: 3.27s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M80.5 75.9L80.5 78.9C80.5 95.9 165 95.9 165 112.9L165 145.9'); --at: 3.70s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M165 201.9L165 251.9'); --at: 4.97s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M249.5 75.9L249.5 78.9C249.5 95.9 165 95.9 165 112.9L165 145.9'); --at: 5.40s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 201.9L165 251.9'); --at: 6.67s"></circle> <text class="is-says" font-size="14"><tspan x="165" y="134.7">both change it</tspan></text><text class="is-says" font-size="14"><tspan x="165" y="232.2">one forgot to look</tspan></text> <g class="is-box">  <rect class="is-body" x="0" y="0" width="161" height="75.91" rx="9"></rect>  <text font-size="15.50"><tspan x="80.5" y="43.2">The door</tspan></text> </g><g class="is-box">  <rect class="is-body" x="169" y="0" width="161" height="75.91" rx="9"></rect> <g class="is-sign" transform="translate(239.5 15) scale(0.8333)"><path d="m7 11 2-2-2-2"></path><path d="M11 13h4"></path><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect></g> <text font-size="15.50"><tspan x="249.5" y="56.7">A new app</tspan></text> </g><g class="is-box">  <rect class="is-body" x="50" y="153.91" width="230" height="48" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="183.2">Spot: free or not</tspan></text> </g><g class="is-box">  <rect class="is-body" x="50" y="259.90999999999997" width="230" height="48" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="289.2">Two cars in it</tspan></text> </g> </svg> </figure><figure role="img" aria-label="The rule stands in the object: The door, A new app (both must ask), then Spot checks, then takes (one gets a no), then One car in it"> <figcaption>The rule stands in the object</figcaption> <svg class="is-wide" viewBox="-6 -6 752 181" aria-hidden="true">  <path class="is-line" d="M116.2 38.6L119.2 38.6C136.2 38.6 136.2 84.1 153.2 84.1L266 84.1M116.2 129.7L119.2 129.7C136.2 129.7 136.2 84.1 153.2 84.1L266 84.1"></path> <path class="is-head" d="M273 84.1l-7 -4.5v9z"></path> <path class="is-line" d="M484 84.1L602.8 84.1"></path> <path class="is-head" d="M609.8 84.1l-7 -4.5v9z"></path> <circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M116.2 38.6L119.2 38.6C136.2 38.6 136.2 84.1 153.2 84.1L266 84.1'); --at: 0.30s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M484 84.1L602.8 84.1'); --at: 1.57s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M116.2 129.7L119.2 129.7C136.2 129.7 136.2 84.1 153.2 84.1L266 84.1'); --at: 2.00s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M484 84.1L602.8 84.1'); --at: 3.27s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M116.2 38.6L119.2 38.6C136.2 38.6 136.2 84.1 153.2 84.1L266 84.1'); --at: 3.70s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M484 84.1L602.8 84.1'); --at: 4.97s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M116.2 129.7L119.2 129.7C136.2 129.7 136.2 84.1 153.2 84.1L266 84.1'); --at: 5.40s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M484 84.1L602.8 84.1'); --at: 6.67s"></circle> <text class="is-says" font-size="14"><tspan x="210.6" y="75.1">both must ask</tspan></text><text class="is-says" font-size="14"><tspan x="543.9" y="75.1">one gets a no</tspan></text> <g class="is-box" data-steps="1"> <rect class="is-ring" x="-4" y="-4" width="124.2" height="85.13" rx="13" style="animation-delay: 0.0s; --rings: is-on"></rect> <rect class="is-body" x="0" y="0" width="116.2" height="77.13" rx="9"></rect>  <text font-size="16.50"><tspan x="58.1" y="44.2">The door</tspan></text> </g><g class="is-box" data-steps="1"> <rect class="is-ring" x="-4" y="87.13" width="124.2" height="85.13" rx="13" style="animation-delay: 0.0s; --rings: is-on"></rect> <rect class="is-body" x="0" y="91.13" width="116.2" height="77.13" rx="9"></rect> <g class="is-sign" transform="translate(48.1 106.1) scale(0.8333)"><path d="m7 11 2-2-2-2"></path><path d="M11 13h4"></path><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect></g> <text font-size="16.50"><tspan x="58.1" y="148.8">A new app</tspan></text> </g><g class="is-box" data-mark data-steps="2 3"> <rect class="is-ring" x="270" y="46.129999999999995" width="218" height="76" rx="13" style="animation-delay: 2.6s, 5.2s; --rings: is-on, is-on"></rect> <rect class="is-body" x="274" y="50.129999999999995" width="210" height="68" rx="9"></rect>  <text font-size="16.50"><tspan x="379" y="89.7">Spot checks, then takes</tspan></text> </g><g class="is-box" data-steps="4 5"> <rect class="is-ring" x="606.8" y="51.129999999999995" width="137.2" height="66" rx="13" style="animation-delay: 7.8s, 10.4s; --rings: is-on, is-on"></rect> <rect class="is-body" x="610.8" y="55.129999999999995" width="129.2" height="58" rx="9"></rect>  <text font-size="16.50"><tspan x="675.4" y="89.7">One car in it</tspan></text> </g> </svg><svg class="is-tall" viewBox="-6 -6 342 330" aria-hidden="true">  <path class="is-line" d="M80.5 75.9L80.5 78.9C80.5 95.9 165 95.9 165 112.9L165 145.9M249.5 75.9L249.5 78.9C249.5 95.9 165 95.9 165 112.9L165 145.9"></path> <path class="is-head" d="M165 152.9l-4.5 -7h9z"></path> <path class="is-line" d="M165 211.9L165 261.9"></path> <path class="is-head" d="M165 268.9l-4.5 -7h9z"></path> <circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M80.5 75.9L80.5 78.9C80.5 95.9 165 95.9 165 112.9L165 145.9'); --at: 0.30s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 211.9L165 261.9'); --at: 1.57s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M249.5 75.9L249.5 78.9C249.5 95.9 165 95.9 165 112.9L165 145.9'); --at: 2.00s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M165 211.9L165 261.9'); --at: 3.27s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M80.5 75.9L80.5 78.9C80.5 95.9 165 95.9 165 112.9L165 145.9'); --at: 3.70s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M165 211.9L165 261.9'); --at: 4.97s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M249.5 75.9L249.5 78.9C249.5 95.9 165 95.9 165 112.9L165 145.9'); --at: 5.40s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 211.9L165 261.9'); --at: 6.67s"></circle> <text class="is-says" font-size="14"><tspan x="165" y="134.7">both must ask</tspan></text><text class="is-says" font-size="14"><tspan x="165" y="242.2">one gets a no</tspan></text> <g class="is-box" data-steps="1"> <rect class="is-ring" x="-4" y="-4" width="169" height="83.91" rx="13" style="animation-delay: 0.0s; --rings: is-on"></rect> <rect class="is-body" x="0" y="0" width="161" height="75.91" rx="9"></rect>  <text font-size="15.50"><tspan x="80.5" y="43.2">The door</tspan></text> </g><g class="is-box" data-steps="1"> <rect class="is-ring" x="165" y="-4" width="169" height="83.91" rx="13" style="animation-delay: 0.0s; --rings: is-on"></rect> <rect class="is-body" x="169" y="0" width="161" height="75.91" rx="9"></rect> <g class="is-sign" transform="translate(239.5 15) scale(0.8333)"><path d="m7 11 2-2-2-2"></path><path d="M11 13h4"></path><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect></g> <text font-size="15.50"><tspan x="249.5" y="56.7">A new app</tspan></text> </g><g class="is-box" data-mark data-steps="2 3"> <rect class="is-ring" x="46" y="149.91" width="238" height="66" rx="13" style="animation-delay: 2.6s, 5.2s; --rings: is-on, is-on"></rect> <rect class="is-body" x="50" y="153.91" width="230" height="58" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="188.2">Spot checks, then takes</tspan></text> </g><g class="is-box" data-steps="4 5"> <rect class="is-ring" x="46" y="265.90999999999997" width="238" height="56" rx="13" style="animation-delay: 7.8s, 10.4s; --rings: is-on, is-on"></rect> <rect class="is-body" x="50" y="269.90999999999997" width="230" height="48" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="299.2">One car in it</tspan></text> </g> </svg> </figure> </div> <div class="is-below"> <ol class="is-how"><li style="--at: 0.0s"><span>List the actions, and the invariants: what may never happen.</span></li><li style="--at: 2.6s"><span>Make a class for what has changing state or an invariant. The rest are values.</span></li><li style="--at: 5.2s"><span>Give every rule to the object that owns the data for it.</span></li><li style="--at: 7.8s"><span>Write the hardest method, with its errors and its lock.</span></li><li style="--at: 10.4s"><span>Take one likely change, and show which classes it touches.</span></li></ol> <dl class="is-when"> <div><dt>Use it when</dt><dd>The question is about one process: a garage, a vending machine, an elevator, a rate limiter.</dd></div> <div><dt>Leave it when</dt><dd>The question names users, traffic or several machines. That is the system design interview.</dd></div> </dl> </div> </section>  <section class="part" id="part-1"><div class="slot"><span class="n">1</span><h2>The problem</h2><span class="said">System design or class design interview?</span></div><div class="lesson part-body">
+<p>“Design a parking garage.” You draw a <a class="word" href="/system-design/words#load-balancer" aria-describedby="w-load-balancer">load balancer</a>, a database and its <a class="word" href="/system-design/words#replica" aria-describedby="w-replica">replicas</a>. After ten minutes the interviewer says: “There is one garage, and it has one computer. I would like to see your classes.” Ten of your 45 minutes are gone.</p>
+<p>This second interview is called <em>low-level design</em>, <em>object-oriented design</em> or <em>class design</em>. You design the <strong>classes of one program</strong>, and then you write a part of it. It tests something else: can other people change and call your code for years without breaking its rules? One question settles which interview it is:</p>
+<blockquote>
+<p>“Would you like the whole system, or the classes of one program?”</p>
+</blockquote>
+<p>The words give it away as well. A garage, a vending machine, an elevator, a game of chess, a library: that is nearly always the second one. No numbers of users are mentioned, and nobody asks how many requests a second.</p>
+</div></section><section class="part" id="part-2"><div class="slot"><span class="n">2</span><h2>Try it</h2><span class="said">Rules in a manager class or in the objects</span></div><div class="lesson part-body">
+<p>Most people take the nouns out of the sentence. Garage, floor, spot, car, ticket, gate. Each becomes a class with some fields. And because somebody has to do the work, there is one more: <code>ParkingManager</code>. It looks at the fields of the others, decides, and changes them.</p>
+<p>It works, and it looks tidy. One day another team writes an app that reserves spots. They use your classes <code>Garage</code>, <code>Spot</code>, <code>Ticket</code> and <code>PriceList</code>. They have never read your manager, or the code at the door that calls it.</p>
+<figure class="rig breakout"> <class-design-rig><div class="panel st-panel"><svg class="st" viewBox="0 0 678 366" role="img" aria-label="Six rules in the code of a garage. 0 of them stand in the object that owns their data. 6 of 6 hold, and there is only one door."><rect fill="none" stroke="var(--edge-hi)" stroke-dasharray="4 4" x="0" y="0" width="678" height="90" rx="9"></rect><text fill="var(--ink)" font-weight="560" text-anchor="start" x="12" y="22" font-size="14">The code at the door, outside the objects</text><rect fill="var(--panel)" stroke="var(--edge-hi)" x="0" y="124" width="159" height="198" rx="9"></rect><text fill="var(--ink)" font-weight="560" text-anchor="start" x="12" y="146" font-size="14">Garage</text><rect fill="var(--panel)" stroke="var(--edge-hi)" x="173" y="124" width="159" height="198" rx="9"></rect><text fill="var(--ink)" font-weight="560" text-anchor="start" x="185" y="146" font-size="14">Spot</text><rect fill="var(--panel)" stroke="var(--edge-hi)" x="346" y="124" width="159" height="198" rx="9"></rect><text fill="var(--ink)" font-weight="560" text-anchor="start" x="358" y="146" font-size="14">Ticket</text><rect fill="var(--panel)" stroke="var(--edge-hi)" x="519" y="124" width="159" height="198" rx="9"></rect><text fill="var(--ink)" font-weight="560" text-anchor="start" x="531" y="146" font-size="14">Price list</text><text fill="var(--slate)" font-weight="440" text-anchor="start" x="0" y="111.6" font-size="13">One door: every car comes past the code above.</text><rect fill="var(--edge)" stroke="var(--ink)" stroke-width="1.75" x="8" y="30" width="215.3" height="22" rx="6"></rect><text fill="var(--ink)" font-weight="560" text-anchor="start" x="16" y="45.6" font-size="13">One car in a spot</text><rect fill="var(--edge)" x="231.3" y="30" width="215.3" height="22" rx="6"></rect><text fill="var(--ink)" font-weight="440" text-anchor="start" x="239.3" y="45.6" font-size="13">The car must fit</text><rect fill="var(--edge)" x="454.7" y="30" width="215.3" height="22" rx="6"></rect><text fill="var(--ink)" font-weight="440" text-anchor="start" x="462.7" y="45.6" font-size="13">Which spot is next</text><rect fill="var(--edge)" x="8" y="57" width="215.3" height="22" rx="6"></rect><text fill="var(--ink)" font-weight="440" text-anchor="start" x="16" y="72.6" font-size="13">A ticket works once</text><rect fill="var(--edge)" x="231.3" y="57" width="215.3" height="22" rx="6"></rect><text fill="var(--ink)" font-weight="440" text-anchor="start" x="239.3" y="72.6" font-size="13">How long it stayed</text><rect fill="var(--edge)" x="454.7" y="57" width="215.3" height="22" rx="6"></rect><text fill="var(--ink)" font-weight="440" text-anchor="start" x="462.7" y="72.6" font-size="13">What an hour costs</text><circle fill="var(--teal)" cx="6" cy="348" r="5"></circle><text fill="var(--ink)" font-weight="560" text-anchor="start" x="20" y="353.3" font-size="15">One door, so the rule holds</text></svg><div class="controls"><label data-c="app"><input type="checkbox"><span>An app lets cars in too</span></label><div class="toggles" role="group" data-c="rule" aria-label="Take the rule"><span>Take the rule</span><button type="button" data-v="one" aria-pressed="true">One car in a spot</button><button type="button" data-v="fits" aria-pressed="false">The car must fit</button><button type="button" data-v="choose" aria-pressed="false">Which spot is next</button><button type="button" data-v="once" aria-pressed="false">A ticket works once</button><button type="button" data-v="hours" aria-pressed="false">How long it stayed</button><button type="button" data-v="price" aria-pressed="false">What an hour costs</button></div><div class="toggles" role="group" data-c="to" aria-label="and put it into"><span>and put it into</span><button type="button" data-v="door" aria-pressed="true">The code at the door</button><button type="button" data-v="garage" aria-pressed="false">Garage</button><button type="button" data-v="spot" aria-pressed="false">Spot</button><button type="button" data-v="ticket" aria-pressed="false">Ticket</button><button type="button" data-v="prices" aria-pressed="false">Price list</button></div><button type="button" data-c="solve">Show me the best place for all</button></div><div class="readouts"><div class="ro" data-level="ok"><span class="k">Rules that hold</span><span class="v">6 of 6</span></div><div class="ro"><span class="k">Rules with the data they need</span><span class="v">0 of 6</span></div></div><p class="verdict">All six rules stand in the code at the door, and all six <b>hold</b>. Now tick <b>An app lets cars in too</b>.</p></div></class-design-rig> <figcaption>All six rules begin in the code at the door. With one door you see no problem. Tick <b>An app lets cars in too</b>. Then choose a rule, and put it into the object that owns the data for it. Wrong places stay red, and the line under the picture says what the app can still do. Try to get all six before you press <b>Show me the best place for all</b>.</figcaption> </figure><div class="you-see"> <p><b>What you see.</b> A rule works only where it is run. The app shares the objects, but the objects know no rules: they are only fields that anybody may set. So the app would have to write all six again, and to know that they exist. In the simulation, tick the app, and the number falls from 6 to 0. The objects are the same as before.</p> </div> 
+
+<ul>
+<li><strong>With one caller, every place looks right.</strong> The mistake is there from the first day, and it shows on the day when the second caller comes.</li>
+<li><strong>“Into some class” is not enough.</strong> The rule “one car in a spot” inside <code>Ticket</code> is as useless as outside. It has to be in the one object that everybody must pass.</li>
+</ul>
+</div></section><section class="part" id="part-3"><div class="slot"><span class="n">3</span><h2>The idea</h2><span class="said">Tell, don’t ask: rules belong to the data owner</span></div><div class="lesson part-body">
+<p>At a bank you do not walk behind the counter and write a new number into the book. You ask, and the person there looks, takes and writes, or says no. <strong>There is one way to the money, and the rule stands on it.</strong> It holds also for callers who do not know it.</p>
+<div class="keep"><p>Put a rule into the object that owns the data for it. Then make sure that nobody can change the data without asking this object.</p></div>
+<p>So instead of <em>asking</em> the spot whether it is free and then <em>setting</em> it, you <em>tell</em> it: “take this car”. It does it, or it refuses. Programmers call this <strong>tell, don’t ask</strong>.</p>
+<p>To find the right object, ask one question about each rule: <strong>who has the facts that are needed to decide it?</strong></p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Rule</th><th>Needed to decide it</th><th>So it stands in</th></tr></thead><tbody><tr><td>one car in a spot</td><td>is there a car in it?</td><td>the spot</td></tr><tr><td>the car must fit</td><td>how large is the spot?</td><td>the spot</td></tr><tr><td>which spot is next</td><td>which of all spots are free?</td><td>the garage</td></tr><tr><td>a ticket works once</td><td>was it used already?</td><td>the ticket</td></tr><tr><td>how long the car stayed</td><td>when was the ticket printed?</td><td>the ticket</td></tr><tr><td>what an hour costs</td><td>the list of prices</td><td>the price list</td></tr></tbody></table></div>
+<p><strong>Some rules need the facts of two objects.</strong> “A car leaves only if its ticket is paid” needs the spot and the ticket. Then the rule belongs to the smallest object that owns both, here the garage, and nobody may reach the two parts except through it. Domain-driven design calls such an object the root of an <em>aggregate</em> (<a class="lesson-name" href="/system-design/concepts/bounded-contexts-and-ddd">Bounded contexts and DDD</a>). It is also the right size for a lock, and later for a database transaction.</p>
+</div></section><section class="part" id="part-4"><div class="slot"><span class="n">4</span><h2>How it works</h2><span class="said">Five steps from requirements to code</span></div><div class="lesson part-body">
+<p>The example is the garage. The next lesson has the finished code for it, and three more problems.</p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>Step</th><th style="text-align:right">Minutes</th><th>What stands there afterwards</th></tr></thead><tbody><tr><td>1</td><td>What it must do</td><td style="text-align:right">5</td><td>a list of actions, and what may never happen</td></tr><tr><td>2</td><td>The things</td><td style="text-align:right">3</td><td>three to five classes, and who has whom</td></tr><tr><td>3</td><td>What each one can do</td><td style="text-align:right">10 to 15</td><td>for each class its data and its methods</td></tr><tr><td>4</td><td>The hardest method</td><td style="text-align:right">10</td><td>real code, with the errors</td></tr><tr><td>5</td><td>A change</td><td style="text-align:right">5</td><td>what it touches, and what stays</td></tr></tbody></table></div>
+<h3 id="1-requirements-and-invariants">1. Requirements and invariants</h3>
+<p>Ask, and write down the answers. <em>A car comes in, gets a spot that fits, and a ticket. When it leaves, it pays for each hour that has begun. If nothing is free, it is refused.</em></p>
+<p>Then ask the question that most people forget: <strong>what may never happen?</strong> Two cars in one spot. A ticket that is used twice. These sentences are called <strong><a class="word" href="/system-design/words#invariant" aria-describedby="w-invariant">invariants</a></strong>: things that must be true at every moment. They are the most valuable part of your list, because each of them will become a check in one of the classes.</p>
+<p>And say what you leave out: the payment, the camera, the screen.</p>
+<h3 id="2-classes-values-and-relationships">2. Classes, values and relationships</h3>
+<p>Do not turn each noun into a class. Go through them and ask two questions. <em>Does it have something that changes?</em> <em>Does it have to keep a rule?</em></p>
+<ul>
+<li>A <strong>spot</strong> changes from free to taken. Class.</li>
+<li>A <strong>ticket</strong> changes from open to paid. Class.</li>
+<li>The <strong>garage</strong> knows all the spots and all the open tickets. Class.</li>
+<li>A <strong>car</strong> has a number and a size, and in this program they never change. No class. Two values.</li>
+<li>A <strong>gate</strong> opens. In our program that is one call. No class yet.</li>
+</ul>
+<p><strong>A value is not a second-class thing.</strong> A plate, an amount of money or a period of time may well be a small class, but an <em><a class="word" href="/system-design/words#immutable" aria-describedby="w-immutable">immutable</a></em> one: two are equal if their contents are equal, and a change makes a new one. <code>Money(180, &quot;INR&quot;)</code> refuses to be added to dollars, and it can be shared between <a class="word" href="/system-design/words#thread" aria-describedby="w-thread">threads</a> without a <a class="word" href="/system-design/words#lock" aria-describedby="w-lock">lock</a>. An <strong>entity</strong>, such as a ticket, is different: it is the same ticket after it was paid, so it is compared by its id. In Python, <code>@dataclass(frozen=True)</code> gives you the first kind.</p>
+<p>Then draw who <em>has</em> whom, and how many. The garage has spots. The garage has open tickets. A ticket belongs to one spot. Let the arrow go one way only. If the spot knows the ticket and the ticket knows the spot, two fields must always be changed together, and that is one more invariant for you to keep.</p>
+<p>Some interviewers want this as a <em>class diagram</em>, and use its words. The useful question behind them is always: <strong>who ends the life of the other?</strong></p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>word</th><th>in the drawing</th><th>means</th><th>in the garage</th></tr></thead><tbody><tr><td><strong>composition</strong></td><td>line with a filled diamond at the owner</td><td>the part lives and dies with the whole</td><td>garage and spots. Nobody else may hold a spot</td></tr><tr><td><strong>aggregation</strong></td><td>line with an empty diamond</td><td>the whole holds it, and it lives on without the whole</td><td>a list of regular customers</td></tr><tr><td><strong>association</strong></td><td>plain line, with an arrow to the one that is known</td><td>one knows the other for longer than a call</td><td>ticket knows its spot</td></tr><tr><td><strong>dependency</strong></td><td>dashed arrow</td><td>used during one call only</td><td><code>leave</code> gets the price list handed in</td></tr><tr><td><strong>realisation</strong></td><td>dashed line with an empty triangle</td><td>implements this interface</td><td><code>NightPrice</code> implements <code>Price</code></td></tr></tbody></table></div>
+<p>Composition is the one with a consequence for the code: do not hand the part out. If <code>garage.spots</code> returns the real list, anybody can put a car in, past the garage and its lock. Return a copy, or only the answer that was wanted.</p>
+<h3 id="3-data-methods-and-promises-of-each-class">3. Data, methods and promises of each class</h3>
+<p>Take your list from step 1 and write down for each class what it <strong>knows</strong>, what it <strong>does</strong>, and what it <strong>promises</strong>. Begin with the class that is called from outside, here the garage.</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="text"><code><span class="line"><span>Garage    knows     the spots, the open tickets, the prices</span></span>
+<span class="line"><span>          does      enter(plate, size, now) -&gt; Ticket, or Full</span></span>
+<span class="line"><span>                    leave(ticket_id, now)   -&gt; what to pay</span></span>
+<span class="line"><span>          promises  finds a spot if one is free and fits</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Spot      knows     its size, the plate that stands in it</span></span>
+<span class="line"><span>          does      take(plate, size), release()</span></span>
+<span class="line"><span>          promises  one car at most, and only one that fits</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Ticket    knows     its spot, when it was printed, whether it is closed</span></span>
+<span class="line"><span>          does      hours(now), close()</span></span>
+<span class="line"><span>          promises  works once</span></span></code></pre>
+<p>Read it once more with the eyes of the second caller. Can the app do something forbidden with these methods? There is no <code>spot.set_free(True)</code>, and that is on purpose. <strong>A method has the name of something that happens in the garage</strong>, such as <code>take</code> or <code>close</code>. If it is called <code>set_status</code>, the rule has been left outside.</p>
+<p>The object in front, here <code>Garage</code>, has a job of its own: the <strong>order of the steps</strong>. Find a spot, take it, print a ticket. It does not decide whether a spot is free.</p>
+<figure class="dgm dgm-concept"> <div class="dgm-frame"> <svg class="dgm-wide" viewBox="-3 -6 610 203" style="--w: 610" role="img" aria-label="The garage gives orders and asks no questions about details. Each promise stands in exactly one box. The amber one is the promise that two cars fight for."> <defs> <marker id="dgappgaragespott-plain" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-plain"></path> </marker><marker id="dgappgaragespott-ok" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-ok"></path> </marker><marker id="dgappgaragespott-warn" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-warn"></path> </marker><marker id="dgappgaragespott-bad" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-bad"></path> </marker> </defs> <path d="M 126 34 L 126 15.5 L 135 6.5 L 249 6.5 L 258 15.5 L 258 16.5" class="dgm-edge dgm-plain" marker-end="url(#dgappgaragespott-plain)"></path><path d="M 346 30.5 L 346 15.5 L 355 6.5 L 469 6.5 L 478 15.5 L 478 16.5" class="dgm-edge dgm-plain" marker-end="url(#dgappgaragespott-plain)"></path><path d="M 352.1 81.5 L 459.4 136.1" class="dgm-edge dgm-plain" marker-end="url(#dgappgaragespott-plain)"></path><path d="M 302 81.5 L 302 128.5" class="dgm-edge dgm-plain" marker-end="url(#dgappgaragespott-plain)"></path> <a class="dgm-node dgm-plain"> <rect x="0" y="34" width="164" height="44" rx="12"></rect> <text x="82" y="60.5"> <tspan x="82" dy="0">Door, app, tests</tspan> </text>  </a><a class="dgm-node dgm-plain"> <rect x="220" y="30.5" width="164" height="51" rx="12"></rect> <text x="302" y="53"> <tspan x="302" dy="0">Garage</tspan> </text> <text class="dgm-note" x="302" y="68">the order of steps</text> </a><a class="dgm-node dgm-plain dgm-key"> <rect x="440" y="30.5" width="164" height="51" rx="12"></rect> <text x="522" y="53"> <tspan x="522" dy="0">Spot</tspan> </text> <text class="dgm-note" x="522" y="68">one car at most</text> </a><a class="dgm-node dgm-plain"> <rect x="440" y="142.5" width="164" height="51" rx="12"></rect> <text x="522" y="165"> <tspan x="522" dy="0">Ticket</tspan> </text> <text class="dgm-note" x="522" y="180">works once</text> </a><a class="dgm-node dgm-plain"> <rect x="220" y="142.5" width="164" height="51" rx="12"></rect> <text x="302" y="165"> <tspan x="302" dy="0">Prices</tspan> </text> <text class="dgm-note" x="302" y="180">can be exchanged</text> </a>  <g class="dgm-elabel"> <rect x="152.2" y="-2.5" width="79.60000000000001" height="18"></rect> <text x="192" y="11">enter, leave</text> </g><g class="dgm-elabel"> <rect x="369.54375" y="-2.5" width="84.91250000000001" height="18"></rect> <text x="412" y="11">take, release</text> </g><g class="dgm-elabel"> <rect x="384.54310819078955" y="99.82421871531105" width="42.4375" height="18"></rect> <text x="405.76185819078955" y="113.32421871531105">close</text> </g><g class="dgm-elabel"> <rect x="259.1625" y="96" width="85.675" height="18"></rect> <text x="302" y="109.5">fee for hours</text> </g> </svg><svg class="dgm-tall" viewBox="-3 30 300 294" style="--w: 300" role="img" aria-label="The garage gives orders and asks no questions about details. Each promise stands in exactly one box. The amber one is the promise that two cars fight for."> <defs> <marker id="dgappgaragespott-p-plain" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-plain"></path> </marker><marker id="dgappgaragespott-p-ok" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-ok"></path> </marker><marker id="dgappgaragespott-p-warn" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-warn"></path> </marker><marker id="dgappgaragespott-p-bad" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-bad"></path> </marker> </defs> <path d="M 62 85 L 62 137.5" class="dgm-edge dgm-plain" marker-end="url(#dgappgaragespott-p-plain)"></path><path d="M 86 151.5 L 86 136.5 L 95 127.5 L 199 127.5 L 208 136.5 L 208 137.5" class="dgm-edge dgm-plain" marker-end="url(#dgappgaragespott-p-plain)"></path><path d="M 98.7 202.5 L 183.8 261.5" class="dgm-edge dgm-plain" marker-end="url(#dgappgaragespott-p-plain)"></path><path d="M 62 202.5 L 62 255.5" class="dgm-edge dgm-plain" marker-end="url(#dgappgaragespott-p-plain)"></path> <a class="dgm-node dgm-plain"> <rect x="0" y="33" width="124" height="52" rx="12"></rect> <text x="62" y="55.5"> <tspan x="62" dy="0">Door,</tspan><tspan x="62" dy="16">app, tests</tspan> </text>  </a><a class="dgm-node dgm-plain"> <rect x="0" y="151.5" width="124" height="51" rx="12"></rect> <text x="62" y="174"> <tspan x="62" dy="0">Garage</tspan> </text> <text class="dgm-note" x="62" y="189">the order of steps</text> </a><a class="dgm-node dgm-plain dgm-key"> <rect x="170" y="151.5" width="124" height="51" rx="12"></rect> <text x="232" y="174"> <tspan x="232" dy="0">Spot</tspan> </text> <text class="dgm-note" x="232" y="189">one car at most</text> </a><a class="dgm-node dgm-plain"> <rect x="170" y="269.5" width="124" height="51" rx="12"></rect> <text x="232" y="292"> <tspan x="232" dy="0">Ticket</tspan> </text> <text class="dgm-note" x="232" y="307">works once</text> </a><a class="dgm-node dgm-plain"> <rect x="0" y="269.5" width="124" height="51" rx="12"></rect> <text x="62" y="292"> <tspan x="62" dy="0">Prices</tspan> </text> <text class="dgm-note" x="62" y="307">can be exchanged</text> </a>  <g class="dgm-elabel"> <rect x="22.199999999999996" y="102.25" width="79.60000000000001" height="18"></rect> <text x="62" y="115.75">enter, leave</text> </g><g class="dgm-elabel"> <rect x="104.54374999999999" y="118.5" width="84.91250000000001" height="18"></rect> <text x="147" y="132">take, release</text> </g><g class="dgm-elabel"> <rect x="120.03077994554457" y="223.00849725631917" width="42.4375" height="18"></rect> <text x="141.24952994554457" y="236.50849725631917">close</text> </g><g class="dgm-elabel"> <rect x="19.1625" y="220" width="85.675" height="18"></rect> <text x="62" y="233.5">fee for hours</text> </g> </svg> </div> <figcaption>The garage gives orders and asks no questions about details. Each promise stands in exactly one box. The amber one is the promise that two cars fight for.</figcaption>  <details class="dgm-alt"> <summary>Read this diagram as sentences</summary> <ul> <li> <b>Door, app, tests</b> enter, leave <b>Garage</b> </li><li> <b>Garage</b> take, release <b>Spot</b> </li><li> <b>Garage</b> close <b>Ticket</b> </li><li> <b>Garage</b> fee for hours <b>Prices</b> </li> </ul> </details> </figure>
+<h3 id="4-the-hardest-method-concurrency-and-errors">4. The hardest method: concurrency and errors</h3>
+<p>Choose it aloud: “I would like to write <code>enter</code>, because there two cars can meet.” First write the path on which everything goes well. Then go through what can go wrong: nothing is free, the car is too large, the same car comes twice.</p>
+<p>Decide how a method says no, and do it the same way everywhere. An expected answer, such as “full”, can be a return value or an exception of its own. What only a mistake in the program can cause, such as releasing an empty spot, is always an exception. Never return <code>False</code> for both, because the caller cannot tell them apart.</p>
+<p><strong>A method that fails must leave everything as it was.</strong> So check all conditions first, and change afterwards. Part 8 shows what happens in the other order.</p>
+<p>And then the point that interviewers wait for: <strong>two at the same time</strong>. Two cars at two gates mean two <em>threads</em>, two runs of the same code at once. Both look for a free spot, and both find number 7:</p>
+<figure class="draw" data-kind="lanes"> <div class="dw-frame" role="img" aria-label="Gate 1: from 0 to 3 µs, looks: 7 is free; from 3 to 5 µs, takes 7. Gate 2, no lock: from 1 to 4 µs, looks: 7 is free; from 4 to 6 µs, takes 7 too. Gate 2, with lock: from 0 to 5 µs, waits; from 5 to 8 µs, looks; from 8 to 10 µs, takes 8. from 1 to 3 µs: both see 7 free."> <svg class="dw-wide" viewBox="-3 -3 690 202" style="--w: 690" aria-hidden="true"> <path class="dw-rail" d="M137 46.5h539"></path><path class="dw-rail" d="M137 92.5h539"></path><path class="dw-rail" d="M137 138.5h539"></path><rect class="dw-band" data-tone="warn" x="190.9" y="23.5" width="107.8" height="146" rx="6"></rect><path class="dw-axis" d="M137 169.5h539"></path><path class="dw-axis" d="M137 169.5v5"></path><path class="dw-axis" d="M244.8 169.5v5"></path><path class="dw-axis" d="M352.6 169.5v5"></path><path class="dw-axis" d="M460.4 169.5v5"></path><path class="dw-axis" d="M568.2 169.5v5"></path><path class="dw-axis" d="M676 169.5v5"></path>  <rect class="dw-box dw-time" data-hue="0" x="137" y="31.5" width="161.7" height="30" rx="5"></rect><rect class="dw-box dw-time" data-hue="0" x="298.7" y="31.5" width="107.8" height="30" rx="5"></rect><rect class="dw-box dw-time" data-hue="1" x="190.9" y="77.5" width="161.7" height="30" rx="5"></rect><rect class="dw-box dw-time" data-tone="bad" data-hue="1" x="352.6" y="77.5" width="107.8" height="30" rx="5"></rect><rect class="dw-box dw-time" data-tone="free" data-hue="2" x="137" y="123.5" width="269.5" height="30" rx="5"></rect><rect class="dw-box dw-time" data-hue="2" x="406.5" y="123.5" width="161.7" height="30" rx="5"></rect><rect class="dw-box dw-time" data-tone="lit" data-hue="2" x="568.2" y="123.5" width="107.8" height="30" rx="5"></rect>     <text data-tone="warn" font-size="14"> <tspan x="244.8" y="13.6">both see 7 free</tspan> </text><text class="dw-name dw-end" font-size="14.5"> <tspan x="115" y="51.5">Gate 1</tspan> </text><text font-size="14"> <tspan x="217.9" y="51.4">looks: 7 is free</tspan> </text><text font-size="14"> <tspan x="352.6" y="51.4">takes 7</tspan> </text><text class="dw-name dw-end" font-size="14.5"> <tspan x="115" y="97.5">Gate 2, no lock</tspan> </text><text font-size="14"> <tspan x="271.8" y="97.4">looks: 7 is free</tspan> </text><text font-size="14"> <tspan x="406.5" y="97.4">takes 7 too</tspan> </text><text class="dw-name dw-end" font-size="14.5"> <tspan x="115" y="143.5">Gate 2, with lock</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="271.8" y="143.4">waits</tspan> </text><text font-size="14"> <tspan x="487.4" y="143.4">looks</tspan> </text><text data-on="hue" font-size="14"> <tspan x="622.1" y="143.4">takes 8</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="144.6" y="191.6">0 µs</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="244.8" y="191.6">2 µs</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="352.6" y="191.6">4 µs</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="460.4" y="191.6">6 µs</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="568.2" y="191.6">8 µs</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="667.8" y="191.6">10 µs</tspan> </text> </svg><svg class="dw-tall" viewBox="-3 -3 336 298" style="--w: 336" aria-hidden="true"> <path class="dw-rail" d="M6 75.6h316"></path><path class="dw-rail" d="M6 157.8h316"></path><path class="dw-rail" d="M6 233.9h316"></path><rect class="dw-band" data-tone="warn" x="37.6" y="23.5" width="63.2" height="242.4" rx="6"></rect><path class="dw-axis" d="M6 265.9h316"></path><path class="dw-axis" d="M6 265.9v5"></path><path class="dw-axis" d="M164 265.9v5"></path><path class="dw-axis" d="M322 265.9v5"></path>  <rect class="dw-box dw-time" data-hue="0" x="6" y="54.6" width="94.8" height="42" rx="5"></rect><rect class="dw-box dw-time" data-hue="0" x="100.8" y="54.6" width="63.2" height="42" rx="5"></rect><rect class="dw-box dw-time" data-hue="1" x="37.6" y="136.8" width="94.8" height="42" rx="5"></rect><rect class="dw-box dw-time" data-tone="bad" data-hue="1" x="132.4" y="136.8" width="63.2" height="42" rx="5"></rect><rect class="dw-box dw-time" data-tone="free" data-hue="2" x="6" y="218.9" width="158" height="30" rx="5"></rect><rect class="dw-box dw-time" data-hue="2" x="164" y="218.9" width="94.8" height="30" rx="5"></rect><rect class="dw-box dw-time" data-tone="lit" data-hue="2" x="258.8" y="218.9" width="63.2" height="30" rx="5"></rect>     <text data-tone="warn" font-size="14"> <tspan x="69.2" y="13.6">both see 7 free</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="0" y="45.6">Gate 1</tspan> </text><text font-size="14"> <tspan x="53.4" y="71.7">looks: 7</tspan><tspan x="53.4" y="89.2">is free</tspan> </text><text font-size="14"> <tspan x="132.4" y="80.5">takes 7</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="0" y="127.7">Gate 2, no lock</tspan> </text><text font-size="14"> <tspan x="85" y="153.9">looks: 7</tspan><tspan x="85" y="171.4">is free</tspan> </text><text font-size="14"> <tspan x="164" y="153.9">takes</tspan><tspan x="164" y="171.4">7 too</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="0" y="209.9">Gate 2, with lock</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="85" y="238.7">waits</tspan> </text><text font-size="14"> <tspan x="211.4" y="238.7">looks</tspan> </text><text data-on="hue" font-size="14"> <tspan x="290.4" y="238.7">takes 8</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="13.6" y="288.0">0 µs</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="164" y="288.0">5 µs</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="313.8" y="288.0">10 µs</tspan> </text> </svg> </div> <figcaption>In the shaded time spot 7 is chosen and still looks free. <b>The lock makes looking and taking one step</b>, so the car at gate 2 can only look when the first one is done. It waits 5 microseconds and finds spot 8.</figcaption> </figure> <script type="module">if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const t=new IntersectionObserver(e=>e.forEach(r=>{r.isIntersecting&&(r.target.dataset.live="",t.unobserve(r.target))}),{threshold:.5});document.querySelectorAll(".dw-frame:has(.dw-trip)").forEach(e=>t.observe(e))}</script> 
+<p>The repair is a <strong>lock</strong> around looking <em>and</em> taking.</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> enter</span><span style="color:#ADBAC7">(self, plate, size, now):</span></span>
+<span class="line"><span style="color:#F47067">    with</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">._lock:                       </span><span style="color:#768390"># look AND take, in one step</span></span>
+<span class="line"><span style="color:#ADBAC7">        spot </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">._first_free(size)</span></span>
+<span class="line"><span style="color:#F47067">        if</span><span style="color:#ADBAC7"> spot </span><span style="color:#F47067">is</span><span style="color:#6CB6FF"> None</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">            raise</span><span style="color:#ADBAC7"> Full(size)</span></span>
+<span class="line"><span style="color:#ADBAC7">        spot.take(plate, size)</span></span>
+<span class="line"><span style="color:#ADBAC7">        ticket </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">._new_ticket(spot, now)</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#ADBAC7"> ticket                          </span><span style="color:#768390"># the slow printer is outside</span></span></code></pre>
+<p>Three questions about this lock come up nearly always:</p>
+<ul>
+<li><strong>Which data does it protect?</strong> Everything that belongs to one invariant, and always the same lock for the same data. <code>leave</code> needs it too. A lock in <code>enter</code> alone protects nothing.</li>
+<li><strong>What may stand inside?</strong> No printer, no network, no call to code that you do not know. A listener that is called inside the lock and calls the garage again waits for itself for ever, because a plain <code>Lock</code> is not reentrant.</li>
+<li><strong>Can it be finer?</strong> One lock for each spot works without a global one: try to take spot 7, and if somebody was faster, go on to the next. Then <code>spot.take</code> checks and sets under its own lock, and the search is only a suggestion. More threads run at once, but “is the garage full?” no longer has one exact answer (<a class="lesson-name" href="/system-design/concepts/lock-taxonomy-and-granularity">Database locks</a>).</li>
+</ul>
+<p>After you have written it, walk through it with one example and say the values aloud: “Two spots, both free. Asha enters, gets number 1. Ravi enters, gets number 2. The third one gets <code>Full</code>.” That finds the mistakes before the interviewer does.</p>
+<h3 id="5-handling-a-change-request">5. Handling a change request</h3>
+<p>The interviewer says: “Now there are spots with a plug for electric cars.” Do not write everything again. Say <strong>which class it touches and which ones it does not</strong>. “The spot gets a set of features, and the search asks for them. Ticket and prices stay as they are.” If a small wish touches all of your classes, a rule stands in the wrong place.</p>
+</div></section><section class="part" id="part-5"><div class="slot"><span class="n">5</span><h2>The numbers</h2><span class="said">Interview time, lock throughput and search cost</span></div><div class="lesson part-body">
+<p><strong>How much fits into the time.</strong> In 35 minutes most people can explain three to five classes and write 40 to 60 lines. With twelve classes you have boxes and no code. At minute 15, begin to write.</p>
+<p><strong>What a lock costs.</strong> Say that looking and taking need 5 microseconds. A busy garage has one car every few seconds. So one lock for the whole garage is the right answer, and you can prove it. <strong>What makes a lock slow is what you do inside it:</strong></p>
+<figure class="draw" data-kind="bars"> <div class="dw-frame" role="img" aria-label="Look and take: 200,000 cars. Look, take and print: 0.5 cars."> <svg class="dw-wide" viewBox="-3 -3 690 116" style="--w: 690" aria-hidden="true"> <path class="dw-grid" d="M148 24V81"></path><path class="dw-grid dw-strong" d="M216.4 20V81"></path><path class="dw-grid" d="M284.9 24V81"></path><path class="dw-grid" d="M353.3 24V81"></path><path class="dw-grid dw-strong" d="M421.7 20V81"></path><path class="dw-grid" d="M490.2 24V81"></path><path class="dw-grid" d="M558.6 24V81"></path>  <rect class="dw-box dw-bar" data-tone="lit" x="148" y="24" width="431.2" height="22" rx="4"></rect><rect class="dw-box dw-bar" data-tone="bad" x="148" y="59" width="47.8" height="22" rx="4"></rect>     <text data-tone="soft" font-size="13.5"> <tspan x="216.4" y="13.1">1</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="421.7" y="13.1">1,000</tspan> </text><text class="dw-name dw-end" data-tone="lit" data-on="line" font-size="14"> <tspan x="132" y="39.9">Look and take</tspan> </text><text class="dw-name dw-start" data-on="line" font-size="14.5"> <tspan x="588.2" y="40.0">200,000 cars</tspan> </text><text class="dw-end" data-tone="soft" data-on="line" font-size="14"> <tspan x="132" y="74.9">Look, take and print</tspan> </text><text class="dw-name dw-start" data-tone="bad" data-on="line" font-size="14.5"> <tspan x="204.8" y="75.0">0.5 cars</tspan> </text><text class="dw-start" data-tone="soft" font-size="13.5"> <tspan x="148" y="106.1">Each line stands for ten times as much as the one before it.</tspan> </text> </svg><svg class="dw-tall" viewBox="-3 -3 336 149" style="--w: 336" aria-hidden="true"> <path class="dw-grid" d="M0 24V114"></path><path class="dw-grid dw-strong" d="M35.7 20V114"></path><path class="dw-grid" d="M71.5 24V114"></path><path class="dw-grid" d="M107.2 24V114"></path><path class="dw-grid dw-strong" d="M143 20V114"></path><path class="dw-grid" d="M178.7 24V114"></path><path class="dw-grid" d="M214.4 24V114"></path>  <rect class="dw-box dw-bar" data-tone="lit" x="0" y="45.5" width="225.2" height="16" rx="4"></rect><rect class="dw-box dw-bar" data-tone="bad" x="0" y="98" width="25" height="16" rx="4"></rect>     <text data-tone="soft" font-size="13.5"> <tspan x="35.7" y="13.1">1</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="143" y="13.1">1,000</tspan> </text><text class="dw-name dw-start" data-tone="lit" data-on="line" font-size="14"> <tspan x="0" y="37.6">Look and take</tspan> </text><text class="dw-name dw-start" data-on="line" font-size="14.5"> <tspan x="234.2" y="58.5">200,000 cars</tspan> </text><text class="dw-start" data-tone="soft" data-on="line" font-size="14"> <tspan x="0" y="90.1">Look, take and print</tspan> </text><text class="dw-name dw-start" data-tone="bad" data-on="line" font-size="14.5"> <tspan x="34" y="111.0">0.5 cars</tspan> </text><text class="dw-start" data-tone="soft" font-size="13.5"> <tspan x="0" y="139.1">Each line: ten times the one before.</tspan> </text> </svg> </div> <figcaption>Cars a second through one lock, at all gates together. <b>With a printer of 2 seconds inside, the same lock is 400,000 times as slow.</b> This is why the printer stands outside.</figcaption> </figure>  
+<p><strong>How the search grows.</strong> To look through 500 spots for each car is nothing. At 50,000 spots, or if the question is about speed, you keep the free spots in a list for each size and take the last one: O(1) instead of O(n). If it must be the <em>nearest</em> free spot, use a heap for each size: <a class="word" href="/system-design/words#logarithmic" aria-describedby="w-logarithmic">O(log n)</a>, 16 comparisons or so for 50,000 spots. In exchange the same fact stands in two places, the spot and the list, and both must change under the same lock.</p>
+<p><strong>What a wrong place costs.</strong> With <em>r</em> rules and <em>c</em> callers, rules outside the objects must be written <em>r × c</em> times. Six rules and three callers are 18 places, and a change of one rule touches three. Inside the objects it is six places, and a change touches one.</p>
+<p><strong>The interview from part 1</strong> lost ten of its 45 minutes. The five steps of part 4 need 33 to 38.</p>
+</div></section><section class="part" id="part-6"><div class="slot"><span class="n">6</span><h2>When to use what</h2><span class="said">Fields, interfaces, inheritance or composition</span></div><div class="lesson part-body">
+<p>Each class and each interface makes one kind of change easier and the program longer to read. So ask: <strong>which change do you expect, and what do you pay for it today?</strong></p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Choice</th><th>Take it when</th><th>Leave it when</th></tr></thead><tbody><tr><td>a field with a value</td><td>the kinds differ in a number or a name: small, medium, large</td><td>the kinds <em>do</em> something different</td></tr><tr><td>an interface with several classes</td><td>two kinds behave differently today, and somebody chooses</td><td>there is one kind, “but maybe later”</td></tr><tr><td>a function that is handed over</td><td>the exchangeable part is one calculation. In Python often the best</td><td>it has a state of its own, and several methods</td></tr><tr><td>inheritance, “is a”</td><td>it really is the same thing, and every rule of the parent holds</td><td>you only want to use the code of the other class</td></tr><tr><td>having another object, “has a”</td><td>nearly always</td><td></td></tr><tr><td>one object in front</td><td>several steps must happen in one order</td><td>it begins to know the rules of all the others</td></tr></tbody></table></div>
+<p><strong>Has-a before is-a.</strong> Count what each way needs for three features:</p>
+<figure class="draw" data-kind="layout"> <div class="dw-frame" role="img" aria-label="Inheritance, 8 classes: Spot; P; C; F; PC; PF; CF; PCF. A set, 1 class: Spot, features = plug, cover."> <svg class="dw-wide" viewBox="-3 -3 690 180" style="--w: 690" aria-hidden="true">   <rect class="dw-box" x="0" y="26.1" width="58" height="40" rx="5"></rect><rect class="dw-box" x="58" y="26.1" width="58" height="40" rx="5"></rect><rect class="dw-box" x="116" y="26.1" width="58" height="40" rx="5"></rect><rect class="dw-box" x="174" y="26.1" width="58" height="40" rx="5"></rect><rect class="dw-box" x="232" y="26.1" width="58" height="40" rx="5"></rect><rect class="dw-box" x="290" y="26.1" width="58" height="40" rx="5"></rect><rect class="dw-box" x="348" y="26.1" width="58" height="40" rx="5"></rect><rect class="dw-box" x="406" y="26.1" width="58" height="40" rx="5"></rect><rect class="dw-box" data-tone="lit" x="0" y="118.3" width="684" height="55.6" rx="5"></rect>     <text class="dw-name dw-start" data-tone="soft" data-on="line" font-size="14.5"> <tspan x="0" y="14.1">Inheritance, 8 classes</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="29" y="51.1">Spot</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="87" y="51.1">P</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="145" y="51.1">C</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="203" y="51.1">F</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="261" y="51.1">PC</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="319" y="51.1">PF</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="377" y="51.1">CF</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="435" y="51.1">PCF</tspan> </text><text class="dw-name dw-start" data-tone="soft" data-on="line" font-size="14.5"> <tspan x="0" y="106.2">A set, 1 class</tspan> </text><text class="dw-name" data-on="lit" font-size="14.5"> <tspan x="342" y="141.4">Spot</tspan> </text><text data-tone="soft" data-on="lit" font-size="14"> <tspan x="342" y="161.0">features = plug, cover</tspan> </text> </svg><svg class="dw-tall" viewBox="-3 -3 336 427" style="--w: 336" aria-hidden="true">   <rect class="dw-box" x="0" y="26.1" width="330" height="38" rx="5"></rect><rect class="dw-box" x="0" y="64.1" width="330" height="38" rx="5"></rect><rect class="dw-box" x="0" y="102.1" width="330" height="38" rx="5"></rect><rect class="dw-box" x="0" y="140.1" width="330" height="38" rx="5"></rect><rect class="dw-box" x="0" y="178.1" width="330" height="38" rx="5"></rect><rect class="dw-box" x="0" y="216.1" width="330" height="38" rx="5"></rect><rect class="dw-box" x="0" y="254.1" width="330" height="38" rx="5"></rect><rect class="dw-box" x="0" y="292.1" width="330" height="38" rx="5"></rect><rect class="dw-box" data-tone="lit" x="0" y="382.3" width="330" height="38" rx="5"></rect>     <text class="dw-name dw-start" data-tone="soft" data-on="line" font-size="14.5"> <tspan x="0" y="14.1">Inheritance, 8 classes</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="165" y="50.1">Spot</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="165" y="88.1">P</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="165" y="126.1">C</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="165" y="164.1">F</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="165" y="202.1">PC</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="165" y="240.1">PF</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="165" y="278.1">CF</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="165" y="316.1">PCF</tspan> </text><text class="dw-name dw-start" data-tone="soft" data-on="line" font-size="14.5"> <tspan x="0" y="370.2">A set, 1 class</tspan> </text><text class="dw-name dw-start" data-on="lit" font-size="14.5"> <tspan x="14" y="406.3">Spot</tspan> </text><text class="dw-end" data-tone="soft" data-on="lit" font-size="14"> <tspan x="316" y="406.1">features = plug, cover</tspan> </text> </svg> </div> <figcaption>P is a plug, C a cover, F a spot for families. <b>A fourth feature doubles the upper row and adds one word to the lower one.</b> And a spot that gets a roof next year only changes its set. An object cannot change its class.</figcaption> </figure>  
+<h3 id="five-design-patterns-for-the-interview">Five design patterns for the interview</h3>
+<p>Name the trouble first and then the pattern.</p>
+<ul>
+<li><strong>Strategy</strong>: the calculation is exchangeable. Prices by the hour, at night, for monthly customers.</li>
+<li><strong>State</strong>: the same button does different things, depending on what happened before. A vending machine before and after the coin. With few states, take a table of allowed steps, as in part 8. Take a class for each state only when each has much behaviour of its own.</li>
+<li><strong>Observer</strong>: others want to know when something happens, and the object should not know them. The display at the entrance shows the number of free spots. Decide what happens when a listener fails: one broken display must not stop a car, so catch and <a class="word" href="/system-design/words#log" aria-describedby="w-log">log</a> it, or put the news into a <a class="word" href="/system-design/words#queue" aria-describedby="w-queue">queue</a>.</li>
+<li><strong>Factory</strong>: creating something needs a decision, and it should stand in one place. Which kind of limiter for which customer?</li>
+<li><strong>Decorator</strong>: something is added around an object without changing it, and it can be added several times. A price, with tax, with a discount.</li>
+</ul>
+<h3 id="other-patterns-command-composite-builder-singleton-and-more">Other patterns: Command, Composite, Builder, Singleton and more</h3>
+<p>You need not offer these, but know them when the interviewer says the name.</p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>pattern</th><th>the trouble that it solves</th><th>where you have met it</th><th>careful</th></tr></thead><tbody><tr><td><strong>Command</strong></td><td>an action must be kept, queued, repeated or undone, so it becomes an object with <code>do</code> and <code>undo</code></td><td>the undo list of an editor, a job in a queue</td><td>undo needs the old value, saved <em>before</em> the change</td></tr><tr><td><strong>Composite</strong></td><td>one thing and a group of things are treated alike</td><td>files and folders: both answer <code>size()</code></td><td>a folder inside itself never ends. Check when you add</td></tr><tr><td><strong>Chain of responsibility</strong></td><td>a request goes past several checks, and each may stop it or pass it on</td><td>middleware of a web framework</td><td>the order is a rule, so write it in one place</td></tr><tr><td><strong>Template method</strong></td><td>the order of steps is fixed, and single steps differ</td><td>a test framework: set up, test, clean up</td><td>needs inheritance. Functions that are handed in do the same</td></tr><tr><td><strong>Builder</strong></td><td>an object has many optional parts, and must be complete when it exists</td><td>a <a class="word" href="/system-design/words#query" aria-describedby="w-query">query</a>, a request with <a class="word" href="/system-design/words#header" aria-describedby="w-header">headers</a></td><td>named arguments make it unnecessary in Python and Kotlin</td></tr><tr><td><strong>Adapter</strong></td><td>what you have does not fit what you need</td><td>your <code>Mailer</code> in front of a vendor’s library</td><td>it translates and decides nothing</td></tr><tr><td><strong>Facade</strong></td><td>five objects must be called in the right order</td><td><code>Garage.enter</code></td><td>it begins to collect all the rules</td></tr><tr><td><strong><a class="word" href="/system-design/words#proxy" aria-describedby="w-proxy">Proxy</a></strong></td><td>the same methods, with something in front: a <a class="word" href="/system-design/words#cache" aria-describedby="w-cache">cache</a>, a check, a call over the network</td><td>a lazily loaded object of an ORM</td><td>a call that looks local and takes 50 ms</td></tr><tr><td><strong>Singleton</strong></td><td>there may be only one</td><td>a <a class="word" href="/system-design/words#pool" aria-describedby="w-pool">pool</a> of connections</td><td>see below</td></tr></tbody></table></div>
+<p><strong>Singleton is asked most often, because it is mostly wrong.</strong> It mixes two things: that there is <em>one</em>, and that everybody can reach it from <em>everywhere</em>. The first is often right. The second hides a dependency: you cannot see from outside that <code>Garage</code> needs the global clock, and two tests disturb each other through it. So create the one object in <code>main</code> and hand it to whoever needs it. If you must write one, know the race: two <a class="word" href="/system-design/words#thread" aria-describedby="w-thread">threads</a> ask at the same time, both see that nothing is there, and two are made. Create it when the program starts, or take a <a class="word" href="/system-design/words#lock" aria-describedby="w-lock">lock</a> around looking <em>and</em> making.</p>
+<p>A close relative of “tell, don’t ask” has a name too, the <strong>Law of Demeter</strong>: talk only to your direct neighbours. <code>order.customer.address.city.tax_rate</code> knows the inside of four classes and breaks when any of them changes. <code>order.tax_rate()</code> knows one. Reading deep into plain data, such as parsed <a class="word" href="/system-design/words#json" aria-describedby="w-json">JSON</a>, is fine.</p>
+<h3 id="solid-principles-and-what-breaks-without-them">SOLID principles and what breaks without them</h3>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>Its name</th><th>Without it</th></tr></thead><tbody><tr><td><strong>S</strong></td><td>single responsibility</td><td>A change of the ticket text breaks the price, because both live in one class</td></tr><tr><td><strong>O</strong></td><td>open for more, closed for change</td><td>Each new price means opening the same long <code>if</code> again, and breaking an old one</td></tr><tr><td><strong>L</strong></td><td>Liskov: a child keeps the promises of its parent</td><td>A <code>BicycleSpot</code> is a <code>Spot</code>, but <code>take</code> fails for a car. The code for all spots now needs an exception</td></tr><tr><td><strong>I</strong></td><td>small interfaces</td><td>The display must also implement <code>open_gate</code>, although it only shows a number</td></tr><tr><td><strong>D</strong></td><td>depend on what you need, not on one product</td><td>The price class talks to one database, so you cannot test it without that database (<a class="lesson-name" href="/system-design/concepts/layered-hexagonal-clean">Layered, hexagonal, clean</a>)</td></tr></tbody></table></div>
+<p><strong>The L is the one with a precise meaning.</strong> A subclass may not ask for more than its parent, may not promise less, and must keep the parent’s <a class="word" href="/system-design/words#invariant" aria-describedby="w-invariant">invariants</a>. The classic case is a <code>Square</code> that inherits from <code>Rectangle</code>: set the width, and the height changes too, so code that is right for every rectangle is wrong for this one. A subclass that throws “not supported” in a method of its parent is the same mistake.</p>
+<h3 id="when-getters-are-fine">When getters are fine</h3>
+<p>Martin Fowler says that he does not use “tell, don’t ask” himself, because people begin to remove every method that returns something. A garage may very well answer how many spots are free. The line is somewhere else: <strong>nobody outside may read a fact, decide, and then change the same object.</strong></p>
+</div></section><section class="part" id="part-7"><div class="slot"><span class="n">7</span><h2>In real life</h2><span class="said">Interview format, anemic models and patterns in Python</span></div><div class="lesson part-body">
+<p class="real"><strong>Hello Interview</strong> publishes the format, and the minutes of part 4 follow it. Anything with a changing state or a rule deserves a class, and a plain description is a field. It warns of too many patterns. Junior candidates get few changes at the end or none, and senior ones get several in a row.</p>
+<p class="real"><strong>The anemic domain model</strong> is the opposite of this lesson. Martin Fowler described it in 2003: classes with the names of the business that contain only fields, and beside them services with all the rules. His objection: you pay for a model of objects and get none of its use. It is not always wrong. For a page that only stores and shows, a table and a few functions are enough.</p>
+<h3 id="patterns-in-the-python-standard-library">Patterns in the Python standard library</h3>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>In Python</th><th>Is</th><th>How</th></tr></thead><tbody><tr><td><code>sorted(people, key=...)</code></td><td>a strategy, without a class</td><td>the exchangeable part is a function</td></tr><tr><td><code>logging</code></td><td>an observer</td><td>a logger gets any number of <em>handlers</em>, each with its own level and format, and the code that writes the message knows none of them</td></tr><tr><td><code>_plate</code>, with a line in front</td><td>“do not touch from outside”</td><td>only a habit, and the language stops nobody. In Java or C# <code>private</code> does</td></tr></tbody></table></div>
+</div></section><section class="part" id="part-8"><div class="slot"><span class="n">8</span><h2>Do it yourself</h2><span class="said">Worked example: leave requests in Python</span></div><div class="lesson part-body">
+<p>“Design the classes for leave requests.” This is what you say:</p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Step</th><th style="text-align:right">Minutes</th><th>You say</th></tr></thead><tbody><tr><td><strong>What it must do</strong></td><td style="text-align:right">5</td><td>“An employee asks for days. A manager approves or refuses. The employee can take the request back, also after it was approved. What may never happen: more days than the employee has, and a refused request that is approved later. I leave out public holidays and half days.”</td></tr><tr><td><strong>The things</strong></td><td style="text-align:right">3</td><td>“A <code>Request</code> has a state that changes. A <code>Balance</code> has the days that are left. The <code>LeaveDesk</code> in front knows both and keeps the order. The employee is a name here, no class. How many days one gets in a year differs between companies, so that is a strategy, and a function is enough.”</td></tr><tr><td><strong>What each promises</strong></td><td style="text-align:right">10</td><td>“The balance never goes below zero. The request allows only certain steps. The desk makes sure that both happen or none.”</td></tr><tr><td><strong>Code</strong></td><td style="text-align:right">10</td><td>“The hardest method is <code>approve</code>, because it changes two objects, and because two managers can press at the same time.”</td></tr></tbody></table></div>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> logging, threading</span></span>
+<span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> enum </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> Enum</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">class</span><span style="color:#F69D50"> State</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">Enum</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#6CB6FF">    ASKED</span><span style="color:#F47067"> =</span><span style="color:#96D0FF"> &quot;asked&quot;</span></span>
+<span class="line"><span style="color:#6CB6FF">    APPROVED</span><span style="color:#F47067"> =</span><span style="color:#96D0FF"> &quot;approved&quot;</span></span>
+<span class="line"><span style="color:#6CB6FF">    REFUSED</span><span style="color:#F47067"> =</span><span style="color:#96D0FF"> &quot;refused&quot;</span></span>
+<span class="line"><span style="color:#6CB6FF">    CANCELLED</span><span style="color:#F47067"> =</span><span style="color:#96D0FF"> &quot;cancelled&quot;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#768390"># Which step may follow which. What is not here is forbidden.</span></span>
+<span class="line"><span style="color:#6CB6FF">ALLOWED</span><span style="color:#F47067"> =</span><span style="color:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#ADBAC7">    State.</span><span style="color:#6CB6FF">ASKED</span><span style="color:#ADBAC7">: {State.</span><span style="color:#6CB6FF">APPROVED</span><span style="color:#ADBAC7">, State.</span><span style="color:#6CB6FF">REFUSED</span><span style="color:#ADBAC7">, State.</span><span style="color:#6CB6FF">CANCELLED</span><span style="color:#ADBAC7">},</span></span>
+<span class="line"><span style="color:#ADBAC7">    State.</span><span style="color:#6CB6FF">APPROVED</span><span style="color:#ADBAC7">: {State.</span><span style="color:#6CB6FF">CANCELLED</span><span style="color:#ADBAC7">},</span></span>
+<span class="line"><span style="color:#ADBAC7">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">class</span><span style="color:#F69D50"> NotAllowed</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">Exception</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#F47067">    pass</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">class</span><span style="color:#F69D50"> Balance</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;&quot;&quot;Promise: never below zero.&quot;&quot;&quot;</span></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#6CB6FF"> __init__</span><span style="color:#ADBAC7">(self, days):</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">._left </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> days</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#DCBDFB">    @</span><span style="color:#6CB6FF">property</span></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> left</span><span style="color:#ADBAC7">(self):                     </span><span style="color:#768390"># looking is fine, setting is not</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">._left</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> take</span><span style="color:#ADBAC7">(self, days):</span></span>
+<span class="line"><span style="color:#F47067">        if</span><span style="color:#ADBAC7"> days </span><span style="color:#F47067">&lt;=</span><span style="color:#6CB6FF"> 0</span><span style="color:#F47067"> or</span><span style="color:#ADBAC7"> days </span><span style="color:#F47067">&gt;</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">._left:</span></span>
+<span class="line"><span style="color:#F47067">            raise</span><span style="color:#ADBAC7"> NotAllowed(</span><span style="color:#F47067">f</span><span style="color:#96D0FF">&quot;</span><span style="color:#F47067">{</span><span style="color:#ADBAC7">days</span><span style="color:#F47067">}</span><span style="color:#96D0FF"> days asked, </span><span style="color:#F47067">{</span><span style="color:#6CB6FF">self</span><span style="color:#ADBAC7">._left</span><span style="color:#F47067">}</span><span style="color:#96D0FF"> left&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">._left </span><span style="color:#F47067">-=</span><span style="color:#ADBAC7"> days</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> give_back</span><span style="color:#ADBAC7">(self, days):</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">._left </span><span style="color:#F47067">+=</span><span style="color:#ADBAC7"> days</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">class</span><span style="color:#F69D50"> Request</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;&quot;&quot;Promise: only the steps in ALLOWED.&quot;&quot;&quot;</span></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#6CB6FF"> __init__</span><span style="color:#ADBAC7">(self, who, days):</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">.who, </span><span style="color:#6CB6FF">self</span><span style="color:#ADBAC7">.days, </span><span style="color:#6CB6FF">self</span><span style="color:#ADBAC7">._state </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> who, days, State.</span><span style="color:#6CB6FF">ASKED</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#DCBDFB">    @</span><span style="color:#6CB6FF">property</span></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> state</span><span style="color:#ADBAC7">(self):</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">._state</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> check</span><span style="color:#ADBAC7">(self, new):</span></span>
+<span class="line"><span style="color:#F47067">        if</span><span style="color:#ADBAC7"> new </span><span style="color:#F47067">not</span><span style="color:#F47067"> in</span><span style="color:#6CB6FF"> ALLOWED</span><span style="color:#ADBAC7">.get(</span><span style="color:#6CB6FF">self</span><span style="color:#ADBAC7">._state, ()):</span></span>
+<span class="line"><span style="color:#F47067">            raise</span><span style="color:#ADBAC7"> NotAllowed(</span><span style="color:#F47067">f</span><span style="color:#96D0FF">&quot;</span><span style="color:#F47067">{</span><span style="color:#6CB6FF">self</span><span style="color:#ADBAC7">._state.value</span><span style="color:#F47067">}</span><span style="color:#96D0FF"> -&gt; </span><span style="color:#F47067">{</span><span style="color:#ADBAC7">new.value</span><span style="color:#F47067">}</span><span style="color:#96D0FF">&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> move</span><span style="color:#ADBAC7">(self, new):</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">.check(new)</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">._state </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> new</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">class</span><span style="color:#F69D50"> LeaveDesk</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;&quot;&quot;Keeps the order of the steps, and does them all or none.&quot;&quot;&quot;</span></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#6CB6FF"> __init__</span><span style="color:#ADBAC7">(self, days_a_year):    </span><span style="color:#768390"># a strategy: name -&gt; days</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">._days, </span><span style="color:#6CB6FF">self</span><span style="color:#ADBAC7">._balances </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> days_a_year, {}</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">._lock, </span><span style="color:#6CB6FF">self</span><span style="color:#ADBAC7">._listeners </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> threading.Lock(), []</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> on_change</span><span style="color:#ADBAC7">(self, listener):      </span><span style="color:#768390"># an observer</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">._listeners.append(listener)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> _balance</span><span style="color:#ADBAC7">(self, who):            </span><span style="color:#768390"># only inside the lock, never handed out</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">._balances.setdefault(who, Balance(</span><span style="color:#6CB6FF">self</span><span style="color:#ADBAC7">._days(who)))</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> days_left</span><span style="color:#ADBAC7">(self, who):</span></span>
+<span class="line"><span style="color:#F47067">        with</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">._lock:</span></span>
+<span class="line"><span style="color:#F47067">            return</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">._balance(who).left</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> approve</span><span style="color:#ADBAC7">(self, request):</span></span>
+<span class="line"><span style="color:#F47067">        with</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">._lock:</span></span>
+<span class="line"><span style="color:#ADBAC7">            request.check(State.</span><span style="color:#6CB6FF">APPROVED</span><span style="color:#ADBAC7">)               </span><span style="color:#768390"># may fail</span></span>
+<span class="line"><span style="color:#6CB6FF">            self</span><span style="color:#ADBAC7">._balance(request.who).take(request.days)   </span><span style="color:#768390"># may fail</span></span>
+<span class="line"><span style="color:#ADBAC7">            request.move(State.</span><span style="color:#6CB6FF">APPROVED</span><span style="color:#ADBAC7">)                </span><span style="color:#768390"># cannot fail now</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">._tell(request, State.</span><span style="color:#6CB6FF">APPROVED</span><span style="color:#ADBAC7">)     </span><span style="color:#768390"># slow work, outside the lock</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> cancel</span><span style="color:#ADBAC7">(self, request):</span></span>
+<span class="line"><span style="color:#F47067">        with</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">._lock:</span></span>
+<span class="line"><span style="color:#ADBAC7">            was </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> request.state</span></span>
+<span class="line"><span style="color:#ADBAC7">            request.move(State.</span><span style="color:#6CB6FF">CANCELLED</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">            if</span><span style="color:#ADBAC7"> was </span><span style="color:#F47067">is</span><span style="color:#ADBAC7"> State.</span><span style="color:#6CB6FF">APPROVED</span><span style="color:#ADBAC7">:   </span><span style="color:#768390"># only then were days taken</span></span>
+<span class="line"><span style="color:#6CB6FF">                self</span><span style="color:#ADBAC7">._balance(request.who).give_back(request.days)</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">._tell(request, State.</span><span style="color:#6CB6FF">CANCELLED</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> refuse</span><span style="color:#ADBAC7">(self, request):</span></span>
+<span class="line"><span style="color:#F47067">        with</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">._lock:</span></span>
+<span class="line"><span style="color:#ADBAC7">            request.move(State.</span><span style="color:#6CB6FF">REFUSED</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">._tell(request, State.</span><span style="color:#6CB6FF">REFUSED</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> _tell</span><span style="color:#ADBAC7">(self, request, new):      </span><span style="color:#768390"># not request.state: it may be newer by now</span></span>
+<span class="line"><span style="color:#F47067">        for</span><span style="color:#ADBAC7"> listener </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">._listeners:</span></span>
+<span class="line"><span style="color:#F47067">            try</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">                listener(request.who, new.value)</span></span>
+<span class="line"><span style="color:#F47067">            except</span><span style="color:#6CB6FF"> Exception</span><span style="color:#ADBAC7">:           </span><span style="color:#768390"># a broken listener undoes no approval</span></span>
+<span class="line"><span style="color:#ADBAC7">                logging.exception(</span><span style="color:#96D0FF">&quot;listener failed&quot;</span><span style="color:#ADBAC7">)</span></span></code></pre>
+<p><strong>The line that everybody gets wrong</strong> is the order in <code>approve</code>. If you set the state first and then take the days, and there are not enough, the request says “approved” and no days are gone. So everything that can fail comes first, and what cannot fail comes last. The second trap is <code>_tell</code>: outside the lock the state may already have changed again, so each method hands over the state that <em>it</em> has set.</p>
+<p>Now the test. The last part is the one that interviewers like: twenty managers press at the same moment.</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> refused</span><span style="color:#ADBAC7">(action, </span><span style="color:#F47067">*</span><span style="color:#ADBAC7">args):</span></span>
+<span class="line"><span style="color:#F47067">    try</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">        action(</span><span style="color:#F47067">*</span><span style="color:#ADBAC7">args)</span></span>
+<span class="line"><span style="color:#F47067">    except</span><span style="color:#ADBAC7"> NotAllowed:</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#6CB6FF"> True</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#6CB6FF"> False</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">desk, news </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> LeaveDesk(</span><span style="color:#F47067">lambda</span><span style="color:#ADBAC7"> who: </span><span style="color:#6CB6FF">25</span><span style="color:#F47067"> if</span><span style="color:#ADBAC7"> who </span><span style="color:#F47067">==</span><span style="color:#96D0FF"> &quot;Asha&quot;</span><span style="color:#F47067"> else</span><span style="color:#6CB6FF"> 20</span><span style="color:#ADBAC7">), []</span></span>
+<span class="line"><span style="color:#ADBAC7">desk.on_change(</span><span style="color:#F47067">lambda</span><span style="color:#ADBAC7"> who, what: news.append((who, what)))</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">trip </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> Request(</span><span style="color:#96D0FF">&quot;Asha&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">10</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">desk.approve(trip)</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> desk.days_left(</span><span style="color:#96D0FF">&quot;Asha&quot;</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 15</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> refused(desk.approve, trip)              </span><span style="color:#768390"># not twice</span></span>
+<span class="line"><span style="color:#F69D50">long</span><span style="color:#F47067"> =</span><span style="color:#ADBAC7"> Request(</span><span style="color:#96D0FF">&quot;Asha&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">16</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> refused(desk.approve, </span><span style="color:#F69D50">long</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#F69D50"> long</span><span style="color:#ADBAC7">.state </span><span style="color:#F47067">is</span><span style="color:#ADBAC7"> State.</span><span style="color:#6CB6FF">ASKED</span><span style="color:#768390">                # nothing half done</span></span>
+<span class="line"><span style="color:#ADBAC7">desk.cancel(trip)</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> desk.days_left(</span><span style="color:#96D0FF">&quot;Asha&quot;</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 25</span><span style="color:#768390">             # the days came back</span></span>
+<span class="line"><span style="color:#ADBAC7">no </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> Request(</span><span style="color:#96D0FF">&quot;Ravi&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">desk.refuse(no)</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> refused(desk.approve, no) </span><span style="color:#F47067">and</span><span style="color:#ADBAC7"> desk.days_left(</span><span style="color:#96D0FF">&quot;Ravi&quot;</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 20</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> news[</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">==</span><span style="color:#ADBAC7"> (</span><span style="color:#96D0FF">&quot;Asha&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;approved&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#768390"># Cancelled while the news of the approval is still going out: both are told.</span></span>
+<span class="line"><span style="color:#ADBAC7">quick, heard, day </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> LeaveDesk(</span><span style="color:#F47067">lambda</span><span style="color:#ADBAC7"> who: </span><span style="color:#6CB6FF">5</span><span style="color:#ADBAC7">), [], Request(</span><span style="color:#96D0FF">&quot;Mia&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">quick.on_change(</span><span style="color:#F47067">lambda</span><span style="color:#ADBAC7"> who, what: what </span><span style="color:#F47067">==</span><span style="color:#96D0FF"> &quot;approved&quot;</span><span style="color:#F47067"> and</span><span style="color:#ADBAC7"> quick.cancel(day))</span></span>
+<span class="line"><span style="color:#ADBAC7">quick.on_change(</span><span style="color:#F47067">lambda</span><span style="color:#ADBAC7"> who, what: heard.append(what))</span></span>
+<span class="line"><span style="color:#ADBAC7">quick.approve(day)</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> sorted</span><span style="color:#ADBAC7">(heard) </span><span style="color:#F47067">==</span><span style="color:#ADBAC7"> [</span><span style="color:#96D0FF">&quot;approved&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;cancelled&quot;</span><span style="color:#ADBAC7">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#768390"># Twenty requests of 3 days at once, and only 20 days: six fit.</span></span>
+<span class="line"><span style="color:#ADBAC7">many </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [Request(</span><span style="color:#96D0FF">&quot;Ravi&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">3</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> _ </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> range</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">20</span><span style="color:#ADBAC7">)]</span></span>
+<span class="line"><span style="color:#ADBAC7">start </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> threading.Barrier(</span><span style="color:#6CB6FF">20</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> press</span><span style="color:#ADBAC7">(request):</span></span>
+<span class="line"><span style="color:#ADBAC7">    start.wait()                                </span><span style="color:#768390"># all begin together</span></span>
+<span class="line"><span style="color:#ADBAC7">    refused(desk.approve, request)</span></span>
+<span class="line"><span style="color:#ADBAC7">threads </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [threading.Thread(</span><span style="color:#F69D50">target</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">press, </span><span style="color:#F69D50">args</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">(r,)) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> r </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> many]</span></span>
+<span class="line"><span style="color:#F47067">for</span><span style="color:#ADBAC7"> t </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> threads: t.start()</span></span>
+<span class="line"><span style="color:#F47067">for</span><span style="color:#ADBAC7"> t </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> threads: t.join()</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> sum</span><span style="color:#ADBAC7">(r.state </span><span style="color:#F47067">is</span><span style="color:#ADBAC7"> State.</span><span style="color:#6CB6FF">APPROVED</span><span style="color:#F47067"> for</span><span style="color:#ADBAC7"> r </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> many) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 6</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> desk.days_left(</span><span style="color:#96D0FF">&quot;Ravi&quot;</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 2</span></span></code></pre>
+<p><strong>A change (5 minutes).</strong> “Requests over ten days need two managers.” You answer: “That is a new state, <code>HALF_APPROVED</code>, between asked and approved. The request also remembers who approved first, because one manager who presses twice is not two managers. So it touches the request with its table <code>ALLOWED</code>, and the method <code>approve</code>. The balance does not change, because days are taken only in the last step.” Two of the three classes, and no rule has moved. That is a good sign.</p>
+<p><strong>And if the program runs on two <a class="word" href="/system-design/words#server" aria-describedby="w-server">servers</a>?</strong> Then a lock in the memory of one of them does not stop the other. The same rule moves into the database: change the balance only <code>where days_left &gt;= 3</code>, in one <a class="word" href="/system-design/words#transaction" aria-describedby="w-transaction">transaction</a> (<a class="lesson-name" href="/system-design/concepts/optimistic-vs-pessimistic-concurrency">Optimistic and pessimistic locking</a>). The design of the classes stays: load the balance, call <code>take</code>, and save it with the version that you read. If the version has changed, load again and repeat.</p>
+<p>Next come four problems that are really asked, with all their code: <a class="lesson-name" href="/system-design/concepts/class-design-worked">Class design: worked problems</a>. For the related kind of question, where the speed of each operation matters, such as a cache that forgets the oldest, see <a href="/system-design/dsa/ideas/design/">the part on design in the DSA course</a>. And for the round in which one class grows over four levels, see <a href="/system-design/dsa/ideas/practical-coding/">practical coding</a>.</p>
+</div></section><section class="part" id="part-9"><div class="slot"><span class="n">9</span><h2>When it breaks</h2><span class="said">Common class design mistakes</span></div><div class="lesson part-body">
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>What you see</th><th>What it usually is</th><th>What to do</th></tr></thead><tbody><tr><td>minute 25, and no code on the screen</td><td>too many classes, or a long talk about patterns</td><td>stop at three classes, and write the hardest method</td></tr><tr><td>a class named <code>Manager</code>, <code>Helper</code> or <code>Util</code> that grows</td><td>rules without a home</td><td>ask of each rule who has its data, and move it there</td></tr><tr><td><code>if spot.free: spot.free = False</code> outside of <code>Spot</code></td><td>look and change from outside</td><td>one method <code>take</code>, and the field gets a line in front</td></tr><tr><td>a class for each size of car</td><td>a value was made into a kind</td><td>one field, one comparison</td></tr><tr><td><code>if type(x) is ...</code> in several places</td><td>the kinds behave differently, and the code asks from outside</td><td>give each kind the method, and call it</td></tr><tr><td>the program hangs now and then, with two locks</td><td>two threads take the locks in different order</td><td>one lock, or always the same order (<a class="lesson-name" href="/system-design/concepts/deadlocks">Deadlocks</a>)</td></tr><tr><td>the count is wrong, but only under load</td><td>check and change are not under the same lock</td><td>put both into it, and test with twenty threads</td></tr><tr><td>a small wish changes six files</td><td>one rule is written in six places</td><td>find its owner, and move it</td></tr><tr><td>tests need a database and a clock</td><td>the class fetches the time and the data itself</td><td>hand them in: <code>now</code> as an argument</td></tr></tbody></table></div>
+<p><strong>In the interview, watch the clock twice.</strong> At minute 8 the list of classes stands. At minute 20 you write code. If you are late, leave out classes, and never the code.</p>
+<p><strong>At work, watch two numbers.</strong> How many files does a typical change touch? And how many tests need more than the class itself? If either grows from month to month, rules are leaving their homes.</p>
+<div class="sources"><ul>
+<li>Hello Interview, <a href="https://www.hellointerview.com/learn/low-level-design/in-a-hurry/delivery"><em>Low-level design: delivery framework</em></a>: the steps with minutes, and what changes with the level. Read December 2026.</li>
+<li>Martin Fowler, <a href="https://martinfowler.com/bliki/AnemicDomainModel.html"><em>AnemicDomainModel</em></a>: classes without rules, and what is lost.</li>
+<li>Martin Fowler, <a href="https://martinfowler.com/bliki/TellDontAsk.html"><em>TellDontAsk</em></a>: the idea, and why he does not follow it strictly.</li>
+<li>Refactoring.Guru, <a href="https://refactoring.guru/design-patterns/catalog"><em>Catalog of design patterns</em></a>: all 22, in three groups. Read December 2026.</li>
+<li>Python, <a href="https://docs.python.org/3/howto/logging.html"><em>Logging HOWTO</em></a>: loggers and their handlers. And <a href="https://docs.python.org/3/library/threading.html"><em>threading</em></a>: locks and <code>with</code>.</li>
+</ul></div><div class="word-card" popover="manual"><b>Load balancer</b><p id="w-load-balancer">A go-between that shares incoming requests across several machines, so none of them gets too many.</p><p class="picture">Like someone at the door sending each shopper to the shortest line.</p><a href="/system-design/concepts/load-balancing">Lesson: Load balancing</a></div><div class="word-card" popover="manual"><b>Replica</b><p id="w-replica">Another copy of the same data or program, on a different machine.</p><p class="picture">Like a second set of house keys kept at a neighbour’s.</p><a href="/system-design/concepts/leader-follower-replication">Lesson: Leader–follower replication</a></div><div class="word-card" popover="manual"><b>Invariant</b><p id="w-invariant">A rule that must always be true, such as “a balance never drops below zero”.</p><p class="picture">Like a chessboard, which has 64 squares whatever the pieces do.</p></div><div class="word-card" popover="manual"><b>Immutable</b><p id="w-immutable">Never changed once it has been made.</p><p class="picture">Like a printed page.</p></div><div class="word-card" popover="manual"><b>Thread</b><p id="w-thread">One line of work inside a program, which can have many going at once.</p><p class="picture">Like one cook in a kitchen that has several.</p><a href="/system-design/concepts/blocking-vs-async">Lesson: Blocking vs async</a></div><div class="word-card" popover="manual"><b>Lock</b><p id="w-lock">A marker that lets one program change something while the others wait.</p><p class="picture">Like the bolt on a toilet door.</p><a href="/system-design/concepts/lock-taxonomy-and-granularity">Lesson: Database locks</a></div><div class="word-card" popover="manual"><b>Logarithmic</b><p id="w-logarithmic">Growing very slowly: ten times more data adds only a few more steps.</p><p class="picture">Like finding a name in a phone book by opening it in the middle again and again.</p><a href="/system-design/concepts/what-is-an-index">Lesson: Database index (B+ tree)</a></div><div class="word-card" popover="manual"><b>Log</b><p id="w-log">A list of what happened, in order, with new lines only ever added at the end.</p><p class="picture">Like a ship’s logbook.</p><a href="/system-design/concepts/queue-vs-log">Lesson: Queue vs. log</a></div><div class="word-card" popover="manual"><b>Queue</b><p id="w-queue">A line of work waiting for something to be free to do it.</p><p class="picture">Like people waiting at a ticket counter.</p><a href="/system-design/concepts/queueing">Lesson: Queueing and utilisation</a></div><div class="word-card" popover="manual"><b>Query</b><p id="w-query">A question you ask a database, such as “which orders came in today?”</p><p class="picture">Like asking a librarian for all the books on cooking.</p></div><div class="word-card" popover="manual"><b>Header</b><p id="w-header">A few lines sent ahead of the main content that describe it, such as its type and sender.</p><p class="picture">Like the writing on the outside of an envelope.</p><a href="/system-design/concepts/http-semantics">Lesson: HTTP semantics</a></div><div class="word-card" popover="manual"><b>Proxy</b><p id="w-proxy">A go-between that passes messages along for someone else.</p><p class="picture">Like an assistant who answers your phone and puts through the right calls.</p><a href="/system-design/concepts/proxies-forward-vs-reverse">Lesson: Forward and reverse proxy</a></div><div class="word-card" popover="manual"><b>Cache</b><p id="w-cache">A small store of copies kept close by, so the same thing is not fetched twice.</p><p class="picture">Like keeping milk in the fridge instead of going to the shop for every cup of tea.</p><a href="/system-design/concepts/multi-tier-caching">Lesson: Multi-tier caching</a></div><div class="word-card" popover="manual"><b>Pool</b><p id="w-pool">A shared set of things that are borrowed when needed and then given back.</p><p class="picture">Like the shoes at a bowling alley.</p></div><div class="word-card" popover="manual"><b>JSON</b><p id="w-json">A common way to write data as plain text that both people and programs can read.</p><p class="picture">Like a list with a name and a value on each line.</p><a href="/system-design/concepts/binary-schema-encodings">Lesson: Protobuf, Avro and JSON</a></div><div class="word-card" popover="manual"><b>Server</b><p id="w-server">A computer, or a program on it, that waits for requests and answers them.</p><p class="picture">Like a waiter: you ask, they bring.</p><a href="/system-design/concepts/peer-to-peer-vs-client-server">Lesson: Peer-to-peer or client-server</a></div><div class="word-card" popover="manual"><b>Transaction</b><p id="w-transaction">A group of changes that all happen together or not at all.</p><p class="picture">Like a bank transfer: the money never leaves one account without reaching the other.</p><a href="/system-design/concepts/acid-vs-base">Lesson: ACID and BASE</a></div>  </div></section> <section id="asked" class="after"> <section class="asked"> <div class="slot"><h2>Interview questions</h2></div> <p class="asked-lede">Say your answer aloud before you open it. Talking is half of the job.</p> <ol> <li> <p class="asked-who">Everybody is asked this</p> <details> <summary><span>Design a parking garage. How do you begin?</span></summary> <div class="asked-a"> <p>With one question: do you want the whole system for a thousand garages, or the classes of the program in one? If it is one program, I ask what it must do. Cars of three sizes come in, get a spot and a ticket, and pay by the hour when they leave. And I ask what may never happen: two cars in one spot, one ticket used twice.</p><p>Then I say what I leave out, for example the payment itself and the camera at the gate. That takes five minutes, and I write the list down. The rules on it become my methods later, so it is not lost time.</p> <p class="asked-then"><b>Then they ask:</b> <span>Fine, only the classes. Which ones do you see?</span></p> </div> </details> </li><li>  <details> <summary><span>Why is there no class for a car in your design?</span></summary> <div class="asked-a"> <p>Because nothing about the car changes, and it protects no rule. I need its number plate and its size, and those are two values that I pass along. A class is worth it when something has a state that changes, or a rule that it must keep.</p><p>If the garage later has monthly customers, with a contract that ends, then there is a customer with a state, and that one gets a class. I add it on that day.</p> <p class="asked-then"><b>Then they ask:</b> <span>Would you make a class for each size of car?</span></p> </div> </details> </li><li> <p class="asked-who">The harder one</p> <details> <summary><span>Where does the check go that a spot is free? In the garage or in the spot?</span></summary> <div class="asked-a"> <p>In the spot. It owns the fact, so it checks and takes in one method, and nobody outside can set the field. If the garage checks and then sets, every other piece of code that finds a spot has to remember the check too. The second entrance will forget it.</p><p>What stays in the garage is the choice of the spot, because only the garage sees all of them. My rule of thumb: whoever has the data has the rule.</p> <p class="asked-then"><b>Then they ask:</b> <span>A price depends on the spot, the time and the customer. Who has that rule?</span></p> </div> </details> </li><li>  <details> <summary><span>Two cars arrive at two gates, and one spot is left. Show me what your code does.</span></summary> <div class="asked-a"> <p>Without protection both threads find spot 7, both see that it is free, and both take it. So finding and taking must happen under one lock. I take one lock for the garage, because the work inside is a few microseconds. Even at a thousand cars a second it is nearly always open.</p><p>A lock for each floor lets more threads work at once, but now a car that finds floor 1 full must go on to floor 2, and a report over all floors needs all the locks in a fixed order. I would do that only after I had measured a wait. Printing the ticket and waiting for the gate stay outside the lock.</p> <p class="asked-then"><b>Then they ask:</b> <span>The garage now has two servers. Does your lock still help?</span></p> </div> </details> </li><li> <p class="asked-who">For a senior job</p> <details> <summary><span>Here is a class called ParkingManager with 900 lines. What is wrong with it, and how do you repair it without stopping the team?</span></summary> <div class="asked-a"> <p>It has all the rules, and the other classes are only bags of fields. So each change goes through this file, and nobody can test one rule alone. The sign is a method that reads three fields of another object, decides, and then sets a fourth.</p><p>I would not write it new. I take the rule that broke last, put tests around what it does today, and move it into the object that owns its data. Then I make the field private, and the compiler or the tests show me who still goes around it. One rule in one small change, each week. What is left in the manager in the end is the order of the steps, and that is its real job.</p> <p class="asked-then"><b>Then they ask:</b> <span>How do you decide which rule is next?</span></p> </div> </details> </li> </ol><details class="asked-more"><summary>2 more questions</summary><ol> <li> <p class="asked-who">The harder one</p> <details> <summary><span>When do you use inheritance, and when not?</span></summary> <div class="asked-a"> <p>I use an interface when two kinds behave differently today, and somebody chooses between them. Prices by the hour and prices at night are such a case. Three car sizes are not. They differ in a value, so they are a field.</p><p>I nearly never inherit in order to share code. A class for “electric spot” under “spot”, and “covered spot” under “spot”, and then somebody wants an electric covered one. With a set of features on the spot it is one more value.</p> <p class="asked-then"><b>Then they ask:</b> <span>Show me what changes in your code when a weekend price arrives.</span></p> </div> </details> </li><li> <p class="asked-who">For a senior job</p> <details> <summary><span>Your design has one class for all prices with many conditions. Someone proposes a pattern with eight classes. Who is right?</span></summary> <div class="asked-a"> <p>It depends on what changes separately. If the eight are eight real ways that a customer can choose, and each has its own tests and its own owner, then one small class for each is good. If they are the steps of one calculation, then eight classes hide a sum that could be read in ten lines.</p><p>I would look at the last ten changes. If each touched one condition, the single class works. If they touched each other’s conditions and broke them, I separate exactly those. And in Python a rule can be a function. A pattern does not have to be a class.</p> <p class="asked-then"><b>Then they ask:</b> <span>How would you test the ten lines?</span></p> </div> </details> </li> </ol></details> </section> </section>  <section class="remember" aria-labelledby="remember"> <h2 id="remember">What to remember</h2> <ol><li>One question settles which interview it is: the whole system, or the classes of one program?</li><li>A class is worth it for something whose state changes, or that must keep a rule. Everything else is a value.</li><li>Each rule stands in the object that owns its data, and only that object changes the data.</li><li>With one caller a rule holds wherever it stands. The second caller shows whether the place was right.</li><li>Checking and taking happen in one step under one lock. Slow work stays outside: a printer of 2 seconds inside it lets one car in every 2 seconds.</li><li>An interface is worth it where two kinds behave differently today. A difference in a value is a field.</li><li>Prefer “has a” to “is a”. Three features give eight subclasses, or one class with a set.</li><li>The object in front keeps the order of the steps, and it does not collect all the rules.</li></ol> </section> <section class="where-next" aria-label="Where to go next"> <div class="onward"> <h2>Class design: worked problems</h2> <p>Low-level design solutions: parking garage, vending machine, elevator, rate limiter</p> <p class="onward-go"> <a class="main-button" href="/system-design/concepts/class-design-worked">Next: Class design: worked problems</a>  </p> </div>  </section> </article>  <nav class="parts-line" aria-label="The parts of this lesson"> <ol data-parts-list> <li><a href="#part-1"><span class="n">1</span><span class="name">The problem</span></a></li><li><a href="#part-2"><span class="n">2</span><span class="name">Try it</span></a></li><li><a href="#part-3"><span class="n">3</span><span class="name">The idea</span></a></li><li><a href="#part-4"><span class="n">4</span><span class="name">How it works</span></a></li><li><a href="#part-5"><span class="n">5</span><span class="name">The numbers</span></a></li><li><a href="#part-6"><span class="n">6</span><span class="name">When to use what</span></a></li><li><a href="#part-7"><span class="n">7</span><span class="name">In real life</span></a></li><li><a href="#part-8"><span class="n">8</span><span class="name">Do it yourself</span></a></li><li><a href="#part-9"><span class="n">9</span><span class="name">When it breaks</span></a></li> <li><a href="#asked"><span class="n">10</span><span class="name">Interview questions</span></a></li> </ol> </nav> </div> <script type="module" src="/system-design/_astro/_...slug_.astro_astro_type_script_index_0_lang.C-WGQ_Ao.js"></script>  </main> <footer class="site-foot"> <p>Three free courses for engineers: system design, AI and algorithms. Every number in a simulation is worked out in your browser while you watch.</p> <nav aria-label="Everything on this site"> <div><p>Learn</p><a href="/system-design/start">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a></div><div><p>Look something up</p><a href="/system-design/concepts">All lessons</a><a href="/system-design/systems">All systems</a><a href="/system-design/problems">Written designs</a><a href="/system-design/tech">Tools</a><a href="/system-design/recipes">Code recipes</a><a href="/system-design/words">Glossary</a><a href="/system-design/map">Concept map</a></div><div><p>Try something out</p><a href="/system-design/visuals">Simulations</a><a href="/system-design/lab">System lab</a><a href="/system-design/ai/serve">LLM serving simulator</a><a href="/system-design/ai/chips">Chip explorer</a><a href="/system-design/ai/models">Model explorer</a><a href="/system-design/ai/code">AI code gym</a><a href="/system-design/dsa/which">Pattern practice</a></div> </nav> </footer> </div> </div> <script type="module">const a=document.documentElement,h=document.getElementById("app"),t=document.querySelector(".topbar .more"),n=document.getElementById("menu-toggle"),s=document.getElementById("rail-toggle"),o=e=>e?.getAttribute("aria-expanded")==="true";document.fonts.ready.then(()=>{const e=a.dataset.theme;a.dataset.theme=e??(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),e||delete a.dataset.theme});const l=e=>{n.setAttribute("aria-expanded",String(e)),t.open=e,a.style.overflow=e?"hidden":""},d=e=>{s&&(s.setAttribute("aria-expanded",String(e)),h.dataset.rail=e?"open":"closed",e&&dispatchEvent(new Event("rail-open")))};n.addEventListener("click",()=>{d(!1),l(!o(n))});s?.addEventListener("click",()=>{l(!1),d(!o(s))});document.addEventListener("click",e=>{const r=e.target;t.open&&!o(n)&&!t.contains(r)&&(t.open=!1),o(s)&&!r.closest("#rail, #rail-toggle, .parts-line")&&d(!1)});t.addEventListener("focusout",e=>{!o(n)&&e.relatedTarget&&!t.contains(e.relatedTarget)&&(t.open=!1)});addEventListener("keydown",e=>{e.key==="Escape"&&(o(n)?(l(!1),n.focus()):t.open?(t.open=!1,t.querySelector("summary").focus()):o(s)&&(d(!1),s.focus()))});document.addEventListener("keydown",e=>{const r=e.target.closest?.('[role="tab"]'),i={ArrowRight:1,ArrowLeft:-1}[e.key];if(!r||!i||e.defaultPrevented)return;const c=[...r.closest('[role="tablist"]').querySelectorAll('[role="tab"]')],m=c[(c.indexOf(r)+i+c.length)%c.length];e.preventDefault(),e.stopPropagation(),m.focus(),m.click()});const f=()=>{l(!1),d(!1)};matchMedia("(min-width: 46.01rem)").addEventListener("change",f);addEventListener("pageshow",e=>{e.persisted&&f()});document.getElementById("theme").addEventListener("click",()=>{const e=(a.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";a.dataset.theme=e?"light":"dark";try{localStorage.setItem("theme",a.dataset.theme)}catch{}dispatchEvent(new Event("themechange"))});</script> </body> </html>

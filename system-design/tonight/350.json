@@ -1,1 +1,0 @@
-{"to":"concepts/second-factors-and-passwordless","name":"Second factors and passkeys","see":"All codes of one user are refused.","choose":["A stolen session.","The clock of the phone is wrong.","A passkey belongs to its <code>rp.id</code> for ever."],"right":1,"act":"Tell them to set the time by itself. Do not accept ten steps.","at":"01:11"}

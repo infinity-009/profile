@@ -1,1 +1,0 @@
-{"to":"tech/kubernetes","name":"Kubernetes","see":"<code>CrashLoopBackOff</code>.","choose":["The labels do not fit, or no pod is ready.","Wrong name or tag, or no permission for the registry.","The program starts and ends. A missing variable, no database, a typing mistake."],"right":2,"act":"<code>kubectl logs POD --previous</code>.","at":"04:35"}

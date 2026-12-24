@@ -1,1 +1,0 @@
-{"to":"concepts/slos","name":"SLOs and error budgets","see":"All SLOs are green, and customers complain.","choose":["You measure servers and not what people do, or behind the place where requests get lost.","Too little traffic, so a few failures are a large share.","An incident has left the 30 days."],"right":0,"act":"Measure the whole page, at the edge.","at":"01:45"}

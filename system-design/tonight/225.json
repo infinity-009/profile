@@ -1,1 +1,0 @@
-{"to":"concepts/health-checks","name":"Health Checks","see":"All checks green, and errors for users.","choose":["Liveness kills it before it is ready.","The check does not take the path of a real request.","The liveness check waits behind real requests, with a timeout of 1 s."],"right":1,"act":"A local readiness check, and count real errors.","at":"04:03"}

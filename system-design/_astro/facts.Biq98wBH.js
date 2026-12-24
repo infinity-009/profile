@@ -1,1 +1,0 @@
-const a="b185f31fa03f",t=400,e=[{name:"One square",args:[[[4]]],want:4},{name:"One row",args:[[[3,1,4,1,5]]],want:14},{name:"One column",args:[[[2],[7],[1]]],want:10},{name:"Everything is free",args:[[[0,0],[0,0]]],want:0}],n=[],s=null,r={made:a,agreed:400,edges:e,wrong:n,race:s};export{t as agreed,r as default,e as edges,a as made,s as race,n as wrong};

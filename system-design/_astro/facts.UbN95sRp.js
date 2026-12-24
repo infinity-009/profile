@@ -1,1 +1,0 @@
-const e="ecd558ec2fa6",o=400,a=[{name:"No tree at all",args:[[],5],want:!1},{name:"Only the top",args:[[5],5],want:!0},{name:"Smaller than everything",args:[[5,3,8],1],want:!1}],t=[],n={most:250,of:"16,383 nodes"},s=null,r={made:e,agreed:400,edges:a,wrong:t,looks:n,race:s};export{o as agreed,r as default,a as edges,n as looks,e as made,s as race,t as wrong};

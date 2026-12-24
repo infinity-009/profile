@@ -1,1 +1,0 @@
-{"to":"concepts/serving-derived-data-from-batch","name":"Publishing batch results","see":"No alarm, and the data is three days old.","choose":["The new files are not in memory yet.","The job writes into the live index.","The build fails, and the old version stays."],"right":2,"act":"An alarm on the age of the live version.","at":"01:58"}

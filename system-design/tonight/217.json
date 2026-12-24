@@ -1,1 +1,0 @@
-{"to":"concepts/cap-and-pacelc","name":"CAP and PACELC","see":"All machines are healthy, and nothing can be saved.","choose":["No group has a majority.","The query reads from a copy, or a cache answers.","Each write now waits for a trip over the ocean."],"right":0,"act":"Bring back the line first. For the future: three places, and an odd number of machines.","at":"03:56"}

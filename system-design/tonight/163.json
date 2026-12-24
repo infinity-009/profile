@@ -1,1 +1,0 @@
-{"to":"concepts/why-you-shard","name":"Why you shard","see":"You doubled the shards, and nothing got faster.","choose":["Many queries ask all of them.","The way from key to machine is a formula in the code.","One had a lock or was full."],"right":0,"act":"Find those without the key, store their answer another way.","at":"02:50"}

@@ -1,1 +1,0 @@
-{"to":"concepts/idempotent-consumer","name":"Idempotent consumer","see":"A few double bookings after each release.","choose":["The work takes longer than the broker’s time limit.","The table of ids is never emptied.","The program is stopped between the work and “done”"],"right":2,"act":"The id and the effect in one transaction.","at":"02:45"}

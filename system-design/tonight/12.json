@@ -1,1 +1,0 @@
-{"to":"concepts/api-gateway-and-bff","name":"API gateway and BFF","see":"502 for a few seconds at every release.","choose":["The gateway sends to copies that are already gone.","An answer was cached without the user in the key, or a header was trusted.","A missing part was turned into a zero."],"right":0,"act":"Let them finish first.","at":"01:21"}

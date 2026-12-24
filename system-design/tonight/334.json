@@ -1,1 +1,0 @@
-{"to":"concepts/cell-based-architecture","name":"Cell-based architecture","see":"All cells fail at the same moment.","choose":["Alarms do not say the cell.","The old cell still accepted writes after the switch.","Something they share: the router, a setting, sign-in, a certificate."],"right":2,"act":"Send settings in waves too, and give each cell its own copy.","at":"02:57"}

@@ -1,1 +1,0 @@
-{"to":"concepts/http-semantics","name":"HTTP semantics","see":"Data disappears at night, without a user.","choose":["Two people, one record, no version.","Errors are sent with 200.","A crawler, or a browser that loads links in advance, follows a GET that changes something."],"right":2,"act":"Make it a POST or DELETE, with a login.","at":"01:15"}

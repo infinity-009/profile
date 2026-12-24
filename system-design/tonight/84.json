@@ -1,1 +1,0 @@
-{"to":"concepts/cross-shard-queries","name":"Cross-shard queries","see":"A join became five times slower, and nobody changed it.","choose":["An average of averages.","One of the tables is split by another key now, or the key is missing in the join condition.","One new query without the shard key."],"right":1,"act":"Put the key back into both.","at":"01:01"}

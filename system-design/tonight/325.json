@@ -1,1 +1,0 @@
-{"to":"concepts/erasure-coding","name":"Erasure coding","see":"The network is full for hours after a disk failure.","choose":["Disks die faster than they are repaired, or K is too large for the cluster.","Each lost piece needs K others.","K+M is as large as the number of racks."],"right":1,"act":"A limit for repairs, and full speed only when two pieces are missing.","at":"02:42"}

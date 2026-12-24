@@ -1,1 +1,0 @@
-{"to":"concepts/connection-pooling","name":"Connection pooling","see":"Requests are slow, all queries are fast.","choose":["Callers wait for a connection.","Each request needs two connections at once.","Child processes share a connection of the parent."],"right":0,"act":"Measure that wait, then find out who holds them.","at":"01:14"}

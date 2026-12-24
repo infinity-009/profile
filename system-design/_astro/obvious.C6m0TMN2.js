@@ -1,0 +1,14 @@
+const s="259f8d365b5b",t=`def beginning_with(words: list[str], letters: str) -> list[str]:
+    found = []
+    for word in words:
+        fits = 0
+        for i in range(len(letters)):
+            if i == len(word) or word[i] != letters[i]:
+                break
+            fits += 1
+        if fits == len(letters):
+            found.append(word)
+    return found`,r=[],a=[6],e=[1,6,9,11],n=`def beginning_with(words: list[str], letters: str) -> list[str]:
+    """SAY"""
+    # your code here
+`,o=["words","letters"],i=[{args:[["star","stand","sand","sun","stay"],"sta"],answer:["star","stand","stay"],error:null,steps:[{l:1,say:"Which of these 5 words begin with `sta`? Hold the letters against every word on the list.",v:{words:["star","stand","sand","sun","stay"],letters:"sta"}},{l:6,say:"`s` against `star`: the same.",ran:[2,3,4,5,6],v:{word:"star",i:0},m:[["r","words",0],["r","words",0,0],["r","letters",0]],k:1},{l:6,say:"`t` against `star`: the same.",ran:[8,5,6],v:{i:1},m:[["r","words",0,1],["r","letters",1]],k:2},{l:6,say:"`a` against `star`: the same.",ran:[8,5,6],v:{i:2},m:[["r","words",0,2],["r","letters",2]],k:3},{l:9,say:"All of `sta` fits, so `star` is one of them.",ran:[8,5,9]},{l:6,say:"`s` against `stand`: the same.",ran:[10,3,4,5,6],v:{word:"stand",i:0},m:[["r","words",1],["r","words",1,0],["r","letters",0]],k:4},{l:6,say:"`t` against `stand`: the same.",ran:[8,5,6],v:{i:1},m:[["r","words",1,1],["r","letters",1]],k:5},{l:6,say:"`a` against `stand`: the same.",ran:[8,5,6],v:{i:2},m:[["r","words",1,2],["r","letters",2]],k:6},{l:9,say:"All of `sta` fits, so `stand` is one of them.",ran:[8,5,9]},{l:6,say:"`s` against `sand`: the same.",ran:[10,3,4,5,6],v:{word:"sand",i:0},m:[["r","words",2],["r","words",2,0],["r","letters",0]],k:7},{l:6,say:"`t` against `sand`: there it is `a`. Not this one.",ran:[8,5,6],v:{i:1},m:[["r","words",2,1],["r","letters",1]],k:8},{l:6,say:"`s` against `sun`: the same.",ran:[7,9,3,4,5,6],v:{word:"sun",i:0},m:[["r","words",3],["r","words",3,0],["r","letters",0]],k:9},{l:6,say:"`t` against `sun`: there it is `u`. Not this one.",ran:[8,5,6],v:{i:1},m:[["r","words",3,1],["r","letters",1]],k:10},{l:6,say:"`s` against `stay`: the same.",ran:[7,9,3,4,5,6],v:{word:"stay",i:0},m:[["r","words",4],["r","words",4,0],["r","letters",0]],k:11},{l:6,say:"`t` against `stay`: the same.",ran:[8,5,6],v:{i:1},m:[["r","words",4,1],["r","letters",1]],k:12},{l:6,say:"`a` against `stay`: the same.",ran:[8,5,6],v:{i:2},m:[["r","words",4,2],["r","letters",2]],k:13},{l:9,say:"All of `sta` fits, so `stay` is one of them.",ran:[8,5,9]},{l:11,say:"Every word was asked. `star`, `stand` and `stay` begin with `sta`.",ran:[10,3,11],ret:["star","stand","stay"]}],count:13,whole:18}],d={made:s,code:t,notes:r,counted:a,said:e,stub:n,params:o,runs:i};export{t as code,a as counted,d as default,s as made,r as notes,o as params,i as runs,e as said,n as stub};

@@ -1,1 +1,0 @@
-{"to":"concepts/multi-stage-retrieval-and-ranking","name":"Reranking in stages","see":"A better reranker changes nothing.","choose":["All wait for one GPU.","The reranker reads only its first 512 tokens.","The first stage never brings the document."],"right":2,"act":"Widen the first cut, repair pieces or search.","at":"03:27"}

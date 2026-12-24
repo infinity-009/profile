@@ -1,1 +1,0 @@
-{"to":"concepts/partial-and-functional-indexes","name":"Partial & functional indexes","see":"The partial index is never used.","choose":["No statistics for the new expression.","The result depends on the time zone or the language.","The query says it in other words, or leaves the condition out."],"right":2,"act":"Copy the condition into the query, word for word.","at":"01:42"}

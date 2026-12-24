@@ -1,1 +1,0 @@
-{"to":"concepts/single-machine-ceiling","name":"The limits of one machine","see":"A bigger processor, and nothing got better.","choose":["Something else was the limit.","The cache is empty, and everything reads from the disk.","One thread does everything, on one core."],"right":0,"act":"One division for each part, before buying.","at":"01:56"}

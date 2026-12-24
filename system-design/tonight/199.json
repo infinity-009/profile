@@ -1,1 +1,0 @@
-{"to":"concepts/hot-partitions","name":"Hot partitions and hot keys","see":"The database refuses writes at a quarter of what you pay for.","choose":["The hot key has only moved there.","The key collects rows for ever.","All go to one partition."],"right":2,"act":"Look at the key of the refused writes.","at":"03:20"}

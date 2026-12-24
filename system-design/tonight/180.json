@@ -1,1 +1,0 @@
-{"to":"concepts/event-driven-architecture","name":"Event-driven architecture","see":"Two emails, two laptops.","choose":["A repeat, and the listener has no memory.","A’s event makes B publish, and that makes A publish.","One event that it cannot read, tried again for ever."],"right":0,"act":"Save the event’s id with the effect.","at":"01:13"}

@@ -1,1 +1,0 @@
-{"to":"concepts/fencing-tokens","name":"Fencing tokens","see":"A value jumps back to an older one, without any error.","choose":["A late write from an owner whose lock was over.","A path without a token.","The counter went backwards, after a failover or a restore from a backup."],"right":0,"act":"Find both writers in the log, and add a token.","at":"01:49"}

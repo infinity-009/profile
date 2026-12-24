@@ -1,0 +1,19 @@
+const e="c94651a09132",n=`def weave(head: ListNode | None) -> ListNode | None:
+    if head is None:
+        return None
+    slow = fast = head
+    while fast.next and fast.next.next:
+        slow = slow.next
+        fast = fast.next.next
+    second, slow.next = slow.next, None
+    back = None
+    while second:
+        second.next, back, second = back, second, second.next
+    left, right = head, back
+    while right:
+        left.next, left = right, left.next
+        right.next, right = left, right.next
+    return head`,t=[[8,"The right side is read first. So the second half is held before it is cut off."]],o=[11,14,15],s=[1,7,8,11,14,15,16],a=`def weave(head: ListNode | None) -> ListNode | None:
+    """SAY"""
+    # your code here
+`,r=["head"],l=[{args:[[11,12,13,14,15,16]],answer:[11,16,12,15,13,14],error:null,steps:[{l:1,say:"The first, the last, the second, the last but one: that is the order we want. From the end, a chain cannot be walked.",v:{head:{"@":1}},n:{1:["ListNode",{val:11,next:{"@":2}}],2:["ListNode",{val:12,next:{"@":3}}],3:["ListNode",{val:13,next:{"@":4}}],4:["ListNode",{val:14,next:{"@":5}}],5:["ListNode",{val:15,next:{"@":6}}],6:["ListNode",{val:16,next:null}]}},{l:7,say:"`slow` goes one node on, to 12. `fast` goes two, to 13.",ran:[2,4,5,6,7],v:{slow:{"@":2},fast:{"@":3}},m:[["r","@1","next"],["r","@2","next"],["r","@1","next"],["r","@1","next"],["r","@2","next"],["r","@1","next"]]},{l:7,say:"`slow` goes one node on, to 13. `fast` goes two, to 15.",ran:[5,6,7],v:{slow:{"@":3},fast:{"@":5}},m:[["r","@3","next"],["r","@4","next"],["r","@3","next"],["r","@2","next"],["r","@4","next"],["r","@3","next"]]},{l:8,say:"`fast` cannot go on, so `slow` is in the middle. Hold the rest, from 14 on, and cut.",ran:[5,8],v:{second:{"@":4}},n:{3:["ListNode",{val:13,next:null}]},m:[["r","@5","next"],["r","@6","next"],["r","@5","next"],["r","@3","next"],["w","@3","next"]]},{l:11,say:"Turn the arrow of 14. This half begins at its other end now, with 14.",ran:[9,10,11],v:{back:{"@":4},second:{"@":5}},n:{4:["ListNode",{val:14,next:null}]},m:[["r","@4","next"],["w","@4","next"]],k:1},{l:11,say:"Turn the arrow of 15. This half begins at its other end now, with 15.",ran:[10,11],v:{back:{"@":5},second:{"@":6}},n:{5:["ListNode",{val:15,next:{"@":4}}]},m:[["r","@5","next"],["w","@5","next"]],k:2},{l:11,say:"Turn the arrow of 16. This half begins at its other end now, with 16.",ran:[10,11],v:{back:{"@":6},second:null},n:{6:["ListNode",{val:16,next:{"@":5}}]},m:[["r","@6","next"],["w","@6","next"]],k:3},{l:14,say:"Hang 16 behind the last one from the front.",ran:[10,12,13,14],v:{left:{"@":2},right:{"@":6}},n:{1:["ListNode",{val:11,next:{"@":6}}]},m:[["r","@1","next"],["w","@1","next"]],k:4},{l:15,say:"Behind that comes 12, the next one from the front.",v:{right:{"@":5}},n:{6:["ListNode",{val:16,next:{"@":2}}]},m:[["r","@6","next"],["w","@6","next"]],k:5},{l:14,say:"Hang 15 behind the last one from the front.",ran:[13,14],v:{left:{"@":3}},n:{2:["ListNode",{val:12,next:{"@":5}}]},m:[["r","@2","next"],["w","@2","next"]],k:6},{l:15,say:"Behind that comes 13, the next one from the front.",v:{right:{"@":4}},n:{5:["ListNode",{val:15,next:{"@":3}}]},m:[["r","@5","next"],["w","@5","next"]],k:7},{l:14,say:"Hang 14 behind the last one from the front.",ran:[13,14],v:{left:null},n:{3:["ListNode",{val:13,next:{"@":4}}]},m:[["r","@3","next"],["w","@3","next"]],k:8},{l:15,say:"Nothing is left in front. The chain ends here.",v:{right:null},m:[["r","@4","next"],["w","@4","next"]],k:9},{l:16,say:"Woven: 11, 16, 12, 15, 13 and 14. No node was copied, and none has moved.",ran:[13,16],ret:{"@":1}}],count:9,whole:14}],h={made:e,code:n,notes:t,counted:o,said:s,stub:a,params:r,runs:l};export{n as code,o as counted,h as default,e as made,t as notes,r as params,l as runs,s as said,a as stub};

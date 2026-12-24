@@ -1,1 +1,0 @@
-{"to":"concepts/deployment-strategies","name":"Deployment Strategies","see":"Errors only while the release is running.","choose":["A release was stopped and forgotten.","Requests land on old and new servers in turn.","Servers are cut off in the middle, or old and new do not fit together."],"right":2,"act":"Drain first, and check the rule for two versions.","at":"04:47"}

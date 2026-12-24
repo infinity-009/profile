@@ -1,1 +1,0 @@
-{"to":"concepts/what-is-an-index","name":"What is a database index","see":"<code>Seq Scan</code>, though there is an index on the column.","choose":["More and more indexes.","A function or a cast around the column.","One of them has a thousand times as many rows."],"right":1,"act":"An index on the expression, or compare with the right type.","at":"02:57"}

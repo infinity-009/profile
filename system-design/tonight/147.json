@@ -1,1 +1,0 @@
-{"to":"tech/sqs-sns","name":"SQS, SNS","see":"Work is done twice, when it is slow.","choose":["The queue does not allow it, or the filter does not fit.","About 120,000 are in flight. Somebody forgets to delete.","The job takes longer than the visibility timeout."],"right":2,"act":"<code>VisibilityTimeout</code> in the answer, beside the slowest job in your log.","at":"04:40"}

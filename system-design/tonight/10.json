@@ -1,1 +1,0 @@
-{"to":"concepts/hedged-requests","name":"Hedged requests","see":"Second copies are 30% of the traffic and not 5%.","choose":["The percentile has moved out with the slow answers.","Somebody hedged a write.","A fixed delay, and the service has become slower."],"right":2,"act":"Let it follow the p95, with a ceiling.","at":"04:55"}

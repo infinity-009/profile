@@ -1,1 +1,0 @@
-{"to":"concepts/rate-limiting","name":"Rate limiting","see":"Spikes of twice the limit at every full minute.","choose":["Each of three servers counts for itself.","The limiter waits for it without a time limit.","A fixed window."],"right":2,"act":"Token bucket or sliding window.","at":"01:26"}

@@ -1,1 +1,0 @@
-{"to":"concepts/etl-vs-elt","name":"ETL and ELT","see":"A few rows are missing, always different ones.","choose":["A column was renamed in the source.","Long transactions, and a mark without an overlap.","The script did not set <code>updated_at</code>."],"right":1,"act":"Go back further than the longest transaction.","at":"04:48"}

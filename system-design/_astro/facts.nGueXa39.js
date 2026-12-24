@@ -1,1 +1,0 @@
-const e="755e5030a6a1",t=400,a=[{name:"Somebody who never works",args:[0,31],want:[]},{name:"The same card twice",args:[21,21],want:[1,4,16]},{name:"They never meet",args:[21,42],want:[]},{name:"Every day",args:[127,127],want:[1,2,4,8,16,32,64]}],n=[],s=null,r={made:e,agreed:400,edges:a,wrong:n,race:s};export{t as agreed,r as default,a as edges,e as made,s as race,n as wrong};

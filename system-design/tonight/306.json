@@ -1,1 +1,0 @@
-{"to":"concepts/tail-at-scale","name":"Tail latency & fan-out","see":"All services are green, and the page is slow.","choose":["A job on all servers, one after another.","Ordinary slow moments, multiplied.","Many calls, and you wait for the slowest."],"right":2,"act":"Count them in a trace, compare with 1 − (1 − q)ᴺ.","at":"03:43"}

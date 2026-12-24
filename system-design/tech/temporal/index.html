@@ -1,0 +1,445 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Temporal | System Design, Visually</title><meta name="description" content="Temporal runs a process with many steps, such as hiring somebody, and always brings it to its end. This page shows how it does that, what you may not write in such a function, how to change one that is already running for 2,000 people, and when a queue or a table is enough."><meta property="og:title" content="Temporal"><meta property="og:description" content="Temporal runs a process with many steps, such as hiring somebody, and always brings it to its end. This page shows how it does that, what you may not write in such a function, how to change one that is already running for 2,000 people, and when a queue or a table is enough."><meta property="og:image" content="https://www.mallikarjunreddy.com/system-design/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="color-scheme" content="light dark"><link rel="preload" as="font" type="font/woff2" href="/system-design/_astro/instrument-sans-latin-wght-normal.BbzFLZTg.woff2" crossorigin><link rel="icon" type="image/svg+xml" href="/system-design/favicon.svg"><script>
+      // Before the first paint, so the page never flashes the wrong theme. ?theme=dark wins for one visit only.
+      document.documentElement.dataset.js = '';
+      try {
+        const q = new URLSearchParams(location.search).get('theme');
+        const t = q === 'dark' || q === 'light' ? q : localStorage.getItem('theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script><style>:root{--word-card: min(21rem, 100vw - 2rem)}a.word,a.word:hover{color:inherit;text-decoration:underline dotted 1.5px var(--slate);text-underline-offset:.26em;cursor:help}a.word:hover,a.word[aria-expanded=true]{color:var(--ink);text-decoration-color:var(--ink)}.word-card[popover]{position:absolute;inset:auto;width:var(--word-card);margin:0;padding:1rem 1.2rem 1.1rem;border:1px solid var(--edge-hi);border-radius:var(--r-panel);background:var(--panel);color:var(--ink);font:400 1rem/1.5 var(--face)}.word-card b{display:block;font:560 1.125rem/1.35 var(--face);letter-spacing:-.018em}.word-card p{margin:.25rem 0 0;color:var(--ink-soft);text-wrap:pretty}.word-card .picture{color:var(--slate)}.word-card a{display:inline-block;margin-top:.6rem}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.DqY6v2Ak.css">
+<style>.crumbs[data-astro-cid-5qhezwrn]{display:flex;margin-bottom:.9rem;flex-wrap:wrap;gap:.1rem 1.2rem;font:480 .95rem/1.5 var(--face);color:var(--slate)}.crumbs[data-astro-cid-5qhezwrn] ol[data-astro-cid-5qhezwrn]{display:flex;flex-wrap:wrap;gap:0;margin:0;padding:0;list-style:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]{display:flex;margin:0;padding:0}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:not(:last-child):after{content:"›";align-self:center;margin:0 .55rem}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{color:var(--ink-soft);text-decoration:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:last-child a[data-astro-cid-5qhezwrn]{color:var(--ink)}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]:hover{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}@media(max-width:40rem){.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{display:inline-block;padding:.3rem 0}}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.K9liMedN.css">
+<link rel="stylesheet" href="/system-design/_astro/_slug_.C14TmcZF.css">
+<link rel="stylesheet" href="/system-design/_astro/_slug_.BO911idg.css"><script type="module" src="/system-design/_astro/page.DzuP52XJ.js"></script><style>.you-see{max-width:41rem;color:var(--ink-soft)}.you-see p{margin:0}.you-see b{color:var(--ink)}
+</style></head> <body> <a class="skip" href="#main">Skip to the page</a> <header class="topbar"> <a class="home-mark" href="/system-design/" aria-label="Home"> <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 23h8L22 9h8" fill="none" stroke="currentColor" stroke-width="2.8"></path><circle cx="16" cy="16" r="4.4" fill="var(--paper)" stroke="currentColor" stroke-width="2.8"></circle></svg> <span>System Design</span> </a>  <button class="bar-button for-menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="places">Menu</button> <div class="places" id="places"> <nav aria-label="Main"> <a href="/system-design/start">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a> <details class="more" data-here="true"> <summary>Look up</summary> <div class="more-list"> <div> <p>Look something up</p> <a href="/system-design/concepts"><b>All lessons</b>System design lessons by area, with a filter</a><a href="/system-design/systems"><b>All systems</b>WhatsApp, UPI, Uber and the others, designed in full</a><a href="/system-design/problems"><b>Written designs</b>Design documents, one decision at a time</a><a href="/system-design/tech" aria-current="true"><b>Tools</b>Postgres, Redis, Kafka: internals, limits, when to choose which</a><a href="/system-design/recipes"><b>Code recipes</b>Locks, idempotency, rate limits: code with its test</a><a href="/system-design/words"><b>Glossary</b>Every technical term in one sentence</a><a href="/system-design/map"><b>Concept map</b>What to read before a lesson you want to reach</a> </div><div> <p>Try something out</p> <a href="/system-design/visuals"><b>Simulations</b>Every simulation of the lessons on one page</a><a href="/system-design/lab"><b>System lab</b>Connect servers, caches and queues, and load them</a><a href="/system-design/ai/serve"><b>LLM serving simulator</b>Tune batching and memory while requests arrive</a><a href="/system-design/ai/chips"><b>Chip explorer</b>What a GPU can do for the model you choose</a><a href="/system-design/ai/models"><b>Model explorer</b>GPT-2, Llama, DeepSeek: every layer, drawn to scale</a><a href="/system-design/ai/code"><b>AI code gym</b>Write attention, Adam or BPE in Python, checked here</a><a href="/system-design/dsa/which"><b>Pattern practice</b>Read a problem, name the pattern that solves it</a> </div> </div> </details> </nav> </div> <button class="search-open" id="site-search-open" type="button" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <span>Search</span> <kbd>/</kbd> </button> <dialog class="search" id="site-search" aria-label="Search the whole site"> <div class="search-box"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <input type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="site-search-list" aria-label="What are you looking for?" placeholder="What are you looking for?"> <button type="button">Close</button> </div> <div class="search-list" id="site-search-list" role="listbox" aria-label="Pages"> <p class="search-none search-wait" aria-hidden="true">One moment. The list of pages is on its way.</p> </div> <p class="sr-only" role="status"></p> </dialog> <script>
+  {
+    const sheet = document.getElementById('site-search');
+    const input = sheet.querySelector('input');
+    const show = () => {
+      if (sheet.open) return;
+      sheet.showModal();
+      input.focus(); // in the same breath as the press, or a phone keeps its keyboard down
+      input.select();
+      sheet.dispatchEvent(new Event('opened'));
+    };
+    document.getElementById('site-search-open').addEventListener('click', show);
+    sheet.querySelector('button').addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); }); // the page behind it
+
+    const mac = /Mac/.test(navigator.platform);
+    addEventListener('keydown', (e) => {
+      const typing = e.target.closest?.('textarea, select, [contenteditable], input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"])');
+      // On a Mac, Ctrl K cuts to the end of the line in every text box, so there it is left alone.
+      const k = e.key.toLowerCase() === 'k' && !e.altKey && !e.shiftKey && (e.metaKey || (e.ctrlKey && !(mac && typing)));
+      if (!k && (e.key !== '/' || typing || e.metaKey || e.ctrlKey || e.altKey)) return;
+      e.preventDefault();
+      show();
+    });
+    // Some pages listen for letters on the whole window. What is typed in here is none of their business.
+    sheet.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || (e.ctrlKey && !mac))) { e.preventDefault(); sheet.close(); }
+    });
+  }
+</script> <script type="module" src="/system-design/_astro/Search.astro_astro_type_script_index_0_lang.Dbk7X3jN.js"></script> <button class="icon-button" id="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark"> <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"></path></svg> <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z"></path></svg> </button> </header> <div class="app" id="app" data-wide="true">  <div> <main id="main" tabindex="-1">  <article class="lesson" data-lesson=""> <header class="masthead tool-top"> <div> <nav class="crumbs" aria-label="Where you are" data-astro-cid-5qhezwrn> <ol data-astro-cid-5qhezwrn><li data-astro-cid-5qhezwrn><a href="/system-design/tech" data-astro-cid-5qhezwrn>Tools</a></li><li data-astro-cid-5qhezwrn><a href="/system-design/tech#work" data-astro-cid-5qhezwrn>Queues, streams and workflows</a></li></ol>  </nav>  <h1>Temporal</h1> <p class="standfirst">Temporal runs a process with many steps, such as hiring somebody, and always brings it to its end. This page shows how it does that, what you may not write in such a function, how to change one that is already running for 2,000 people, and when a queue or a table is enough.
+</p> </div> <svg class="drawn" viewBox="0 0 220 134" aria-hidden="true"><path d="M20 48h84"/><path d="M132 48h70" stroke-dasharray="3 4"/><circle cx="20" cy="48" r="8" class="on"/><circle cx="48" cy="48" r="8" class="on"/><circle cx="76" cy="48" r="8" class="on"/><circle cx="104" cy="48" r="8" class="on"/><path d="m116 34 6 9-7 7 7 12"/><circle cx="146" cy="48" r="8" fill="none"/><circle cx="174" cy="48" r="8" fill="none"/><circle cx="202" cy="48" r="8" fill="none"/><path d="M20 92C20 118 104 118 104 64" class="on"/><path d="m104 62-5 8m5-8 5 8" class="on"/><circle cx="20" cy="86" r="4" class="on"/></svg> </header> <p class="keep">A function that can sleep for a month and survive every crash, because each step is written into a history, and the next machine plays the function again from these notes.
+</p> <div class="tool-use"> <p>The smallest real use</p> <pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#DCBDFB">@workflow.run</span></span>
+<span class="line"><span style="color:#F47067">async</span><span style="color:#F47067"> def</span><span style="color:#DCBDFB"> run</span><span style="color:#ADBAC7">(self, who: </span><span style="color:#6CB6FF">str</span><span style="color:#ADBAC7">) -> </span><span style="color:#6CB6FF">str</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">    account </span><span style="color:#F47067">=</span><span style="color:#F47067"> await</span><span style="color:#ADBAC7"> workflow.execute_activity(</span></span>
+<span class="line"><span style="color:#ADBAC7">        create_account, who, </span><span style="color:#F69D50">start_to_close_timeout</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">ONE_TRY</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">    await</span><span style="color:#ADBAC7"> workflow.sleep(timedelta(</span><span style="color:#F69D50">days</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">3</span><span style="color:#ADBAC7">))      </span><span style="color:#768390"># no program runs meanwhile</span></span>
+<span class="line"><span style="color:#F47067">    await</span><span style="color:#ADBAC7"> workflow.execute_activity(</span></span>
+<span class="line"><span style="color:#ADBAC7">        send_welcome, account, </span><span style="color:#F69D50">start_to_close_timeout</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">ONE_TRY</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#ADBAC7"> account</span></span></code></pre> </div> <dl class="facts"> <div><dt>What kind of thing</dt><dd>Engine for durable execution</dd></div> <div><dt>How often you meet it</dt><dd>Special, and still asked in interviews</dd></div> <div><dt>Licence</dt><dd>MIT, for the server and the Python library. You can run it yourself or rent it. See part 9.</dd></div> <div class="wide"> <dt>Lessons to know first</dt> <dd class="links"><a href="/system-design/concepts/durable-execution-as-a-primitive">Durable execution</a><a href="/system-design/concepts/saga-vs-transaction">Sagas</a><a href="/system-design/concepts/orchestration-vs-choreography">Orchestration vs choreography</a><a href="/system-design/concepts/idempotency">Idempotency</a></dd> </div> </dl> <div class="slot"> <span class="n">1</span> <h2>Why it exists</h2> </div>
+<p>Somebody signs a contract. Your system creates an account, orders a laptop, waits for a signature, and sends a welcome mail. The
+whole thing takes three weeks. In these weeks you release twelve times, the laptop shop is down for an hour, and one
+machine dies. On Monday a new colleague sits at an empty desk. Their row has said <code>LAPTOP_PENDING</code> for sixteen days.</p>
+<p>The usual cure is a column <code>status</code>, a job that looks for stuck rows, and code for each case. Soon this is more code than
+the process itself.</p>
+<p>Uber had the same trouble and built <em>Cadence</em>, an engine that remembers how far each process is. The people who made it
+founded a company and went on with a copy of the code. That is Temporal.</p>
+<div class="slot"> <span class="n">2</span> <h2>Core idea in one sentence</h2> </div>
+<p><strong>Every step is written down, and after a crash the function is played again from these notes.</strong></p>
+<p>Think of a nurse who takes over in the middle of the night. She has the plan, and she has the diary of the nurse before
+her. She goes through the plan from the top. Tablet for room 4: done, it says so. Blood pressure: done, 130. Injection
+for room 7: no entry. There she begins to work.</p>
+<p>She did not need to know what the other nurse was thinking. The plan is your code, the diary is the <em>history</em>, and going
+through it again is called <em><a class="word" href="/system-design/words#replay" aria-describedby="w-replay">replay</a></em>. Two rules follow, and most trouble comes from forgetting one:</p>
+<ul>
+<li><strong>The plan must stay the same plan.</strong> If the function takes another way the second time, the diary does not fit.</li>
+<li><strong>A step can happen twice</strong>, if the nurse was called away after the injection and before writing it down.</li>
+</ul>
+<p>The lesson <a href="/system-design/concepts/durable-execution-as-a-primitive">durable execution</a> builds such an engine in fifty lines of
+Python. This page is about using the real one.</p>
+<div class="slot"> <span class="n">3</span> <h2>Architecture and main parts</h2> </div>
+<p>Follow one hiring:</p>
+<ol>
+<li><strong>A <a class="word" href="/system-design/words#client" aria-describedby="w-client">client</a></strong> starts the <em>workflow</em> <code>Hire</code> with an id that you choose, such as <code>hire-88</code>. Two open workflows can never have the
+same id, so a double click starts one.</li>
+<li><strong>The <a class="word" href="/system-design/words#server" aria-describedby="w-server">server</a></strong> writes “started, for Asha” into the history of <code>hire-88</code>, and puts a task into a <em>task <a class="word" href="/system-design/words#queue" aria-describedby="w-queue">queue</a></em>. The server
+never sees your code. It only has histories, queues and timers, in a database.</li>
+<li><strong>A worker</strong> is your own program. It asks the queue for work, gets the task, and runs your function until it needs something:
+“please carry out <code>create_account</code>”.</li>
+<li><strong>The server</strong> notes that, and puts the step into the queue as well. A step is called an <em>activity</em>.</li>
+<li><strong>A worker carries it out</strong> and sends the result. The server writes it into the history and wakes the workflow.</li>
+<li><strong>The workflow goes on</strong> to its next line. While the worker lives, it keeps the function in its memory, so there is no replay
+at each step. Only after a crash, or when the memory was needed for others, is it played again.</li>
+</ol>
+<p>A person or another program can talk to a running workflow. A <em>signal</em> tells it something (“signed”), a <em><a class="word" href="/system-design/words#query" aria-describedby="w-query">query</a></em> asks something and
+changes nothing, and an <em>update</em> does both and gives an answer.</p>
+<p>One step leaves three entries in the history: scheduled, started, completed. The picture below shows them as two, asked for and
+answered.</p>
+<figure class="rig breakout"> <durable-execution-as-a-primitive-rig><div class="panel st-panel"><svg class="st" viewBox="0 0 678 272" role="img" aria-label="A program of 4 lines on the left and its history on the right. Worker 1 is at line 3. 1 laptops ordered."><text fill="var(--ink)" font-weight="560" text-anchor="start" x="0" y="15" font-size="14">Worker 1</text><text fill="var(--slate)" font-weight="440" text-anchor="end" x="339" y="14.4" font-size="12.5">runs the code</text><text fill="var(--ink)" font-weight="560" text-anchor="start" x="406.8" y="15" font-size="14">The history</text><text fill="var(--slate)" font-weight="440" text-anchor="end" x="678" y="14.4" font-size="12.5">in a database</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="0" y="28" width="339" height="34" rx="7"></rect><text fill="var(--slate)" font-weight="440" text-anchor="start" x="10" y="49.4" font-size="12.5">1</text><text fill="var(--ink)" font-weight="440" text-anchor="start" x="26" y="50" font-size="14">create the account</text><text fill="var(--teal)" font-weight="480" text-anchor="end" x="329" y="49.4" font-size="12.5">done</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="0" y="68" width="339" height="34" rx="7"></rect><text fill="var(--slate)" font-weight="440" text-anchor="start" x="10" y="89.4" font-size="12.5">2</text><text fill="var(--ink)" font-weight="440" text-anchor="start" x="26" y="90" font-size="14">order the laptop</text><text fill="var(--teal)" font-weight="480" text-anchor="end" x="329" y="89.4" font-size="12.5">done</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="0" y="108" width="339" height="34" rx="7"></rect><text fill="var(--slate)" font-weight="440" text-anchor="start" x="10" y="129.4" font-size="12.5">3</text><text fill="var(--ink)" font-weight="440" text-anchor="start" x="26" y="130" font-size="14">sleep for 3 days</text><text fill="var(--amber)" font-weight="480" text-anchor="end" x="329" y="129.4" font-size="12.5">asleep</text><rect fill="var(--amber)" x="8" y="137" width="161.5" height="3" rx="1.5"></rect><path fill="none" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="3 4" stroke-linecap="round" d="M344 125L 401.8 125M396.2 128.1L401.8 125L396.2 121.9"></path><rect fill="var(--panel)" stroke="var(--edge-hi)" x="0" y="148" width="339" height="34" rx="7"></rect><text fill="var(--slate)" font-weight="440" text-anchor="start" x="10" y="169.4" font-size="12.5">4</text><text fill="var(--ink)" font-weight="440" text-anchor="start" x="26" y="170" font-size="14">send the welcome mail</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="406.8" y="28" width="271.2" height="34" rx="7"></rect><text fill="var(--ink)" font-weight="440" text-anchor="start" x="416.8" y="49.6" font-size="13">account: asha@example.com</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="406.8" y="68" width="271.2" height="34" rx="7"></rect><text fill="var(--ink)" font-weight="440" text-anchor="start" x="416.8" y="89.6" font-size="13">laptop: order 551</text><rect fill="none" stroke="var(--amber)" stroke-dasharray="3 4" x="406.8" y="108" width="271.2" height="34" rx="7"></rect><text fill="var(--ink)" font-weight="440" text-anchor="start" x="416.8" y="129.6" font-size="13">timer: rings in 3 days</text><rect fill="none" stroke="var(--edge-hi)" stroke-dasharray="2 5" x="406.8" y="148" width="271.2" height="34" rx="7" opacity="0.7"></rect><path fill="none" stroke="var(--edge)" stroke-linecap="round" d="M0 234L 678 234"></path><text fill="var(--ink)" font-weight="560" text-anchor="start" x="0" y="259.6" font-size="13">The laptop shop has</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="134.7" y="243" width="78" height="24" rx="5"></rect><text fill="var(--ink)" font-weight="440" text-anchor="middle" x="173.7" y="259.4" font-size="12.5">order 551</text><text fill="var(--ink)" font-weight="560" text-anchor="end" x="634" y="259.6" font-size="13">Asha’s inbox</text><rect fill="none" stroke="var(--edge-hi)" stroke-dasharray="3 4" x="644" y="245" width="30" height="20" rx="3"></rect></svg><div class="controls"><div class="st-clock" data-c="t"><button type="button" class="st-play">Play</button><label><span>Time</span><input type="range" min="0" max="17.5" step="0.04375" value="5" aria-label="Time" aria-valuetext="5"><output aria-hidden="true">5</output></label></div><button type="button" data-c="kill">Kill the worker now</button><button type="button" data-c="undo" hidden>Undo the crashes</button><label data-c="key"><input type="checkbox"><span>The order carries a key</span></label><label data-c="release" hidden><input type="checkbox"><span>The next worker has new code</span></label></div><div class="readouts"><div class="ro" data-level="ok"><span class="k">Laptops ordered</span><span class="v">1</span></div><div class="ro"><span class="k">Answers from the history</span><span class="v">0</span></div></div><p class="verdict">Two steps are done and written down, and the program sleeps. Press <b>Kill the worker now</b>.</p></div></durable-execution-as-a-primitive-rig> <figcaption>Press <b>Kill the worker now</b> in the middle of the sleep, then <b>Play</b>. Worker 2 starts at the top, and the blue lines are answers from the history. Undo it, go to <b>3.5</b>, and kill it between the order and the note. Then try the <b>key</b>. At last kill it in the sleep again and give the next worker <b>new code</b>.</figcaption> </figure>
+
+<p>The last one is the accident that Temporal is known for. You release a harmless change, and everything that was already
+running stands still. Part 5 shows how to release without it.</p>
+<div class="slot"> <span class="n">4</span> <h2>Quick start with code</h2> </div>
+<p>Most commands and settings on this page were compared with the manuals. None of them has been run for this page.</p>
+<p>The command line tool has a small server for your laptop. It keeps everything in its memory, unless you give it a file with
+<code>--db-filename</code>:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F69D50">brew</span><span style="color:#96D0FF"> install</span><span style="color:#96D0FF"> temporal</span></span>
+<span class="line"><span style="color:#F69D50">temporal</span><span style="color:#96D0FF"> server</span><span style="color:#96D0FF"> start-dev</span><span style="color:#768390">        # the web page is on localhost:8233</span></span>
+<span class="line"><span style="color:#F69D50">uv</span><span style="color:#96D0FF"> add</span><span style="color:#96D0FF"> temporalio</span></span></code></pre>
+<p>Save this as <code>hire.py</code>. It is the whole process, with a wait of seven days for a signature:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> asyncio</span></span>
+<span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> datetime </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> timedelta</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> temporalio </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> activity, workflow</span></span>
+<span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> temporalio.client </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> Client</span></span>
+<span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> temporalio.worker </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> Worker</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6CB6FF">ONE_TRY</span><span style="color:#F47067"> =</span><span style="color:#ADBAC7"> timedelta(</span><span style="color:#F69D50">seconds</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">30</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#DCBDFB">@activity.defn</span></span>
+<span class="line"><span style="color:#F47067">async</span><span style="color:#F47067"> def</span><span style="color:#DCBDFB"> create_account</span><span style="color:#ADBAC7">(who: </span><span style="color:#6CB6FF">str</span><span style="color:#ADBAC7">) -&gt; </span><span style="color:#6CB6FF">str</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#F47067"> f</span><span style="color:#96D0FF">&quot;</span><span style="color:#F47067">{</span><span style="color:#ADBAC7">who</span><span style="color:#F47067">}</span><span style="color:#96D0FF">@example.com&quot;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#DCBDFB">@activity.defn</span></span>
+<span class="line"><span style="color:#F47067">async</span><span style="color:#F47067"> def</span><span style="color:#DCBDFB"> order_laptop</span><span style="color:#ADBAC7">(who: </span><span style="color:#6CB6FF">str</span><span style="color:#ADBAC7">) -&gt; </span><span style="color:#6CB6FF">str</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">    me </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> activity.info()</span></span>
+<span class="line"><span style="color:#ADBAC7">    key </span><span style="color:#F47067">=</span><span style="color:#F47067"> f</span><span style="color:#96D0FF">&quot;</span><span style="color:#F47067">{</span><span style="color:#ADBAC7">me.workflow_run_id</span><span style="color:#F47067">}</span><span style="color:#96D0FF">/</span><span style="color:#F47067">{</span><span style="color:#ADBAC7">me.activity_id</span><span style="color:#F47067">}</span><span style="color:#96D0FF">&quot;</span><span style="color:#768390">   # same at each try</span></span>
+<span class="line"><span style="color:#6CB6FF">    print</span><span style="color:#ADBAC7">(</span><span style="color:#96D0FF">&quot;ordering, try&quot;</span><span style="color:#ADBAC7">, me.attempt, </span><span style="color:#96D0FF">&quot;key&quot;</span><span style="color:#ADBAC7">, key)</span></span>
+<span class="line"><span style="color:#F47067">    await</span><span style="color:#ADBAC7"> asyncio.sleep(</span><span style="color:#6CB6FF">10</span><span style="color:#ADBAC7">)                  </span><span style="color:#768390"># time for you to kill it</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#96D0FF"> &quot;order 551&quot;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#DCBDFB">@activity.defn</span></span>
+<span class="line"><span style="color:#F47067">async</span><span style="color:#F47067"> def</span><span style="color:#DCBDFB"> cancel_laptop</span><span style="color:#ADBAC7">(order: </span><span style="color:#6CB6FF">str</span><span style="color:#ADBAC7">) -&gt; </span><span style="color:#6CB6FF">None</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#6CB6FF">    print</span><span style="color:#ADBAC7">(</span><span style="color:#96D0FF">&quot;cancelled&quot;</span><span style="color:#ADBAC7">, order)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#DCBDFB">@activity.defn</span></span>
+<span class="line"><span style="color:#F47067">async</span><span style="color:#F47067"> def</span><span style="color:#DCBDFB"> send_welcome</span><span style="color:#ADBAC7">(account: </span><span style="color:#6CB6FF">str</span><span style="color:#ADBAC7">) -&gt; </span><span style="color:#6CB6FF">None</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#6CB6FF">    print</span><span style="color:#ADBAC7">(</span><span style="color:#96D0FF">&quot;welcome,&quot;</span><span style="color:#ADBAC7">, account)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#DCBDFB">@workflow.defn</span></span>
+<span class="line"><span style="color:#F47067">class</span><span style="color:#F69D50"> Hire</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#6CB6FF"> __init__</span><span style="color:#ADBAC7">(self) -&gt; </span><span style="color:#6CB6FF">None</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">.signed </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> False</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#DCBDFB">    @workflow.signal</span></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> sign</span><span style="color:#ADBAC7">(self) -&gt; </span><span style="color:#6CB6FF">None</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">.signed </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> True</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#DCBDFB">    @workflow.run</span></span>
+<span class="line"><span style="color:#F47067">    async</span><span style="color:#F47067"> def</span><span style="color:#DCBDFB"> run</span><span style="color:#ADBAC7">(self, who: </span><span style="color:#6CB6FF">str</span><span style="color:#ADBAC7">) -&gt; </span><span style="color:#6CB6FF">str</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">        account </span><span style="color:#F47067">=</span><span style="color:#F47067"> await</span><span style="color:#ADBAC7"> workflow.execute_activity(</span></span>
+<span class="line"><span style="color:#ADBAC7">            create_account, who, </span><span style="color:#F69D50">start_to_close_timeout</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">ONE_TRY</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">        laptop </span><span style="color:#F47067">=</span><span style="color:#F47067"> await</span><span style="color:#ADBAC7"> workflow.execute_activity(</span></span>
+<span class="line"><span style="color:#ADBAC7">            order_laptop, who, </span><span style="color:#F69D50">start_to_close_timeout</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">ONE_TRY</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">        try</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">            await</span><span style="color:#ADBAC7"> workflow.wait_condition(</span></span>
+<span class="line"><span style="color:#F47067">                lambda</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">self</span><span style="color:#ADBAC7">.signed, </span><span style="color:#F69D50">timeout</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">timedelta(</span><span style="color:#F69D50">days</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">7</span><span style="color:#ADBAC7">))</span></span>
+<span class="line"><span style="color:#F47067">        except</span><span style="color:#ADBAC7"> asyncio.TimeoutError:</span></span>
+<span class="line"><span style="color:#F47067">            await</span><span style="color:#ADBAC7"> workflow.execute_activity(     </span><span style="color:#768390"># nobody signed: undo</span></span>
+<span class="line"><span style="color:#ADBAC7">                cancel_laptop, laptop, </span><span style="color:#F69D50">start_to_close_timeout</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">ONE_TRY</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">            return</span><span style="color:#96D0FF"> &quot;never signed&quot;</span></span>
+<span class="line"><span style="color:#F47067">        await</span><span style="color:#ADBAC7"> workflow.execute_activity(</span></span>
+<span class="line"><span style="color:#ADBAC7">            send_welcome, account, </span><span style="color:#F69D50">start_to_close_timeout</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">ONE_TRY</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#96D0FF"> &quot;ready&quot;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">async</span><span style="color:#F47067"> def</span><span style="color:#DCBDFB"> main</span><span style="color:#ADBAC7">() -&gt; </span><span style="color:#6CB6FF">None</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">    client </span><span style="color:#F47067">=</span><span style="color:#F47067"> await</span><span style="color:#ADBAC7"> Client.connect(</span><span style="color:#96D0FF">&quot;localhost:7233&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    worker </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> Worker(</span></span>
+<span class="line"><span style="color:#ADBAC7">        client,</span></span>
+<span class="line"><span style="color:#F69D50">        task_queue</span><span style="color:#F47067">=</span><span style="color:#96D0FF">&quot;hiring&quot;</span><span style="color:#ADBAC7">,</span></span>
+<span class="line"><span style="color:#F69D50">        workflows</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">[Hire],</span></span>
+<span class="line"><span style="color:#F69D50">        activities</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">[</span></span>
+<span class="line"><span style="color:#ADBAC7">            create_account, order_laptop, cancel_laptop, send_welcome],</span></span>
+<span class="line"><span style="color:#ADBAC7">    )</span></span>
+<span class="line"><span style="color:#F47067">    await</span><span style="color:#ADBAC7"> worker.run()</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">if</span><span style="color:#6CB6FF"> __name__</span><span style="color:#F47067"> ==</span><span style="color:#96D0FF"> &quot;__main__&quot;</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">    asyncio.run(main())</span></span></code></pre>
+<p>Start the worker in one window. In the second one, start a workflow, look at it, and sign:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F69D50">uv</span><span style="color:#96D0FF"> run</span><span style="color:#96D0FF"> python</span><span style="color:#96D0FF"> hire.py</span><span style="color:#768390">                                    # window 1</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F69D50">temporal</span><span style="color:#96D0FF"> workflow</span><span style="color:#96D0FF"> start</span><span style="color:#6CB6FF"> --type</span><span style="color:#96D0FF"> Hire</span><span style="color:#6CB6FF"> --task-queue</span><span style="color:#96D0FF"> hiring</span><span style="color:#F47067"> \</span></span>
+<span class="line"><span style="color:#6CB6FF">  --workflow-id</span><span style="color:#96D0FF"> hire-88</span><span style="color:#6CB6FF"> --input</span><span style="color:#96D0FF"> &#39;&quot;asha&quot;&#39;</span><span style="color:#768390">                 # window 2</span></span>
+<span class="line"><span style="color:#F69D50">temporal</span><span style="color:#96D0FF"> workflow</span><span style="color:#96D0FF"> show</span><span style="color:#6CB6FF"> --workflow-id</span><span style="color:#96D0FF"> hire-88</span></span>
+<span class="line"><span style="color:#F69D50">temporal</span><span style="color:#96D0FF"> workflow</span><span style="color:#96D0FF"> signal</span><span style="color:#6CB6FF"> --workflow-id</span><span style="color:#96D0FF"> hire-88</span><span style="color:#6CB6FF"> --name</span><span style="color:#96D0FF"> sign</span></span></code></pre>
+<p><strong>Now break it.</strong> Start <code>hire-89</code>. When you read “ordering, try 1”, kill the worker with <code>pkill -9 -f hire.py</code>, and start it again.
+At first nothing happens. Half a minute after the first try, you read “ordering, try 2”, with the same key. The account is not created a second time.</p>
+<p>That half minute is <strong>the line that everybody gets wrong</strong>. The server does not notice that a worker has died. It only
+notices that <code>start_to_close_timeout</code> is over. If you write two hours “to be safe”, a crash costs you two hours. So set it a little above the
+longest normal run. If a step really takes an hour, let it call <code>activity.heartbeat()</code> now and then and set a <code>heartbeat_timeout</code> of
+a minute. Then a dead worker is noticed after that minute.</p>
+<div class="slot"> <span class="n">5</span> <h2>Deployment options</h2> </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Decision</th><th>Take this</th><th>And know</th></tr></thead><tbody><tr><td>Who runs the server</td><td>Temporal Cloud, unless you have people for it</td><td>Yourself means the server and its database: <a class="word" href="/system-design/words#postgres" aria-describedby="w-postgres">Postgres</a>, <a class="word" href="/system-design/words#mysql" aria-describedby="w-mysql">MySQL</a> or <a class="word" href="/system-design/words#cassandra" aria-describedby="w-cassandra">Cassandra</a>. The number of <em>history shards</em> is set at the first start and can never be changed</td></tr><tr><td>How a step is retried</td><td>Leave the default, and name what is hopeless with <code>non_retryable_error_types</code></td><td>The default never gives up. A wrong account number is then tried again every 100 seconds, for ever</td></tr><tr><td>Limits in time</td><td><code>start_to_close_timeout</code> for one try, and <code>schedule_to_close_timeout</code> for all tries together</td><td>Without either of them the server refuses the step</td></tr><tr><td>Task queues</td><td>One for each kind of worker, such as <code>hiring</code> and <code>pdf</code></td><td>A name with a typing mistake is a new queue that nobody listens to</td></tr><tr><td>A second start with the same id</td><td>Refused while the first is open, which is the default</td><td>When the first has ended, the default allows it. For payroll, set the reuse policy to <em>reject duplicate</em></td></tr><tr><td>Large values</td><td>Put the file into <a href="/system-design/tech/s3">S3</a>, and its address into the history</td><td>A value may have 2 MB</td></tr></tbody></table>
+<p><strong>Releasing a change.</strong> You may change an activity at any time, because only its result is in the history. A change in the <em>workflow</em> is dangerous
+if it adds, removes or moves a step. There are two ways:</p>
+<ul>
+<li><strong>Worker versioning.</strong> Each worker says which version it is. A workflow that is <em>pinned</em> stays with its version until it ends, and the old workers
+run until they are empty. That is the simpler way for everything that lasts hours or days.</li>
+<li><strong>A patch.</strong> For workflows that run for months, put a branch into the code:</li>
+</ul>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">async</span><span style="color:#F47067"> def</span><span style="color:#DCBDFB"> badge</span><span style="color:#ADBAC7">(who: </span><span style="color:#6CB6FF">str</span><span style="color:#ADBAC7">) -&gt; </span><span style="color:#6CB6FF">None</span><span style="color:#ADBAC7">:             </span><span style="color:#768390"># called from run()</span></span>
+<span class="line"><span style="color:#F47067">    if</span><span style="color:#ADBAC7"> workflow.patched(</span><span style="color:#96D0FF">&quot;badge&quot;</span><span style="color:#ADBAC7">):              </span><span style="color:#768390"># began after this release</span></span>
+<span class="line"><span style="color:#F47067">        await</span><span style="color:#ADBAC7"> workflow.execute_activity(</span></span>
+<span class="line"><span style="color:#ADBAC7">            make_badge, who, </span><span style="color:#F69D50">start_to_close_timeout</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">ONE_TRY</span><span style="color:#ADBAC7">)</span></span></code></pre>
+<p><code>patched</code> leaves a mark in the history. Workflows that began earlier have no mark, so they skip the badge. When the last of them is gone, replace the line by
+<code>workflow.deprecate_patch(&quot;badge&quot;)</code>, and one release later remove that as well.</p>
+<p><strong>Test it with real histories.</strong> This belongs into the build. It fails if the new code does not fit what is running:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> temporalio.worker </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> Replayer</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">async</span><span style="color:#F47067"> def</span><span style="color:#DCBDFB"> test_running_workflows_still_fit</span><span style="color:#ADBAC7">(client):</span></span>
+<span class="line"><span style="color:#ADBAC7">    running </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> client.list_workflows(</span><span style="color:#96D0FF">&quot;TaskQueue = &#39;hiring&#39;&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    replayer </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> Replayer(</span><span style="color:#F69D50">workflows</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">[Hire])</span></span>
+<span class="line"><span style="color:#F47067">    await</span><span style="color:#ADBAC7"> replayer.replay_workflows(running.map_histories())</span></span></code></pre>
+<p>For ordinary tests there is <code>WorkflowEnvironment.start_time_skipping()</code>. It jumps over the seven days, so the test takes a moment.</p>
+<div class="slot"> <span class="n">6</span> <h2>Limits and performance numbers</h2> </div>
+<p><strong>What runs out first is the history of one workflow.</strong> It is read again at a replay, so it has a limit. Temporal warns at
+10,240 events or 10 MB, and ends the workflow at <strong>51,200 events or 50 MB</strong>.</p>
+<ul>
+<li><strong>One step is about 6 events</strong>, three for the step and three for the short task in which your function decides what is next. So one workflow
+can do about 51,200 ÷ 6 ≈ 8,500 steps, one after another.</li>
+<li><strong>15,000 employees with 2 steps each</strong> would be 30,000 steps, and that is far too many for one. With 150 children of 100
+people, each child has 200 steps, so about 1,200 events.</li>
+<li><strong>A workflow that never ends</strong>, one for each customer for example, calls <code>workflow.continue_as_new(…)</code>. It begins again with an empty history and
+the same id. Ask <code>workflow.info().is_continue_as_new_suggested()</code> when it is time.</li>
+<li><strong>2,000 steps</strong> may be open at the same time in one workflow, and 500 is what the manual recommends. It may get 10,000 signals in its life.</li>
+<li><strong>100 activities</strong> run at the same time in one Python worker by default. If your bank allows ten connections, set <code>max_concurrent_activities</code>
+yourself.</li>
+<li><strong>Retries</strong> wait 1, 2, 4, 8 seconds and so on, up to 100 seconds, and have no end. In an hour that is about 40 tries. Think of the server on
+the other side.</li>
+</ul>
+<p><strong>What it costs in the cloud.</strong> The first five million <em>actions</em> in a month cost $50 for each million (December 2026). A started workflow is one action, each try of a step
+is one, a timer is one, and a child is two. A payroll with 15,000 people and 2 steps each makes 30,000 + 300 for the children, so about 30,300 actions. That is $1.52. It gets
+cheaper with the amount, and 200 million actions in a month still cost $5,925. So do not send it every click of a website. For those, take a <a class="word" href="/system-design/words#log" aria-describedby="w-log">log</a> such as <a href="/system-design/tech/kafka">Kafka</a>.</p>
+<p><strong>How fast is it?</strong> Each step is written several times and goes over the network to the server and back. So think in tens of
+milliseconds for a step, and measure yours. For a mail nobody notices that. For an answer that a user waits for, it is the wrong tool.</p>
+<div class="slot"> <span class="n">7</span> <h2>Common use cases</h2> </div>
+<p><strong>A process with people in it.</strong> Hiring, a leave request, an expense that somebody must approve. The wait is a signal with a time limit, and
+the reminder is a loop with a timer.</p>
+<p><strong>Orders and payments that must be undone if something fails.</strong> Keep a list of undo steps and run it backwards. That is the
+<a href="/system-design/concepts/saga-vs-transaction">saga</a>, with an engine that makes sure it ends:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">async</span><span style="color:#F47067"> def</span><span style="color:#DCBDFB"> equip</span><span style="color:#ADBAC7">(who: </span><span style="color:#6CB6FF">str</span><span style="color:#ADBAC7">) -&gt; </span><span style="color:#6CB6FF">None</span><span style="color:#ADBAC7">:             </span><span style="color:#768390"># called from run()</span></span>
+<span class="line"><span style="color:#ADBAC7">    undo </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> []</span></span>
+<span class="line"><span style="color:#F47067">    try</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">        account </span><span style="color:#F47067">=</span><span style="color:#F47067"> await</span><span style="color:#ADBAC7"> workflow.execute_activity(</span></span>
+<span class="line"><span style="color:#ADBAC7">            create_account, who, </span><span style="color:#F69D50">start_to_close_timeout</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">ONE_TRY</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">        undo.append((close_account, account))</span></span>
+<span class="line"><span style="color:#ADBAC7">        laptop </span><span style="color:#F47067">=</span><span style="color:#F47067"> await</span><span style="color:#ADBAC7"> workflow.execute_activity(</span></span>
+<span class="line"><span style="color:#ADBAC7">            order_laptop, who, </span><span style="color:#F69D50">start_to_close_timeout</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">ONE_TRY</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">        undo.append((cancel_laptop, laptop))</span></span>
+<span class="line"><span style="color:#F47067">    except</span><span style="color:#6CB6FF"> Exception</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">        for</span><span style="color:#ADBAC7"> step, value </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> reversed</span><span style="color:#ADBAC7">(undo):</span></span>
+<span class="line"><span style="color:#F47067">            await</span><span style="color:#ADBAC7"> workflow.execute_activity(</span></span>
+<span class="line"><span style="color:#ADBAC7">                step, value, </span><span style="color:#F69D50">start_to_close_timeout</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">ONE_TRY</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">        raise</span></span></code></pre>
+<p>For the <code>except</code> to be reached, the step must be able to give up, so it needs a <code>schedule_to_close_timeout</code> or a largest number of tries.</p>
+<p><strong>Agents for AI.</strong> A model decides on the next tool, a tool can fail, a person may have to say yes. The call to the model is an activity, so its answer is in the
+history, and a crash does not pay for it again. See <a href="/system-design/concepts/agent-orchestration-tool-calling">agents and their tools</a>.</p>
+<p><strong>One place that knows the order of things.</strong> Instead of five services that send each other events, one function says what comes next. When that is good, and when it is
+not, is in <a href="/system-design/concepts/orchestration-vs-choreography">orchestration or choreography</a>.</p>
+<div class="slot"> <span class="n">8</span> <h2>Common failures and fixes</h2> </div>
+<div class="faults table-wrap">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>What you see</th><th>What it usually is</th><th>What proves it</th><th>What to do</th></tr></thead><tbody><tr><td>A workflow is started, and nothing at all happens</td><td>No worker listens to this queue. Often the name is spelled differently</td><td><code>temporal task-queue describe --task-queue hiring</code> shows no pollers</td><td>Start a worker, or repair the name</td></tr><tr><td>After a release, old workflows stand still, and new ones are fine</td><td>The new code does not fit their histories</td><td><code>temporal workflow show --workflow-id hire-88</code> ends with failed workflow tasks and a non-determinism error</td><td>Bring the old version back. Then use a version or a patch</td></tr><tr><td>The same error, without a release</td><td>A clock, a random number or a setting in the workflow</td><td>Replay this one history on your laptop, and see at which step it differs</td><td>Move it into an activity, or use <code>workflow.now()</code></td></tr><tr><td>A step is tried again for days</td><td>The error will never go away, and the default never gives up</td><td><code>temporal workflow describe --workflow-id hire-88</code> shows the open step, its tries and its last error</td><td>Mark this error as final. Correct the data, then let the workflow ask again</td></tr><tr><td>Two laptops, two mails, two payments</td><td>The worker died after the effect and before the report, or the time limit is shorter than the work</td><td>The step’s number of tries is above 1</td><td>A key that is the same at each try. A longer time limit, or <a class="word" href="/system-design/words#heartbeat" aria-describedby="w-heartbeat">heartbeats</a></td></tr><tr><td>After a crash everything waits for an hour</td><td><code>start_to_close_timeout</code> is an hour, and the server knows nothing else</td><td>The step is shown as running, and its worker does not exist</td><td>A shorter limit, and heartbeats for long steps</td></tr><tr><td>Workflows are ended by the server</td><td>The history is over 51,200 events or 50 MB</td><td><code>temporal workflow describe</code> shows the length of the history</td><td>Children for each hundred, <code>continue_as_new</code>, and files into <a class="word" href="/system-design/words#s3" aria-describedby="w-s3">S3</a></td></tr><tr><td>All steps are slow to start, and the workers are not busy</td><td>Their places are taken by steps that wait for something</td><td>The <a class="word" href="/system-design/words#metric" aria-describedby="w-metric">metric</a> <code>worker_task_slots_available</code> is at zero</td><td>More places if they only wait, more workers if they compute. A queue of their own for slow steps</td></tr></tbody></table></div>
+<p><strong>Stop one the right way.</strong> <code>temporal workflow cancel</code> asks the workflow to stop, and it can still run its undo steps. <code>temporal workflow terminate</code> ends it at once, and your code hears
+nothing of it. So terminate leaves the laptop on order.</p>
+<p><strong>What to watch:</strong></p>
+<ul>
+<li><strong>How long a step waits for a free worker</strong>, <code>temporal_activity_schedule_to_start_latency</code>. Normally it is far below a second. Above ten seconds for some minutes, you need more
+workers.</li>
+<li><strong>Failed workflow tasks.</strong> After a release this should stay at zero. One is enough to look, because it means that your code does not fit.</li>
+<li><strong>The oldest open workflow of each type.</strong> Hiring takes three weeks, so one of forty days is stuck. No error will tell you.</li>
+<li><strong>The longest history.</strong> Above 10,000 events, talk about it.</li>
+</ul>
+<div class="slot"> <span class="n">9</span> <h2>When not to use it, and the alternatives</h2> </div>
+<p><strong>One step is a queue.</strong> Making a PDF or sending a mail needs a retry and nothing more. Take <a href="/system-design/tech/celery">Celery</a>, or a <a href="/system-design/recipes/job-queue-postgres">table with
+jobs</a>.</p>
+<p><strong>Two or three steps without waiting are a table.</strong> A column <code>status</code> and a small loop are easy to understand, and there is no new server. Change when
+the third special case arrives.</p>
+<p><strong>Nightly data jobs</strong> with “do last Tuesday again” are <a href="/system-design/tech/airflow">Airflow</a>. <strong>Thousands of events a second</strong> are <a href="/system-design/tech/kafka">Kafka</a>
+and <a href="/system-design/tech/flink">Flink</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>Temporal</th><th>Step Functions</th><th>Lambda durable functions</th><th>Restate</th><th>DBOS</th></tr></thead><tbody><tr><td>You write</td><td>Ordinary code</td><td>A diagram, as <a class="word" href="/system-design/words#json" aria-describedby="w-json">JSON</a></td><td>Ordinary code</td><td>Ordinary code</td><td>Ordinary code</td></tr><tr><td>What you run</td><td>Server with a database, or their cloud, and always your workers</td><td>Nothing</td><td>Nothing</td><td>One program that stands in front of your services</td><td>A library, and the Postgres you have</td></tr><tr><td>Longest run</td><td>No limit in time, 51,200 events</td><td>1 year, 25,000 events</td><td>1 year</td><td>See its manual</td><td>See its manual</td></tr><tr><td>Code must be <a class="word" href="/system-design/words#deterministic" aria-describedby="w-deterministic">deterministic</a></td><td>Yes</td><td>There is no code</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Take it when</td><td>Many long processes, several teams or languages</td><td>You glue <a class="word" href="/system-design/words#aws" aria-describedby="w-aws">AWS</a> services together</td><td>Everything is in Lambda already</td><td>You want an engine with few parts</td><td>You have Postgres and want no new server</td></tr></tbody></table>
+<p>The limits of <em>Express</em> workflows in Step Functions are different: five minutes, and an <a class="word" href="/system-design/words#asynchronous" aria-describedby="w-asynchronous">asynchronous</a> run may happen more than once. <em>Standard</em> repeats a step only if you ask for retries.</p>
+<p><strong>Cadence</strong> is the older sister. It is still there, and the ideas are the same. For something new, take Temporal, unless you
+have Cadence already.</p>
+<p><strong>Who decides?</strong> One company, Temporal Technologies, makes the server and sells the cloud. The licence of the code is MIT, so you can move from their cloud to your own servers. Your
+workflows are written for their library, though. Moving to another engine means writing them again.</p>
+<h3>Sources</h3>
+<div class="sources"><div class="src"><a href="https://docs.temporal.io/encyclopedia/event-history/event-history-python">Temporal: Event History, with Python</a><span class="what">What replay does, and which entries a step and a timer leave. Read, like all pages here, in December 2026.</span></div><div class="src"><p><a href="https://docs.temporal.io/encyclopedia/detecting-activity-failures">Detecting activity failures</a> and <a href="https://docs.temporal.io/encyclopedia/retry-policies">retry policies</a>, <a href="https://docs.temporal.io/develop/python/failure-detection">in Python</a>
+<span class="what">The four time limits, heartbeats, and retries without an end.</span></p></div><div class="src"><p><a href="https://docs.temporal.io/cloud/limits">Limits of the cloud</a> and <a href="https://docs.temporal.io/self-hosted-guide/defaults">defaults of your own server</a>
+<span class="what">Events, megabytes, signals and open steps.</span></p></div><div class="src"><p><a href="https://docs.temporal.io/develop/python/versioning">Versioning in Python</a> and <a href="https://docs.temporal.io/production-deployment/worker-deployments/worker-versioning">worker versioning</a>
+<span class="what"><code>patched</code>, <code>deprecate_patch</code>, and workflows that are pinned to a version.</span></p></div><div class="src"><p><a href="https://docs.temporal.io/develop/python/testing-suite">Testing in Python</a>, <a href="https://docs.temporal.io/develop/python/message-passing">messages</a>, <a href="https://docs.temporal.io/develop/python/continue-as-new">continue-as-new</a> and <a href="https://docs.temporal.io/develop/python/python-sdk-sandbox">the sandbox</a>
+<span class="what">Replay tests, tests that skip time, signals, and what the sandbox catches.</span></p></div><div class="src"><p><a href="https://docs.temporal.io/cli/workflow">Commands for workflows</a>, <a href="https://docs.temporal.io/cli/task-queue">for task queues</a> and <a href="https://docs.temporal.io/cli/server">for the small server</a>
+<span class="what">All commands of parts 4 and 8.</span></p></div><div class="src"><p><a href="https://docs.temporal.io/workflow-execution/workflowid-runid">Workflow id</a> and <a href="https://docs.temporal.io/activity-definition">activities</a>
+<span class="what">What a second start with the same id does, and the key for a repeated step.</span></p></div><div class="src"><p><a href="https://docs.temporal.io/develop/worker-tuning-reference">Worker tuning</a>, <a href="https://docs.temporal.io/references/service-configuration">configuration of the server</a> and <a href="https://docs.temporal.io/temporal-service/temporal-server">its shards</a>
+<span class="what">100 activities at once, the databases, and the number that cannot be changed.</span></p></div><div class="src"><p><a href="https://temporal.io/pricing">Prices</a> and <a href="https://docs.temporal.io/cloud/actions">what counts as an action</a>
+<span class="what">$50 for a million, and what a child costs.</span></p></div><div class="src"><p><a href="https://github.com/temporalio/temporal">Temporal on GitHub</a> and <a href="https://pypi.org/project/temporalio/">temporalio on PyPI</a>
+<span class="what">Licence, and where it came from.</span></p></div><div class="src"><p><a href="https://docs.aws.amazon.com/step-functions/latest/dg/service-quotas.html">Step Functions: quotas</a>, <a href="https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html">its two kinds</a> and <a href="https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html">Lambda durable functions</a>
+<span class="what">A year, 25,000 events, and replay inside Lambda.</span></p></div><div class="src"><p><a href="https://docs.restate.dev/foundations/key-concepts">Restate: Key concepts</a> and <a href="https://docs.dbos.dev/architecture">DBOS: Architecture</a>
+<span class="what">The two neighbours with fewer parts, in their own words.</span></p></div></div><div class="word-card" popover="manual"><b>Replay</b><p id="w-replay">To go through old messages again from the start and redo the work.</p><p class="picture">Like watching a recorded match again from the start.</p><a href="/system-design/concepts/event-sourcing">Lesson: Event sourcing</a></div><div class="word-card" popover="manual"><b>Client</b><p id="w-client">The program that asks for something, such as the app on your phone.</p><p class="picture">Like the customer at a counter.</p><a href="/system-design/concepts/peer-to-peer-vs-client-server">Lesson: Peer-to-peer or client-server</a></div><div class="word-card" popover="manual"><b>Server</b><p id="w-server">A computer, or a program on it, that waits for requests and answers them.</p><p class="picture">Like a waiter: you ask, they bring.</p><a href="/system-design/concepts/peer-to-peer-vs-client-server">Lesson: Peer-to-peer or client-server</a></div><div class="word-card" popover="manual"><b>Queue</b><p id="w-queue">A line of work waiting for something to be free to do it.</p><p class="picture">Like people waiting at a ticket counter.</p><a href="/system-design/concepts/queueing">Lesson: Queueing and utilisation</a></div><div class="word-card" popover="manual"><b>Query</b><p id="w-query">A question you ask a database, such as “which orders came in today?”</p><p class="picture">Like asking a librarian for all the books on cooking.</p></div><div class="word-card" popover="manual"><b>Postgres</b><p id="w-postgres">A popular free database that keeps data in tables.</p><p class="picture">Like a filing cabinet that checks every form before it goes in.</p></div><div class="word-card" popover="manual"><b>MySQL</b><p id="w-mysql">A widely used free database, found behind many websites.</p><p class="picture">Like the family car: it is everywhere, and everybody can repair it.</p></div><div class="word-card" popover="manual"><b>Cassandra</b><p id="w-cassandra">A database spread over many machines, with no single one in charge.</p><p class="picture">Like a choir that sings without a conductor.</p></div><div class="word-card" popover="manual"><b>Log</b><p id="w-log">A list of what happened, in order, with new lines only ever added at the end.</p><p class="picture">Like a ship’s logbook.</p><a href="/system-design/concepts/queue-vs-log">Lesson: Queue vs. log</a></div><div class="word-card" popover="manual"><b>Heartbeat</b><p id="w-heartbeat">A small regular message that says “I am still alive”.</p><p class="picture">Like a hiker who texts home every hour.</p><a href="/system-design/concepts/failure-detection">Lesson: Failure detection</a></div><div class="word-card" popover="manual"><b>S3</b><p id="w-s3">Amazon’s online file store, which keeps huge numbers of files cheaply.</p><p class="picture">Like a warehouse where you rent only as much space as you use.</p><a href="/system-design/concepts/object-storage-durability">Lesson: Object storage and durability</a></div><div class="word-card" popover="manual"><b>Metric</b><p id="w-metric">A number measured over and over, such as requests per minute.</p><p class="picture">Like the temperature on a hospital chart.</p><a href="/system-design/concepts/metrics-logs-traces">Lesson: Metrics, logs and traces</a></div><div class="word-card" popover="manual"><b>JSON</b><p id="w-json">A common way to write data as plain text that both people and programs can read.</p><p class="picture">Like a list with a name and a value on each line.</p><a href="/system-design/concepts/binary-schema-encodings">Lesson: Protobuf, Avro and JSON</a></div><div class="word-card" popover="manual"><b>Deterministic</b><p id="w-deterministic">Always giving the same result from the same input.</p><p class="picture">Like a calculator.</p><a href="/system-design/concepts/determinism-as-design-tool">Lesson: Determinism</a></div><div class="word-card" popover="manual"><b>AWS</b><p id="w-aws">Amazon’s cloud, where you rent computers and storage and pay for what you use.</p><p class="picture">Like renting a car instead of buying one.</p></div><div class="word-card" popover="manual"><b>Asynchronous</b><p id="w-asynchronous">Starting something and getting on with other work instead of waiting for it to finish.</p><p class="picture">Like putting the washing machine on and going out.</p><a href="/system-design/concepts/blocking-vs-async">Lesson: Blocking vs async</a></div>  <div class="slot"> <span class="n">10</span> <h2>What it can and cannot do</h2> </div> <div class="table-wrap"> <table> <thead><tr><th>You need</th><th>Can it?</th><th>What to know</th></tr></thead> <tbody> <tr> <th scope="row">Steps over days (workflow)</th> <td class="good">Yes</td> <td>This is what it is for. The function waits for days or for a person, and every restart and release happens underneath it.</td> </tr><tr> <th scope="row">Each job to one worker (work queue)</th> <td class="good">Yes</td> <td>Each step goes to one free worker. For single jobs with one step, a plain queue is cheaper and simpler.</td> </tr><tr> <th scope="row">A worker dies, the job lives (acknowledgement)</th> <td class="good">Yes</td> <td>A step that does not report back in time is given out again. The server knows it only by the clock, so <code>start_to_close_timeout</code> decides how long that takes.</td> </tr><tr> <th scope="row">Try again later, by itself (delayed retry)</th> <td class="good">Yes</td> <td>Steps are retried without an end by default, after 1, 2, 4 seconds and so on, up to 100. Name the errors that will never go away.</td> </tr><tr> <th scope="row">Not now, but tomorrow at nine (delay)</th> <td class="good">Yes</td> <td>A timer is a row in the database, for a minute or for a year. Nothing runs while it waits.</td> </tr><tr> <th scope="row">Every night at two (schedule)</th> <td class="good">Yes</td> <td>Schedules start a workflow by the clock, and you see each run. For one nightly job alone, cron is enough.</td> </tr><tr> <th scope="row">Put bad messages aside (dead letters)</th> <td class="warn">With limits</td> <td>There is no drawer. A failed workflow stays in the list with its whole history, until the retention time is over.</td> </tr><tr> <th scope="row">In order for each customer (order by key)</th> <td class="warn">With limits</td> <td>One workflow for each employee, with their number as its id, handles its signals one after another. That is order, at the price of a workflow.</td> </tr><tr> <th scope="row">One message to many (pub/sub)</th> <td class="bad">No</td> <td>It gives orders to your own code. For “an employee was hired”, which many systems want to hear, take Kafka or RabbitMQ.</td> </tr><tr> <th scope="row">Millions that wait (long backlog)</th> <td class="warn">With limits</td> <td>Millions of waiting workflows are rows and cost storage. A flood of small events is the wrong load, because every step is written several times.</td> </tr><tr> <th scope="row">More machines for more writes (scaling out)</th> <td class="warn">With limits</td> <td>Workers, as many as you like. If you run the server yourself, the number of history shards is fixed on the first day.</td> </tr><tr> <th scope="row">Saved means saved (durable)</th> <td class="good">Yes</td> <td>The history is saved before anything goes on. If you run it yourself, it is as safe as the database under it.</td> </tr><tr> <th scope="row">Nothing to run (managed)</th> <td class="warn">With limits</td> <td>Temporal Cloud runs the server. The workers with your code stay with you in both cases.</td> </tr> </tbody> </table> </div> <p><a href="/system-design/tech#matrix">Start from what you need, and see which tools can do it</a></p>  <section class="asked" id="asked"> <div class="slot"><h2>Interview questions</h2></div> <p class="asked-lede">Say your answer aloud before you open it. Talking is half of the job.</p> <ol> <li> <p class="asked-who">Everybody is asked this</p> <details> <summary><span>You have a queue with workers already. What does Temporal give you on top?</span></summary> <div class="asked-a"> <p>A queue remembers one job until it is done. It does not know that this job was step three of five, and what should come next. So I write that myself, with a column <code>status</code>, a job that looks for stuck rows, and code that starts the next step.</p><p>Temporal remembers the whole process. I write the five steps as one function, with an ordinary <code>if</code> and <code>try</code>, and it can wait for a week in the middle. If a worker dies, another one goes on at the same place. I would not take it for a job with one step.</p> <p class="asked-then"><b>Then they ask:</b> <span>Three steps, no waiting, two hundred times a day. Still Temporal?</span></p> </div> </details> </li><li>  <details> <summary><span>What is the difference between a workflow and an activity?</span></summary> <div class="asked-a"> <p>The workflow decides, and the activity does. The workflow is the function that says “first the account, then the laptop, then wait”. It is played again after a crash, so it must take the same way each time and may not touch anything outside.</p><p>An activity is one step that touches the world. It calls the shop, writes a row, reads the clock. Its result is saved in the history, so it is not carried out again once it has reported back. Before that it may run twice.</p> <p class="asked-then"><b>Then they ask:</b> <span>Where does a query to your database belong?</span></p> </div> </details> </li><li>  <details> <summary><span>A workflow sleeps for 30 days. What is running during that time?</span></summary> <div class="asked-a"> <p>Nothing of mine. The server has saved a timer, and the workflow is a history in a database. The worker may even throw it out of its memory.</p><p>After 30 days the server puts a small task into the queue. Some worker takes it, plays the function from the top with the saved results, arrives at the sleep, sees that it is over, and goes on. It can be a machine that did not exist when the workflow began.</p> <p class="asked-then"><b>Then they ask:</b> <span>You released twenty new versions in these 30 days. Is that a problem?</span></p> </div> </details> </li><li> <p class="asked-who">The harder one</p> <details> <summary><span>Why must workflow code be deterministic, and how do you make sure of it?</span></summary> <div class="asked-a"> <p>Because after a crash the function runs again, and the engine compares each command with the history. If the history says “laptop” and the code now asks for “badge”, it cannot go on. So no clock, no random number, no call over the network between the steps.</p><p>Three things help. The Python library runs workflows in a sandbox that catches many of these calls. I use <code>workflow.now()</code> for the time. And in the build I replay some real histories against the new code, because a review does not see everything.</p> <p class="asked-then"><b>Then they ask:</b> <span>The error comes on Tuesday, and nobody released anything. What could it be?</span></p> </div> </details> </li><li>  <details> <summary><span>Does Temporal carry out each step exactly once?</span></summary> <div class="asked-a"> <p>The result is taken over once. The work itself can happen more than once. If the worker dies after the bank has the order and before it has reported back, the server sees only that the time is over, and gives the step to somebody else.</p><p>So every activity that changes something outside needs an idempotency key. The run id of the workflow with the id of the activity is a good one, because it is the same at each retry. The bank, and not Temporal, must then notice the repeat.</p> <p class="asked-then"><b>Then they ask:</b> <span>The other side does not know such keys.</span></p> </div> </details> </li><li>  <details> <summary><span>Two thousand people are in the middle of being hired, and you must add a step. How?</span></summary> <div class="asked-a"> <p>First I ask how long the running ones still need. If it is a few days, I use worker versioning and pin each workflow to the version it began with. The old workers stay until they have nothing left to do.</p><p>If they run for months, I put a branch into the code with <code>workflow.patched("badge")</code>. New ones make the badge, old ones go the old way. When the last old one is gone, I remove the branch in two releases. Before either, I replay real histories in the build.</p> <p class="asked-then"><b>Then they ask:</b> <span>Somebody forgot the branch, and 2,000 workflows show an error. Are they lost?</span></p> </div> </details> </li><li>  <details> <summary><span>Write the undo of a hiring that fails halfway. What does Temporal take off you, and what not?</span></summary> <div class="asked-a"> <p>I keep a list of undo steps. After the account I add “close the account”, after the laptop “cancel the order”. In the <code>except</code> I run the list backwards, each as an activity. That is a saga.</p><p>Temporal makes sure that the undo really comes to its end, even if a worker dies in the middle of it, and it retries. It does not know what the undo is. I still decide what can be taken back at all, and what happens if a laptop is on its way already.</p> <p class="asked-then"><b>Then they ask:</b> <span>The undo of step two fails for good. Who finds out?</span></p> </div> </details> </li><li> <p class="asked-who">For a senior job</p> <details> <summary><span>Design the monthly payroll for 15,000 employees on Temporal.</span></summary> <div class="asked-a"> <p>One parent for the company and the month, with the id <code>payroll-acme-2027-01</code>. A second start with that id is refused while the first runs, and I set the reuse policy to reject for afterwards as well, so that a second click pays nobody twice.</p><p>The parent freezes the inputs and starts 150 children of 100 people each. One history for all 15,000 would be over the limit of 51,200 events. The payslips go to S3, and only their addresses into the history. Then it waits for an approval as a signal, with a reminder each day.</p><p>Paying is one activity for each batch, with a key, so the bank knows a repeat. I limit how many run at once by the number of connections the bank allows. A batch that fails for good goes to a person, and the other 149 go on.</p> <p class="asked-then"><b>Then they ask:</b> <span>Somebody finds a mistake after the approval, and half the batches are out.</span></p> </div> </details> </li><li>  <details> <summary><span>After a release, new hires are fine, and old ones stand still. There is no failed workflow. Walk me through it.</span></summary> <div class="asked-a"> <p>It sounds like a change under running workflows. A replay that does not fit fails the <em>task</em>, and by default the workflow stays open and the task is tried again. So nothing is red in the list of failures. I open one of the old ones and look for the failed task with a non-determinism error.</p><p>Then I bring the old version back. The next try fits the history, and they go on where they were. Nothing is lost, because the history was never changed. After that I add the branch with <code>patched</code> and test it with the histories of those that got stuck.</p><p>And I add two things for the future: a replay test in the build, and an alarm on failed workflow tasks, not only on failed workflows.</p> <p class="asked-then"><b>Then they ask:</b> <span>Between the release and the way back, 300 new ones have started on the new code.</span></p> </div> </details> </li> </ol> </section> <section class="used" aria-labelledby="used"> <div class="slot"><h2 id="used">Where this site uses it</h2></div>  <h3>Systems</h3> <ul><li><a href="/system-design/systems/workflow-engine"><b>Workflow engine</b><span>Code that sleeps for a month and wakes on another machine as if nothing had happened.</span></a></li><li><a href="/system-design/systems/ai-agent"><b>AI agent</b><span>It acts in the world, so a retry can do real damage.</span></a></li><li><a href="/system-design/systems/ci-pipeline"><b>Build pipeline</b><span>Run strangers’ code safely, in bursts.</span></a></li><li><a href="/system-design/systems/food-delivery"><b>Food delivery</b><span>One order lives forty minutes across three people’s phones.</span></a></li><li><a href="/system-design/systems/online-store"><b>Online store</b><span>One order, five services, and any can fail halfway.</span></a></li><li><a href="/system-design/systems/e-signature"><b>E-signature</b><span>Proof that outlives the company that made it.</span></a></li></ul>  <h3>Lessons</h3> <ul><li><a href="/system-design/concepts/durable-execution-as-a-primitive"><b>Durable execution</b><span>Durable execution: workflows that survive crashes through replay</span></a></li><li><a href="/system-design/concepts/idempotent-replayable-pipelines"><b>Idempotent data pipelines</b><span>Idempotent data pipelines: safe reruns and backfills</span></a></li><li><a href="/system-design/concepts/orchestration-vs-choreography"><b>Orchestration vs choreography</b><span>Orchestration or choreography: how to coordinate a process across services</span></a></li><li><a href="/system-design/concepts/determinism-as-design-tool"><b>Determinism</b><span>Determinism: replayable logs, replicas and calculations</span></a></li><li><a href="/system-design/concepts/saga-vs-transaction"><b>Sagas</b><span>The saga pattern: transactions across services with compensating actions</span></a></li></ul>  </section> <nav class="lesson-foot" aria-label="Other tools"> <a href="/system-design/tech/debezium"><span class="k">Before</span>Debezium</a> <a href="/system-design/tech/clickhouse"><span class="k">After</span>ClickHouse</a> </nav> </article> <script type="module" src="/system-design/_astro/_...slug_.astro_astro_type_script_index_0_lang.Cth91GP0.js"></script>  </main> <footer class="site-foot"> <p>Three free courses for engineers: system design, AI and algorithms. Every number in a simulation is worked out in your browser while you watch.</p> <nav aria-label="Everything on this site"> <div><p>Learn</p><a href="/system-design/start">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a></div><div><p>Look something up</p><a href="/system-design/concepts">All lessons</a><a href="/system-design/systems">All systems</a><a href="/system-design/problems">Written designs</a><a href="/system-design/tech">Tools</a><a href="/system-design/recipes">Code recipes</a><a href="/system-design/words">Glossary</a><a href="/system-design/map">Concept map</a></div><div><p>Try something out</p><a href="/system-design/visuals">Simulations</a><a href="/system-design/lab">System lab</a><a href="/system-design/ai/serve">LLM serving simulator</a><a href="/system-design/ai/chips">Chip explorer</a><a href="/system-design/ai/models">Model explorer</a><a href="/system-design/ai/code">AI code gym</a><a href="/system-design/dsa/which">Pattern practice</a></div> </nav> </footer> </div> </div> <script type="module">const a=document.documentElement,h=document.getElementById("app"),t=document.querySelector(".topbar .more"),n=document.getElementById("menu-toggle"),s=document.getElementById("rail-toggle"),o=e=>e?.getAttribute("aria-expanded")==="true";document.fonts.ready.then(()=>{const e=a.dataset.theme;a.dataset.theme=e??(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),e||delete a.dataset.theme});const l=e=>{n.setAttribute("aria-expanded",String(e)),t.open=e,a.style.overflow=e?"hidden":""},d=e=>{s&&(s.setAttribute("aria-expanded",String(e)),h.dataset.rail=e?"open":"closed",e&&dispatchEvent(new Event("rail-open")))};n.addEventListener("click",()=>{d(!1),l(!o(n))});s?.addEventListener("click",()=>{l(!1),d(!o(s))});document.addEventListener("click",e=>{const r=e.target;t.open&&!o(n)&&!t.contains(r)&&(t.open=!1),o(s)&&!r.closest("#rail, #rail-toggle, .parts-line")&&d(!1)});t.addEventListener("focusout",e=>{!o(n)&&e.relatedTarget&&!t.contains(e.relatedTarget)&&(t.open=!1)});addEventListener("keydown",e=>{e.key==="Escape"&&(o(n)?(l(!1),n.focus()):t.open?(t.open=!1,t.querySelector("summary").focus()):o(s)&&(d(!1),s.focus()))});document.addEventListener("keydown",e=>{const r=e.target.closest?.('[role="tab"]'),i={ArrowRight:1,ArrowLeft:-1}[e.key];if(!r||!i||e.defaultPrevented)return;const c=[...r.closest('[role="tablist"]').querySelectorAll('[role="tab"]')],m=c[(c.indexOf(r)+i+c.length)%c.length];e.preventDefault(),e.stopPropagation(),m.focus(),m.click()});const f=()=>{l(!1),d(!1)};matchMedia("(min-width: 46.01rem)").addEventListener("change",f);addEventListener("pageshow",e=>{e.persisted&&f()});document.getElementById("theme").addEventListener("click",()=>{const e=(a.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";a.dataset.theme=e?"light":"dark";try{localStorage.setItem("theme",a.dataset.theme)}catch{}dispatchEvent(new Event("themechange"))});</script> </body> </html>

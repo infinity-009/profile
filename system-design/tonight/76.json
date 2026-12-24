@@ -1,1 +1,0 @@
-{"to":"concepts/wal-and-fsync","name":"Write-ahead log and fsync","see":"A loop with 10,000 inserts takes a minute.","choose":["More checkpoints mean more whole pages in the log.","Each insert is a transaction with its own fsync.","The disk or the network volume has an error."],"right":1,"act":"One transaction for 500 or 1,000 rows.","at":"03:58"}

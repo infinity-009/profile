@@ -1,1 +1,0 @@
-{"to":"concepts/long-running-and-bulk-apis","name":"Long-running and bulk APIs","see":"“504”, and the data is there anyway.","choose":["One large job stands in front.","Rows were refused, and only the log knows.","A long request was cut off, and the program went on."],"right":2,"act":"Make it a job, and answer 202.","at":"02:32"}

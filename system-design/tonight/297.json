@@ -1,1 +1,0 @@
-{"to":"concepts/tls-byte-by-byte","name":"TLS and HTTPS","see":"“certificate has expired”, everywhere at once.","choose":["The clock of that machine is wrong.","The intermediate is missing.","The renewal failed weeks ago, or the server was never told to load the new file."],"right":2,"act":"Automatic renewal, a reload after it, and an alarm at 21 days.","at":"02:13"}

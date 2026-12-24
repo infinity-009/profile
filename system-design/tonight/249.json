@@ -1,1 +1,0 @@
-{"to":"concepts/reserved-capacity-lock-in","name":"Reserved capacity","see":"Used only 80% of the promise.","choose":["Servers were removed, or moved to another type.","A promise ended, and nobody noticed.","A discount is no reservation."],"right":0,"act":"Move other work under it, and stop buying.","at":"02:15"}

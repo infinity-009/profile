@@ -1,1 +1,0 @@
-{"to":"concepts/udp-and-when","name":"UDP, and when you want it","see":"Numbers are too low at busy hours, with no error anywhere.","choose":["No id, or nobody compares it.","Somebody uses it to attack that address.","The receive buffer overflows."],"right":2,"act":"Look at <code>UdpRcvbufErrors</code>, enlarge the buffer, let one thread only read.","at":"01:13"}

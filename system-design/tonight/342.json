@@ -1,1 +1,0 @@
-{"to":"concepts/consistent-hashing","name":"Consistent hashing","see":"The hit rate falls to 10% after a server was added.","choose":["Too few places, so one server got everything.","Hash modulo N.","A new version or another library places the points in another way."],"right":1,"act":"Take the old number back at once, then change the rule.","at":"01:14"}

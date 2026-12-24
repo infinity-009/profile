@@ -1,0 +1,818 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Performance debugging | System Design, Visually</title><meta name="description" content="The tools for a slow system are easy to learn. The order in which to use them is not, and most lost days are lost there. You will learn to state the problem in one sentence, to halve the way of a request until one box is left, to tell work from waiting, and to prove that your repair was the reason.
+"><meta property="og:title" content="Performance debugging"><meta property="og:description" content="The tools for a slow system are easy to learn. The order in which to use them is not, and most lost days are lost there. You will learn to state the problem in one sentence, to halve the way of a request until one box is left, to tell work from waiting, and to prove that your repair was the reason.
+"><meta property="og:image" content="https://www.mallikarjunreddy.com/system-design/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="color-scheme" content="light dark"><link rel="preload" as="font" type="font/woff2" href="/system-design/_astro/instrument-sans-latin-wght-normal.BbzFLZTg.woff2" crossorigin><link rel="icon" type="image/svg+xml" href="/system-design/favicon.svg"><script>
+      // Before the first paint, so the page never flashes the wrong theme. ?theme=dark wins for one visit only.
+      document.documentElement.dataset.js = '';
+      try {
+        const q = new URLSearchParams(location.search).get('theme');
+        const t = q === 'dark' || q === 'light' ? q : localStorage.getItem('theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script><script>{function lastPages(text, base) {
+let all;
+try { all = JSON.parse(text); } catch { return []; }
+if (!all || typeof all !== 'object' || Array.isArray(all)) return [];
+return Object.entries(all)
+.filter(([course, p]) => ['start', 'ai', 'dsa'].includes(course) && typeof p?.to === 'string' && p.to.startsWith(base + '/') && !p.to.includes('//') && typeof p.name === 'string' && p.name)
+.map(([course, { to, name, step }]) => ({ course, to, name, step: typeof step === 'string' ? step : '' }))
+.reverse();
+}
+function openPage(text, base, { course, to, name, step }) {
+const before = lastPages(text, base).reverse().filter((p) => p.course !== course);
+return JSON.stringify(Object.fromEntries([...before, { course, to, name, step }].map(({ course: c, ...p }) => [c, p])));
+}
+
+const base = '/system-design';
+const kept = () => { try { return localStorage.getItem('sdv.last.v1'); } catch { return null; } };
+try { localStorage.setItem('sdv.last.v1', openPage(kept(), base, { ...{"course":"start","name":"Performance debugging","step":"look-inside"}, to: location.pathname })); } catch { /* storage is blocked */ }
+}</script><style>:root{--word-card: min(21rem, 100vw - 2rem)}a.word,a.word:hover{color:inherit;text-decoration:underline dotted 1.5px var(--slate);text-underline-offset:.26em;cursor:help}a.word:hover,a.word[aria-expanded=true]{color:var(--ink);text-decoration-color:var(--ink)}.word-card[popover]{position:absolute;inset:auto;width:var(--word-card);margin:0;padding:1rem 1.2rem 1.1rem;border:1px solid var(--edge-hi);border-radius:var(--r-panel);background:var(--panel);color:var(--ink);font:400 1rem/1.5 var(--face)}.word-card b{display:block;font:560 1.125rem/1.35 var(--face);letter-spacing:-.018em}.word-card p{margin:.25rem 0 0;color:var(--ink-soft);text-wrap:pretty}.word-card .picture{color:var(--slate)}.word-card a{display:inline-block;margin-top:.6rem}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.DqY6v2Ak.css">
+<style>.crumbs[data-astro-cid-5qhezwrn]{display:flex;margin-bottom:.9rem;flex-wrap:wrap;gap:.1rem 1.2rem;font:480 .95rem/1.5 var(--face);color:var(--slate)}.crumbs[data-astro-cid-5qhezwrn] ol[data-astro-cid-5qhezwrn]{display:flex;flex-wrap:wrap;gap:0;margin:0;padding:0;list-style:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]{display:flex;margin:0;padding:0}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:not(:last-child):after{content:"›";align-self:center;margin:0 .55rem}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{color:var(--ink-soft);text-decoration:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:last-child a[data-astro-cid-5qhezwrn]{color:var(--ink)}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]:hover{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}@media(max-width:40rem){.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{display:inline-block;padding:.3rem 0}}
+.ways{table-layout:fixed;min-width:40rem}.ways :is(th,td){min-width:0;padding:1.1rem 1.6rem 1.2rem 0}.ways tr>:first-child{width:8.2rem;padding-right:1rem}.ways tbody th{color:var(--slate);font:400 1rem/1.5 var(--face)}.ways tbody td{color:var(--ink-soft);font:400 1rem/1.55 var(--face)}.ways tbody tr:first-child td{color:var(--ink)}.ways thead th{padding-bottom:1.3rem;vertical-align:top}.ways thead a{color:var(--ink);font:var(--title-w) 1.35rem/1.15 var(--face);letter-spacing:-.03em;text-decoration:none}.ways thead a:hover{text-decoration:underline;text-decoration-thickness:1px}@media(max-width:46rem){.ways{display:block;min-width:0}.ways thead{display:none}.ways :is(tbody,tr,th,td){display:block}.ways tr>:first-child{width:auto}.ways tbody tr{padding:1.3rem 0 1.2rem;border-top:1px solid var(--edge-hi)}.ways tbody :is(th,td){padding:0;border:0}.ways tbody th{padding-bottom:.2rem;color:var(--ink);font:var(--title-w) 1.25rem/1.25 var(--face);letter-spacing:-.025em}.ways tbody td{margin-top:.7rem}.ways td[data-way]:before{content:attr(data-way);display:block;color:var(--slate)}.ways tbody td:not([data-way]) a{display:block;padding:.35rem 0}}.ways small{display:block;margin-top:.4rem;color:var(--slate);font:400 1rem/1.4 var(--face)}p[data-astro-cid-sjh5edtt]{max-width:37rem;margin:.9rem 0 2rem;color:var(--ink-soft);font-size:1.125rem}
+.inshort{container-type:inline-size;display:grid;gap:1.2rem}.inshort h2{margin:0;font-size:1.3rem;line-height:1.2;letter-spacing:-.025em}.inshort p{margin:0}.is-what{max-width:41rem;margin-top:-.95rem!important;color:var(--ink);font-size:1.125rem;line-height:1.55;text-wrap:pretty}.is-drawing{display:grid;gap:1.5rem;position:relative;padding:1.3rem 1.4rem;border:1px solid var(--edge);border-radius:var(--r-panel);background:var(--map)}.is-drawing figure{display:grid;gap:.7rem;margin:0}.is-drawing figure+figure{padding-top:1.4rem;border-top:1px solid var(--edge)}.is-drawing figcaption{color:var(--ink-soft);font:560 1rem/1.3 var(--face);letter-spacing:-.015em}.is-drawing svg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--face)}.is-drawing svg.is-tall{display:none}.is-line{fill:none;stroke:var(--slate);stroke-width:1.5}.is-head{fill:var(--slate)}.is-drawing text{text-anchor:middle;fill:var(--ink);font-weight:560;letter-spacing:-.012em}.is-drawing .is-says{fill:var(--ink-soft);font-weight:480;letter-spacing:0;stroke:var(--map);stroke-width:6px;stroke-linejoin:round;paint-order:stroke}.is-body{fill:var(--panel);stroke:var(--edge-hi)}.is-sign{fill:none;stroke:var(--ink-soft);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.is-box[data-mark] .is-body{fill:var(--ink);stroke:var(--ink)}.is-box[data-mark] text{fill:var(--paper);font-weight:600}.is-box[data-mark] .is-sign{stroke:var(--paper)}.is-ring{fill:none;stroke:var(--line-cyan);stroke-width:2;opacity:0;transition:opacity .16s}.is-dot{opacity:0;fill:var(--dot-c);offset-rotate:0deg;filter:drop-shadow(0 0 calc(5px * var(--glow) * 2) var(--dot-c))}.is-dot[data-c="0"]{--dot-c: var(--line-cyan)}.is-dot[data-c="1"]{--dot-c: var(--line-violet)}.is-dot[data-c="2"]{--dot-c: var(--line-blue)}.is-below{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:1rem 2.6rem}.is-how{max-width:41rem;margin:0;padding:0;list-style:none;counter-reset:how;gap:0}.is-how li{counter-increment:how;display:grid;grid-template-columns:2.4rem minmax(0,1fr);align-items:baseline;margin:0;padding:.3rem 0;color:var(--ink);font-size:1rem;line-height:1.42;cursor:default}.is-how li:before{content:counter(how);display:grid;place-items:center;width:1.65rem;height:1.65rem;border:1px solid var(--edge-hi);border-radius:50%;color:var(--ink-soft);font:480 .88rem/1 var(--mono);transition:border-color .16s,color .16s}.is-how li:hover:before{border-color:var(--line-cyan);color:var(--ink)}.is-when{display:grid;align-content:start;gap:.8rem;margin:.3rem 0 0;font-size:1rem}.is-when dt{font-weight:560}.is-when dd{margin:.1rem 0 0;color:var(--ink-soft);line-height:1.5}.inshort:has(.is-how li:nth-child(1):hover) [data-steps~="1"] .is-ring,.inshort:has(.is-how li:nth-child(2):hover) [data-steps~="2"] .is-ring,.inshort:has(.is-how li:nth-child(3):hover) [data-steps~="3"] .is-ring,.inshort:has(.is-how li:nth-child(4):hover) [data-steps~="4"] .is-ring,.inshort:has(.is-how li:nth-child(5):hover) [data-steps~="5"] .is-ring{opacity:1}@media(prefers-reduced-motion:no-preference){.inshort[data-live] .is-dot{animation:is-go 1.15s cubic-bezier(.45,.05,.55,.95) var(--at) both}.inshort[data-live] .is-ring{animation-name:var(--rings);animation-duration:2.6s}.inshort[data-live] .is-how li:before{animation:is-now 2.6s var(--at)}}@keyframes is-go{0%{offset-distance:0%;opacity:0}8%,92%{opacity:1}to{offset-distance:100%;opacity:0}}@keyframes is-on{10%,88%{opacity:1}}@keyframes is-now{10%,88%{border-color:var(--line-cyan);background:var(--line-cyan);color:var(--on-line)}}@container (max-width: 36rem){.is-below{grid-template-columns:minmax(0,1fr)}.is-drawing{padding:1.1rem .7rem}.is-drawing svg.is-wide{display:none}.is-drawing svg.is-tall{display:block;max-width:25rem;margin-inline:auto}}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.K9liMedN.css">
+<link rel="stylesheet" href="/system-design/_astro/_slug_.C14TmcZF.css"><script type="module" src="/system-design/_astro/page.DzuP52XJ.js"></script></head> <body> <a class="skip" href="#main">Skip to the page</a> <header class="topbar"> <a class="home-mark" href="/system-design/" aria-label="Home"> <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 23h8L22 9h8" fill="none" stroke="currentColor" stroke-width="2.8"></path><circle cx="16" cy="16" r="4.4" fill="var(--paper)" stroke="currentColor" stroke-width="2.8"></circle></svg> <span>System Design</span> </a> <button class="bar-button for-lessons" id="rail-toggle" type="button" aria-expanded="false" aria-controls="rail">This step</button> <button class="bar-button for-menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="places">Menu</button> <div class="places" id="places"> <nav aria-label="Main"> <a href="/system-design/start" aria-current="true">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a> <details class="more"> <summary>Look up</summary> <div class="more-list"> <div> <p>Look something up</p> <a href="/system-design/concepts"><b>All lessons</b>System design lessons by area, with a filter</a><a href="/system-design/systems"><b>All systems</b>WhatsApp, UPI, Uber and the others, designed in full</a><a href="/system-design/problems"><b>Written designs</b>Design documents, one decision at a time</a><a href="/system-design/tech"><b>Tools</b>Postgres, Redis, Kafka: internals, limits, when to choose which</a><a href="/system-design/recipes"><b>Code recipes</b>Locks, idempotency, rate limits: code with its test</a><a href="/system-design/words"><b>Glossary</b>Every technical term in one sentence</a><a href="/system-design/map"><b>Concept map</b>What to read before a lesson you want to reach</a> </div><div> <p>Try something out</p> <a href="/system-design/visuals"><b>Simulations</b>Every simulation of the lessons on one page</a><a href="/system-design/lab"><b>System lab</b>Connect servers, caches and queues, and load them</a><a href="/system-design/ai/serve"><b>LLM serving simulator</b>Tune batching and memory while requests arrive</a><a href="/system-design/ai/chips"><b>Chip explorer</b>What a GPU can do for the model you choose</a><a href="/system-design/ai/models"><b>Model explorer</b>GPT-2, Llama, DeepSeek: every layer, drawn to scale</a><a href="/system-design/ai/code"><b>AI code gym</b>Write attention, Adam or BPE in Python, checked here</a><a href="/system-design/dsa/which"><b>Pattern practice</b>Read a problem, name the pattern that solves it</a> </div> </div> </details> </nav> </div> <button class="search-open" id="site-search-open" type="button" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <span>Search</span> <kbd>/</kbd> </button> <dialog class="search" id="site-search" aria-label="Search the whole site"> <div class="search-box"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <input type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="site-search-list" aria-label="What are you looking for?" placeholder="What are you looking for?"> <button type="button">Close</button> </div> <div class="search-list" id="site-search-list" role="listbox" aria-label="Pages"> <p class="search-none search-wait" aria-hidden="true">One moment. The list of pages is on its way.</p> </div> <p class="sr-only" role="status"></p> </dialog> <script>
+  {
+    const sheet = document.getElementById('site-search');
+    const input = sheet.querySelector('input');
+    const show = () => {
+      if (sheet.open) return;
+      sheet.showModal();
+      input.focus(); // in the same breath as the press, or a phone keeps its keyboard down
+      input.select();
+      sheet.dispatchEvent(new Event('opened'));
+    };
+    document.getElementById('site-search-open').addEventListener('click', show);
+    sheet.querySelector('button').addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); }); // the page behind it
+
+    const mac = /Mac/.test(navigator.platform);
+    addEventListener('keydown', (e) => {
+      const typing = e.target.closest?.('textarea, select, [contenteditable], input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"])');
+      // On a Mac, Ctrl K cuts to the end of the line in every text box, so there it is left alone.
+      const k = e.key.toLowerCase() === 'k' && !e.altKey && !e.shiftKey && (e.metaKey || (e.ctrlKey && !(mac && typing)));
+      if (!k && (e.key !== '/' || typing || e.metaKey || e.ctrlKey || e.altKey)) return;
+      e.preventDefault();
+      show();
+    });
+    // Some pages listen for letters on the whole window. What is typed in here is none of their business.
+    sheet.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || (e.ctrlKey && !mac))) { e.preventDefault(); sheet.close(); }
+    });
+  }
+</script> <script type="module" src="/system-design/_astro/Search.astro_astro_type_script_index_0_lang.Dbk7X3jN.js"></script> <button class="icon-button" id="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark"> <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"></path></svg> <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z"></path></svg> </button> </header> <div class="app" id="app"> <aside class="rail" id="rail"><nav class="rail-step" aria-label="The lessons of this step"><p><small>Every area in depth, step 28 of 45</small><a href="/system-design/start#look-inside">Logging, tracing and profiling</a></p><ol><li><a href="/system-design/concepts/structured-logging-and-sampling">Structured logging and sampling</a></li><li><a href="/system-design/concepts/distributed-tracing">Distributed tracing</a></li><li><a href="/system-design/concepts/profiling-and-flame-graphs">Profiling and flame graphs</a></li><li><a href="/system-design/concepts/finding-why-it-is-slow" aria-current="page">Performance debugging</a><ol class="rail-parts" data-parts-list><li><a href="#part-1"><span>1</span>The problem</a></li><li><a href="#part-2"><span>2</span>Try it</a></li><li><a href="#part-3"><span>3</span>The idea</a></li><li><a href="#part-4"><span>4</span>How it works</a></li><li><a href="#part-5"><span>5</span>The numbers</a></li><li><a href="#part-6"><span>6</span>When to use what</a></li><li><a href="#part-7"><span>7</span>In real life</a></li><li><a href="#part-8"><span>8</span>Do it yourself</a></li><li><a href="#part-9"><span>9</span>When it breaks</a></li><li><a href="#asked"><span></span>Interview questions</a></li></ol></li><li class="rail-more">More on this</li><li><a href="/system-design/concepts/metric-cardinality">Metric cardinality</a></li><li><a href="/system-design/concepts/telemetry-pipeline">The telemetry pipeline</a></li><li><a href="/system-design/concepts/ebpf-observability">eBPF and kernel tracing</a></li><li><a href="/system-design/systems/log-search">Design it: log search</a></li><li class="rail-on"><a href="/system-design/start#will-it-survive"><small>Next step</small>Load tests, chaos and backups</a></li></ol></nav></aside> <div> <main id="main" tabindex="-1">  <div class="read-page"> <article class="read"> <header class="masthead"> <nav class="crumbs" aria-label="Where you are" data-astro-cid-5qhezwrn> <ol data-astro-cid-5qhezwrn><li data-astro-cid-5qhezwrn><a href="/system-design/start" data-astro-cid-5qhezwrn>System design</a></li><li data-astro-cid-5qhezwrn><a href="/system-design/start#deeper" data-astro-cid-5qhezwrn>Every area in depth</a></li><li data-astro-cid-5qhezwrn><a href="/system-design/start#look-inside" data-astro-cid-5qhezwrn>Step 28: Logging, tracing and profiling</a></li></ol> <span data-astro-cid-5qhezwrn>Lesson 4 of 4</span> </nav>  <h1>Performance debugging</h1> <p class="surprise">Performance debugging: find where latency comes from, then why, then prove the fix</p> <p class="why-now">  
+About 32 minutes, and it builds on <a href="/system-design/concepts/metrics-logs-traces">Metrics, logs and traces</a>, <a href="/system-design/concepts/distributed-tracing">Distributed tracing</a>, <a href="/system-design/concepts/profiling-and-flame-graphs">Profiling and flame graphs</a> and <a href="/system-design/concepts/single-machine-ceiling">The limits of one machine</a>.
+</p> </header> <section class="inshort" aria-labelledby="in-short"> <h2 id="in-short">In short</h2> <p class="is-what">Finding a performance problem is a search. You state what got slower, cut the way of one slow request in halves by measuring at its borders, ask whether the slow part works or waits, and change one thing only after a measurement has named it.</p> <div class="is-drawing"> <figure role="img" aria-label="A slow request (measure at borders), then Which box? (look inside), then Working or waiting? (name it), then One cause (change one thing), then Repair and proof">  <svg class="is-wide" viewBox="-6 -6 752 109" aria-hidden="true">  <path class="is-line" d="M87.4 48.2L171.2 48.2"></path> <path class="is-head" d="M178.2 48.2l-7 -4.5v9z"></path> <path class="is-line" d="M266.5 48.2L320.3 48.2"></path> <path class="is-head" d="M327.3 48.2l-7 -4.5v9z"></path> <path class="is-line" d="M418.7 48.2L470.5 48.2"></path> <path class="is-head" d="M477.5 48.2l-7 -4.5v9z"></path> <path class="is-line" d="M565.8 48.2L644.6 48.2"></path> <path class="is-head" d="M651.6 48.2l-7 -4.5v9z"></path> <circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M87.4 48.2L171.2 48.2'); --at: 0.30s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M266.5 48.2L320.3 48.2'); --at: 1.57s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M418.7 48.2L470.5 48.2'); --at: 2.84s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M565.8 48.2L644.6 48.2'); --at: 4.11s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M87.4 48.2L171.2 48.2'); --at: 2.00s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M266.5 48.2L320.3 48.2'); --at: 3.27s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M418.7 48.2L470.5 48.2'); --at: 4.54s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M565.8 48.2L644.6 48.2'); --at: 5.81s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M87.4 48.2L171.2 48.2'); --at: 3.70s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M266.5 48.2L320.3 48.2'); --at: 4.97s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M418.7 48.2L470.5 48.2'); --at: 6.24s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M565.8 48.2L644.6 48.2'); --at: 7.51s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M87.4 48.2L171.2 48.2'); --at: 5.40s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M266.5 48.2L320.3 48.2'); --at: 6.67s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M418.7 48.2L470.5 48.2'); --at: 7.94s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M565.8 48.2L644.6 48.2'); --at: 9.21s"></circle> <text class="is-says" font-size="14"><tspan x="129.8" y="22.1">measure</tspan><tspan x="129.8" y="39.2">at borders</tspan></text><text class="is-says" font-size="14"><tspan x="293.9" y="22.1">look</tspan><tspan x="293.9" y="39.2">inside</tspan></text><text class="is-says" font-size="14"><tspan x="445.1" y="22.1">name</tspan><tspan x="445.1" y="39.2">it</tspan></text><text class="is-says" font-size="14"><tspan x="605.7" y="22.1">change</tspan><tspan x="605.7" y="39.2">one thing</tspan></text> <g class="is-box" data-steps="1 2 3"> <rect class="is-ring" x="-4" y="12.859999999999996" width="95.36" height="70.6" rx="13" style="animation-delay: 0.0s, 2.6s, 5.2s; --rings: is-on, is-on, is-on"></rect> <rect class="is-body" x="0" y="16.859999999999996" width="87.36" height="62.6" rx="9"></rect>  <text font-size="15.00"><tspan x="43.7" y="44.1">A slow</tspan><tspan x="43.7" y="62.4">request</tspan></text> </g><g class="is-box" data-mark>  <rect class="is-body" x="179.16" y="11.86" width="87.36" height="72.6" rx="9"></rect>  <text font-size="15.00"><tspan x="222.8" y="44.1">Which</tspan><tspan x="222.8" y="62.4">box?</tspan></text> </g><g class="is-box">  <rect class="is-body" x="328.32" y="7.709999999999994" width="90.36" height="80.9" rx="9"></rect>  <text font-size="15.00"><tspan x="373.5" y="35.0">Working</tspan><tspan x="373.5" y="53.3">or</tspan><tspan x="373.5" y="71.6">waiting?</tspan></text> </g><g class="is-box">  <rect class="is-body" x="478.48" y="16.859999999999996" width="87.36" height="62.6" rx="9"></rect>  <text font-size="15.00"><tspan x="522.2" y="44.1">One</tspan><tspan x="522.2" y="62.4">cause</tspan></text> </g><g class="is-box" data-steps="4 5"> <rect class="is-ring" x="648.64" y="3.7099999999999937" width="95.36" height="88.9" rx="13" style="animation-delay: 7.8s, 10.4s; --rings: is-on, is-on"></rect> <rect class="is-body" x="652.64" y="7.709999999999994" width="87.36" height="80.9" rx="9"></rect>  <text font-size="15.00"><tspan x="696.3" y="35.0">Repair</tspan><tspan x="696.3" y="53.3">and</tspan><tspan x="696.3" y="71.6">proof</tspan></text> </g> </svg><svg class="is-tall" viewBox="-6 -6 342 494" aria-hidden="true">  <path class="is-line" d="M165 48L165 98"></path> <path class="is-head" d="M165 105l-4.5 -7h9z"></path> <path class="is-line" d="M165 164L165 214"></path> <path class="is-head" d="M165 221l-4.5 -7h9z"></path> <path class="is-line" d="M165 270L165 320"></path> <path class="is-head" d="M165 327l-4.5 -7h9z"></path> <path class="is-line" d="M165 376L165 426"></path> <path class="is-head" d="M165 433l-4.5 -7h9z"></path> <circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 48L165 98'); --at: 0.30s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 164L165 214'); --at: 1.57s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 270L165 320'); --at: 2.84s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 376L165 426'); --at: 4.11s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M165 48L165 98'); --at: 2.00s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M165 164L165 214'); --at: 3.27s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M165 270L165 320'); --at: 4.54s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M165 376L165 426'); --at: 5.81s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M165 48L165 98'); --at: 3.70s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M165 164L165 214'); --at: 4.97s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M165 270L165 320'); --at: 6.24s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M165 376L165 426'); --at: 7.51s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 48L165 98'); --at: 5.40s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 164L165 214'); --at: 6.67s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 270L165 320'); --at: 7.94s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 376L165 426'); --at: 9.21s"></circle> <text class="is-says" font-size="14"><tspan x="165" y="78.3">measure at borders</tspan></text><text class="is-says" font-size="14"><tspan x="165" y="194.3">look inside</tspan></text><text class="is-says" font-size="14"><tspan x="165" y="300.3">name it</tspan></text><text class="is-says" font-size="14"><tspan x="165" y="406.3">change one thing</tspan></text> <g class="is-box" data-steps="1 2 3"> <rect class="is-ring" x="46" y="-4" width="238" height="56" rx="13" style="animation-delay: 0.0s, 2.6s, 5.2s; --rings: is-on, is-on, is-on"></rect> <rect class="is-body" x="50" y="0" width="230" height="48" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="29.3">A slow request</tspan></text> </g><g class="is-box" data-mark>  <rect class="is-body" x="50" y="106" width="230" height="58" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="140.3">Which box?</tspan></text> </g><g class="is-box">  <rect class="is-body" x="50" y="222" width="230" height="48" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="251.3">Working or waiting?</tspan></text> </g><g class="is-box">  <rect class="is-body" x="50" y="328" width="230" height="48" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="357.3">One cause</tspan></text> </g><g class="is-box" data-steps="4 5"> <rect class="is-ring" x="46" y="430" width="238" height="56" rx="13" style="animation-delay: 7.8s, 10.4s; --rings: is-on, is-on"></rect> <rect class="is-body" x="50" y="434" width="230" height="48" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="463.3">Repair and proof</tspan></text> </g> </svg> </figure> </div> <div class="is-below"> <ol class="is-how"><li style="--at: 0.0s"><span>Write one sentence: what is slow, for whom, since when, compared with what.</span></li><li style="--at: 2.6s"><span>Measure the same request on both sides of a border, and follow the added time.</span></li><li style="--at: 5.2s"><span>Ask in the slow box whether threads work or wait, and for what.</span></li><li style="--at: 7.8s"><span>Predict what a repair will change, then change only that.</span></li><li style="--at: 10.4s"><span>Take the repair back for a moment. The problem must return.</span></li></ol> <dl class="is-when"> <div><dt>Use it when</dt><dd>Something became slower, several things could be the reason, and nobody has measured where the time goes.</dd></div> <div><dt>Leave it when</dt><dd>Users suffer now and a release has just gone out. Roll back first, and search afterwards.</dd></div> </dl> </div> </section>  <section class="part" id="part-1"><div class="slot"><span class="n">1</span><h2>The problem</h2><span class="said">Four engineers guessing at a slow page</span></div><div class="lesson part-body">
+<p>On Tuesday morning the payslip page is slow. Not for everybody, and not always, but often enough that people call. Four good engineers search. One has read about the <a class="word" href="/system-design/words#garbage-collection" aria-describedby="w-garbage-collection">garbage collector</a> and tunes it. One adds an <a class="word" href="/system-design/words#index" aria-describedby="w-index">index</a>. One moves the database to a machine twice as large. One reads <a class="word" href="/system-design/words#log" aria-describedby="w-log">logs</a> until the evening. On Thursday the page is fast again, and each of them has a reason to think that it was their work.</p>
+<p class="crux"><strong>On the next Tuesday it is slow again, and there are now three changes in the system that nobody needed.</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>normal week</th><th>Tuesday</th></tr></thead><tbody><tr><td><a class="word" href="/system-design/words#p99" aria-describedby="w-p99">p99</a> of the payslip page</td><td>200 ms</td><td>900 ms</td></tr><tr><td><a class="word" href="/system-design/words#median" aria-describedby="w-median">median</a> of the page</td><td>120 ms</td><td>190 ms</td></tr><tr><td>processor of the service</td><td>35%</td><td>35%</td></tr><tr><td>p99 of all database <a class="word" href="/system-design/words#query" aria-describedby="w-query">queries</a>, from its dashboard</td><td>850 ms</td><td>850 ms</td></tr><tr><td>spent on the search</td><td></td><td>4 people × 2 days = 64 hours</td></tr></tbody></table>
+<p>They were not lazy, and each idea was reasonable. What was missing is an <em>order</em>. Every one of them began with a cause and looked for proof. Nobody had asked the one question that needs no idea at all: in which part of the way are the extra 700 ms spent?</p>
+<p>The table already holds one trap. It seems to accuse the database. Keep it in mind until part 8, where the database turns out to be innocent.</p>
+</div></section><section class="part" id="part-2"><div class="slot"><span class="n">2</span><h2>Try it</h2><span class="said">Trying the fix that helped last time</span></div><div class="lesson part-body">
+<p>Below is that Tuesday. The request passes five boxes, and sixteen things could have made it slow. A measurement costs 10 minutes. A repair that you only suspect costs 45, because you must write it, release it and wait. Search as you would at work.</p>
+<figure class="rig breakout"> <slow-search-rig><div class="panel st-panel"><svg class="st" viewBox="0 0 678 306" role="img" aria-label="Sixteen possible causes of a slow request, in five boxes along its way. 16 are left after 0 min."><text fill="var(--ink)" font-weight="560" text-anchor="start" x="0" y="13" font-size="14">One slow request goes from left to right. What do you know about its time?</text><rect fill="var(--panel)" stroke="var(--edge-hi)" x="0" y="24" width="678" height="42" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="339" y="42" font-size="14">900 ms</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="339" y="58.4" font-size="12.5">last week 200 ms</text><rect fill="var(--panel)" stroke="var(--edge-hi)" x="0" y="82" width="127.6" height="160" rx="9"></rect><text fill="var(--ink)" font-weight="560" text-anchor="start" x="12" y="105" font-size="14">Network</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="12" y="130.6" font-size="13">TLS every time</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="12" y="154.6" font-size="13">slow line</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="12" y="178.6" font-size="13">big answer</text><rect fill="var(--panel)" stroke="var(--edge-hi)" x="137.6" y="82" width="127.6" height="160" rx="9"></rect><text fill="var(--ink)" font-weight="560" text-anchor="start" x="149.6" y="105" font-size="14">Balancer</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="149.6" y="130.6" font-size="13">one sick server</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="149.6" y="154.6" font-size="13">long queue</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="149.6" y="178.6" font-size="13">retries</text><rect fill="var(--panel)" stroke="var(--edge-hi)" x="275.2" y="82" width="127.6" height="160" rx="9"></rect><text fill="var(--ink)" font-weight="560" text-anchor="start" x="287.2" y="105" font-size="14">Service</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="287.2" y="130.6" font-size="13">slow code</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="287.2" y="154.6" font-size="13">GC pauses</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="287.2" y="178.6" font-size="13">CPU limit</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="287.2" y="202.6" font-size="13">full pool</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="287.2" y="226.6" font-size="13">lock in code</text><rect fill="var(--panel)" stroke="var(--edge-hi)" x="412.8" y="82" width="127.6" height="160" rx="9"></rect><text fill="var(--ink)" font-weight="560" text-anchor="start" x="424.8" y="105" font-size="14">Database</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="424.8" y="130.6" font-size="13">missing index</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="424.8" y="154.6" font-size="13">changed plan</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="424.8" y="178.6" font-size="13">row lock</text><rect fill="var(--panel)" stroke="var(--edge-hi)" x="550.4" y="82" width="127.6" height="160" rx="9"></rect><text fill="var(--ink)" font-weight="560" text-anchor="start" x="562.4" y="105" font-size="14">Disk</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="562.4" y="130.6" font-size="13">disk limit</text><text fill="var(--ink)" font-weight="480" text-anchor="start" x="562.4" y="154.6" font-size="13">noisy neighbour</text><path fill="none" stroke="var(--line-blue)" stroke-width="2.5" stroke-linecap="round" d="M132.6 20L 132.6 246"></path><circle fill="var(--line-blue)" cx="132.6" cy="246" r="5"></circle><text fill="var(--ink)" font-weight="560" text-anchor="start" x="0" y="276.6" font-size="13">Nothing spent yet</text><text fill="var(--slate)" font-weight="440" text-anchor="end" x="678" y="276.6" font-size="13">4 h</text><rect fill="none" stroke="var(--edge-hi)" x="0" y="286" width="678" height="18" rx="5"></rect></svg><div class="controls"><div class="toggles" role="group" data-c="view"><button type="button" data-v="you" aria-pressed="true">You search</button><button type="button" data-v="three" aria-pressed="false">Three ways to search</button></div><label data-c="at"><span>Stand at border</span><input type="range" min="1" max="4" step="1" value="1" aria-label="Stand at border" aria-valuetext="network | balancer"><output aria-hidden="true">network | balancer</output></label><button type="button" data-c="measure">Measure here</button><button type="button" data-c="look">Look inside the service</button><button type="button" data-c="repair">Try a repair: missing index</button><button type="button" data-c="next" hidden>Another case</button><label data-c="cause" hidden><span>The cause is</span><select><option value="tls">TLS every time</option><option value="line">slow line</option><option value="answer">big answer</option><option value="sick">one sick server</option><option value="queue">long queue</option><option value="retries">retries</option><option value="code">slow code</option><option value="gc">GC pauses</option><option value="limit">CPU limit</option><option value="pool" selected>full pool</option><option value="lock">lock in code</option><option value="index">missing index</option><option value="plan">changed plan</option><option value="rows">row lock</option><option value="ops">disk limit</option><option value="noisy">noisy neighbour</option></select></label><div class="st-clock" data-c="t" hidden><button type="button" class="st-play">Play</button><label><span>After</span><input type="range" min="0" max="720" step="5" value="200" aria-label="After" aria-valuetext="3 h 20 min"><output aria-hidden="true">3 h 20 min</output></label></div></div><div class="readouts"><div class="ro"><span class="k">Suspects left</span><span class="v">16 of 16</span></div><div class="ro"><span class="k">Spent</span><span class="v">0 min</span></div><div class="ro" data-level="ok"><span class="k">Changes for nothing</span><span class="v">0</span></div></div><p class="verdict">Sixteen things can turn 200 ms into 900. A look costs <b>10 minutes</b>, a repair that you only suspect costs <b>45</b>. Move the line to a border, and press <b>Measure here</b>.</p></div></slow-search-rig> <figcaption>Move the line with <b>Stand at border</b> and press <b>Measure here</b>. The time on both sides appears above the boxes, now and last week, and whoever cannot have done it is crossed out. <b>Look inside</b> asks one question in the box with the most suspects. <b>Try a repair</b> takes what helped last time. Then open <b>Three ways to search</b> and press <b>Play</b>. Change the cause to “missing index”, and see why people keep their habits.</figcaption> </figure>
+<p><strong>A look at a border clears many suspects, whatever the answer is.</strong> A tried repair clears one. That is the whole difference: over all sixteen causes, trying takes 8.5 repairs on average, more than six hours. Halving takes four looks and one repair, 85 minutes. And it leaves no changes behind that did nothing.</p>
+<p>The slow ways have names. Brendan Gregg collects them as <em>anti-methods</em>, and you will recognise each from a real week:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>name</th><th>what one does</th><th>why it feels right</th><th>what goes wrong</th></tr></thead><tbody><tr><td>Streetlight</td><td>opens the tools one knows, and looks for something odd</td><td>there is always something odd</td><td>you find <em>a</em> problem, and not <em>this</em> one</td></tr><tr><td>Random change</td><td>turns a setting, measures, keeps it if it looks better</td><td>every hour brings a “result”</td><td>load changes too, so luck looks like success</td></tr><tr><td>Blame someone else</td><td>finds a part of another team, and sends a ticket</td><td>the ticket is off your desk</td><td>the other team starts from zero, two days later</td></tr><tr><td>Traffic light</td><td>all dashboards are green, so the system is fine</td><td>green was chosen by experts</td><td>green shows only what somebody expected</td></tr></tbody></table>
+</div></section><section class="part" id="part-3"><div class="slot"><span class="n">3</span><h2>The idea</h2><span class="said">Latency adds up: every millisecond is spent somewhere</span></div><div class="lesson part-body">
+<p>A slow request is a fixed amount of time, and all of it was spent somewhere. If the page took 700 ms longer, then those 700 ms lie in <em>one</em> place on its way, or in a few. They are never “in the system in general”.</p>
+<p>This gives two cuts that need no idea about the cause:</p>
+<ul>
+<li><strong>Where?</strong> Measure at a border. The time before it and the time behind it add up to the whole, so the extra time is on one side.</li>
+<li><strong>Working or waiting?</strong> In the box that is left, a <a class="word" href="/system-design/words#thread" aria-describedby="w-thread">thread</a> either ran on a processor or it stood still. If it stood still, it waited for something that has a name.</li>
+</ul>
+<p>After the two cuts, few suspects remain, and one measurement can name the guilty one. Only then do you need to know anything about garbage collectors or indexes.</p>
+<div class="keep"><p>First where, then why. Every added millisecond was spent in one box, and there somebody either worked or waited.</p></div>
+</div></section><section class="part" id="part-4"><div class="slot"><span class="n">4</span><h2>How it works</h2><span class="said">Performance debugging in eight steps</span></div><div class="lesson part-body">
+<figure class="draw" data-kind="states"> <div class="dw-frame" role="img" aria-label="Sentence, what, whom, since when. Where, which box grew. Inside, work or wait, for what. Repair, one change, one prediction. Proof, take it back. From Sentence to Where: a slow request to measure. From Where to Inside: one box is left. From Inside to Repair: a measurement names it. From Repair to Where: less gained than predicted. From Repair to Proof: the number came true."> <svg class="dw-wide" viewBox="-3 -3 486 501" style="--w: 486" aria-hidden="true">  <path class="dw-line" d="M238 63.6V99.6"></path><path class="dw-line" d="M238 171.2V207.2"></path><path class="dw-line" d="M238 278.8V314.8"></path><path class="dw-line" d="M238 386.4V422.4"></path><path class="dw-line" data-tone="bad" d="M128 354.6H73Q64 354.6 64 345.6V148.4Q64 139.4 73 139.4H120"></path> <rect class="dw-box" x="128" y="0" width="220" height="63.6" rx="9"></rect><rect class="dw-box" data-tone="lit" x="128" y="107.6" width="220" height="63.6" rx="9"></rect><rect class="dw-box" x="128" y="215.2" width="220" height="63.6" rx="9"></rect><rect class="dw-box" x="128" y="322.8" width="220" height="63.6" rx="9"></rect><rect class="dw-box" x="128" y="430.4" width="220" height="63.6" rx="9"></rect>  <path class="dw-head" d="M238 106.6l-4.5 -8h9z"></path><path class="dw-head" d="M238 214.2l-4.5 -8h9z"></path><path class="dw-head" d="M238 321.8l-4.5 -8h9z"></path><path class="dw-head" d="M238 429.4l-4.5 -8h9z"></path><path class="dw-head" data-tone="bad" d="M127 139.4l-8 -4.5v9z"></path>  <circle class="dw-trip" data-hue="0" r="4.5" style="offset-path: path('M238 63.6V99.6'); --at: 0.20s"></circle><circle class="dw-trip" data-hue="1" r="4.5" style="offset-path: path('M238 171.2V207.2'); --at: 0.75s"></circle><circle class="dw-trip" data-hue="2" r="4.5" style="offset-path: path('M238 278.8V314.8'); --at: 1.30s"></circle><circle class="dw-trip" data-hue="3" r="4.5" style="offset-path: path('M128 354.6H73Q64 354.6 64 345.6V148.4Q64 139.4 73 139.4H120'); --at: 1.85s"></circle><circle class="dw-trip" data-hue="4" r="4.5" style="offset-path: path('M238 386.4V422.4'); --at: 2.40s"></circle> <text class="dw-name" font-size="14.5"> <tspan x="238" y="27.1">Sentence</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="238" y="46.7">what, whom, since when</tspan> </text><text class="dw-start" font-size="14"> <tspan x="249" y="87.5">a slow request to measure</tspan> </text><text class="dw-name" data-on="lit" font-size="14.5"> <tspan x="238" y="134.7">Where</tspan> </text><text data-tone="soft" data-on="lit" font-size="14"> <tspan x="238" y="154.3">which box grew</tspan> </text><text class="dw-start" font-size="14"> <tspan x="249" y="195.1">one box is left</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="238" y="242.3">Inside</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="238" y="261.9">work or wait, for what</tspan> </text><text class="dw-start" font-size="14"> <tspan x="249" y="302.7">a measurement names it</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="238" y="349.9">Repair</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="238" y="369.5">one change, one prediction</tspan> </text><text class="dw-start" font-size="14"> <tspan x="249" y="410.3">the number came true</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="238" y="457.5">Proof</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="238" y="477.1">take it back</tspan> </text><text data-tone="bad" data-on="line" font-size="14"> <tspan x="64" y="243.1">less gained</tspan><tspan x="64" y="260.6">than predicted</tspan> </text> </svg><svg class="dw-tall" viewBox="-3 -3 336 545" style="--w: 336" aria-hidden="true">  <path class="dw-line" d="M186 63.6V114.6"></path><path class="dw-line" d="M186 186.2V222.2"></path><path class="dw-line" d="M186 293.8V344.8"></path><path class="dw-line" d="M186 416.4V467.4"></path><path class="dw-line" data-tone="bad" d="M86 384.6H52Q43 384.6 43 375.6V163.4Q43 154.4 52 154.4H78"></path> <rect class="dw-box" x="86" y="0" width="200" height="63.6" rx="9"></rect><rect class="dw-box" data-tone="lit" x="86" y="122.6" width="200" height="63.6" rx="9"></rect><rect class="dw-box" x="86" y="230.2" width="200" height="63.6" rx="9"></rect><rect class="dw-box" x="86" y="352.8" width="200" height="63.6" rx="9"></rect><rect class="dw-box" x="86" y="475.4" width="200" height="63.6" rx="9"></rect>  <path class="dw-head" d="M186 121.6l-4.5 -8h9z"></path><path class="dw-head" d="M186 229.2l-4.5 -8h9z"></path><path class="dw-head" d="M186 351.8l-4.5 -8h9z"></path><path class="dw-head" d="M186 474.4l-4.5 -8h9z"></path><path class="dw-head" data-tone="bad" d="M85 154.4l-8 -4.5v9z"></path>  <circle class="dw-trip" data-hue="0" r="4.5" style="offset-path: path('M186 63.6V114.6'); --at: 0.20s"></circle><circle class="dw-trip" data-hue="1" r="4.5" style="offset-path: path('M186 186.2V222.2'); --at: 0.75s"></circle><circle class="dw-trip" data-hue="2" r="4.5" style="offset-path: path('M186 293.8V344.8'); --at: 1.30s"></circle><circle class="dw-trip" data-hue="3" r="4.5" style="offset-path: path('M86 384.6H52Q43 384.6 43 375.6V163.4Q43 154.4 52 154.4H78'); --at: 1.85s"></circle><circle class="dw-trip" data-hue="4" r="4.5" style="offset-path: path('M186 416.4V467.4'); --at: 2.40s"></circle> <text class="dw-name" font-size="14.5"> <tspan x="186" y="27.1">Sentence</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="186" y="46.7">what, whom, since when</tspan> </text><text class="dw-start" font-size="14"> <tspan x="197" y="86.2">a slow request</tspan><tspan x="197" y="103.7">to measure</tspan> </text><text class="dw-name" data-on="lit" font-size="14.5"> <tspan x="186" y="149.7">Where</tspan> </text><text data-tone="soft" data-on="lit" font-size="14"> <tspan x="186" y="169.3">which box grew</tspan> </text><text class="dw-start" font-size="14"> <tspan x="197" y="210.1">one box is left</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="186" y="257.3">Inside</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="186" y="276.9">work or wait, for what</tspan> </text><text class="dw-start" font-size="14"> <tspan x="197" y="316.4">a measurement</tspan><tspan x="197" y="333.9">names it</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="186" y="379.9">Repair</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="186" y="399.5">one change, one prediction</tspan> </text><text class="dw-start" font-size="14"> <tspan x="197" y="439.0">the number</tspan><tspan x="197" y="456.5">came true</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="186" y="502.5">Proof</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="186" y="522.1">take it back</tspan> </text><text data-tone="bad" data-on="line" font-size="14"> <tspan x="43" y="256.9">less gained</tspan><tspan x="43" y="274.4">than</tspan><tspan x="43" y="291.9">predicted</tspan> </text> </svg> </div> <figcaption>The search as five states. The arrow back is the important one: if a repair gains less than you predicted, there is a second cause, or you were wrong. You then measure again. You do not add a second repair on top.</figcaption> </figure> <script type="module">if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const t=new IntersectionObserver(e=>e.forEach(r=>{r.isIntersecting&&(r.target.dataset.live="",t.unobserve(r.target))}),{threshold:.5});document.querySelectorAll(".dw-frame:has(.dw-trip)").forEach(e=>t.observe(e))}</script> 
+<h3 id="1-problem-statement-in-one-sentence">1. Problem statement in one sentence</h3>
+<p>“The site is slow” cannot be searched for. Fill in five gaps, and write down where each answer comes from:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>gap</th><th>the Tuesday</th></tr></thead><tbody><tr><td>What is slow, as a time?</td><td>the payslip page, p99 900 ms</td></tr><tr><td>Compared with what?</td><td>200 ms on Tuesday last week, at the same hour</td></tr><tr><td>For whom, and for whom not?</td><td>all customers, all <a class="word" href="/system-design/words#server" aria-describedby="w-server">servers</a>. Other pages without a query are fine</td></tr><tr><td>Since when, to the minute?</td><td>08:00</td></tr><tr><td>What changed?</td><td>a new attendance import was released on Monday. It runs each week on Tuesday and Wednesday</td></tr></tbody></table>
+<p>Two of these gaps do most of the work. <strong>For whom not</strong> removes suspects without a single measurement: if all servers are slow, it is no sick machine. <strong>Compared with what</strong> decides if there is a problem at all. Without the number of a normal week you will find a query of 300 ms and repair it, and it has always taken 300 ms.</p>
+<p>“Nothing changed” is never true. Look at five lists: releases, settings and flags, the amount of data, the load, and the things that others run on the same machines.</p>
+<h3 id="2-workload-who-sends-the-load-and-why">2. Workload: who sends the load, and why</h3>
+<p>Before you call a system slow, check that it does the same work as last week. Four questions: who sends the requests, why, how many of which kind, and how does that change over the day? A <a class="word" href="/system-design/words#client" aria-describedby="w-client">client</a> that asks every 60 seconds and no longer every 600 makes ten times the load, and no part of your code got slower. Then the cure is at the sender.</p>
+<h3 id="3-compare-slow-requests-with-normal-ones">3. Compare slow requests with normal ones</h3>
+<p>Take the slowest 1% and a sample of the rest, and compare what they <em>are</em>: server, customer, version, region, size of the answer, new or old connection. If a value is common among the slow ones and rare among the others, it is a lead. Part 8 has this in ten lines. It works only if each request leaves one wide log line with those fields (<a class="lesson-name" href="/system-design/concepts/structured-logging-and-sampling">Structured logging and sampling</a>).</p>
+<p>If the slow ones differ in nothing, that is an answer too. Then the cause hits at random, like a <a class="word" href="/system-design/words#queue" aria-describedby="w-queue">queue</a> or a pause.</p>
+<h3 id="4-bisect-the-request-path">4. Bisect the request path</h3>
+<p>Now follow one slow request. At each border, somebody on both sides can tell how long it took from there on.</p>
+<figure class="draw" data-kind="lanes"> <div class="dw-frame" role="img" aria-label="Browser: from 0 to 900 ms, waits for the page. Balancer: from 20 to 880 ms, waits for the service. Service: from 25 to 70 ms, works; from 70 to 770 ms, waits, and no query runs; from 830 to 875 ms, works. Database: from 770 to 830 ms, query."> <svg class="dw-wide" viewBox="-3 -3 690 275" style="--w: 690" aria-hidden="true"> <path class="dw-rail" d="M90 15h586"></path><path class="dw-rail" d="M90 61h586"></path><path class="dw-rail" d="M90 107h586"></path><path class="dw-rail" d="M90 182.5h586"></path><path class="dw-axis" d="M90 243h586"></path><path class="dw-axis" d="M90 243v5"></path><path class="dw-axis" d="M220.2 243v5"></path><path class="dw-axis" d="M350.4 243v5"></path><path class="dw-axis" d="M480.7 243v5"></path><path class="dw-axis" d="M610.9 243v5"></path>  <rect class="dw-box dw-time" data-hue="0" x="90" y="0" width="586" height="30" rx="5"></rect><rect class="dw-box dw-time" data-hue="1" x="103" y="46" width="560" height="30" rx="5"></rect><rect class="dw-box dw-time" data-hue="2" x="106.3" y="92" width="29.3" height="30" rx="5"></rect><rect class="dw-box dw-time" data-tone="bad" data-hue="2" x="135.6" y="92" width="455.8" height="30" rx="5"></rect><rect class="dw-box dw-time" data-hue="2" x="630.4" y="92" width="29.3" height="30" rx="5"></rect><rect class="dw-box dw-time" data-tone="lit" data-hue="3" x="591.4" y="167.5" width="39.1" height="30" rx="5"></rect> <path class="dw-line dw-hair" d="M636.4 122V130"></path><path class="dw-line dw-hair" d="M112.3 122V130"></path><path class="dw-line dw-hair" d="M597.4 197.5V205.5"></path>    <text class="dw-name dw-end" font-size="14.5"> <tspan x="68" y="20.0">Browser</tspan> </text><text font-size="14"> <tspan x="383" y="19.9">waits for the page</tspan> </text><text class="dw-name dw-end" font-size="14.5"> <tspan x="68" y="66.0">Balancer</tspan> </text><text font-size="14"> <tspan x="383" y="65.9">waits for the service</tspan> </text><text class="dw-name dw-end" font-size="14.5"> <tspan x="68" y="112.0">Service</tspan> </text><text class="dw-start" font-size="14"> <tspan x="636.4" y="142.6">works</tspan> </text><text class="dw-start" font-size="14"> <tspan x="112.3" y="142.6">works</tspan> </text><text font-size="14"> <tspan x="363.5" y="111.9">waits, and no query runs</tspan> </text><text class="dw-name dw-end" font-size="14.5"> <tspan x="68" y="187.5">Database</tspan> </text><text class="dw-start" font-size="14"> <tspan x="597.4" y="218.1">query</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="99.5" y="265.1">0 ms</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="220.2" y="265.1">200 ms</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="350.4" y="265.1">400 ms</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="480.7" y="265.1">600 ms</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="610.9" y="265.1">800 ms</tspan> </text> </svg><svg class="dw-tall" viewBox="-3 -3 336 372" style="--w: 336" aria-hidden="true"> <path class="dw-rail" d="M6 38.1h316"></path><path class="dw-rail" d="M6 108.3h316"></path><path class="dw-rail" d="M6 178.4h316"></path><path class="dw-rail" d="M6 278h316"></path><path class="dw-axis" d="M6 339.5h316"></path><path class="dw-axis" d="M6 339.5v5"></path><path class="dw-axis" d="M181.6 339.5v5"></path>  <rect class="dw-box dw-time" data-hue="0" x="6" y="23.1" width="316" height="30" rx="5"></rect><rect class="dw-box dw-time" data-hue="1" x="13" y="93.3" width="302" height="30" rx="5"></rect><rect class="dw-box dw-time" data-hue="2" x="14.8" y="163.4" width="15.8" height="30" rx="5"></rect><rect class="dw-box dw-time" data-tone="bad" data-hue="2" x="30.6" y="163.4" width="245.8" height="30" rx="5"></rect><rect class="dw-box dw-time" data-hue="2" x="297.4" y="163.4" width="15.8" height="30" rx="5"></rect><rect class="dw-box dw-time" data-tone="lit" data-hue="3" x="276.4" y="263" width="21.1" height="30" rx="5"></rect> <path class="dw-line dw-hair" d="M303.4 193.4V200.4"></path><path class="dw-line dw-hair" d="M20.8 193.4V201.4"></path><path class="dw-line dw-hair" d="M282.4 293V301"></path>    <text class="dw-name dw-start" font-size="14.5"> <tspan x="0" y="14.1">Browser</tspan> </text><text font-size="14"> <tspan x="164" y="43.0">waits for the page</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="0" y="84.2">Balancer</tspan> </text><text font-size="14"> <tspan x="164" y="113.1">waits for the service</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="0" y="154.4">Service</tspan> </text><text class="dw-start" font-size="14"> <tspan x="291" y="214.0">works</tspan> </text><text class="dw-start" font-size="14"> <tspan x="20.8" y="214.0">works</tspan> </text><text font-size="14"> <tspan x="153.5" y="183.2">waits, and no query runs</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="0" y="254.0">Database</tspan> </text><text class="dw-start" font-size="14"> <tspan x="282.4" y="313.6">query</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="15.5" y="361.6">0 ms</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="181.6" y="361.6">500 ms</tspan> </text> </svg> </div> <figcaption>One slow request, seen from four places. Each lane is shorter than the one above it by what that box needed itself. The database is asked only at 770 ms, so no index can help. The added time is the red piece in the service.</figcaption> </figure>  
+<p>Subtract each lane from the one above it, and you have the time that a box needed itself:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>from this border on</th><th>now</th><th>last week</th><th>so the box before it needed</th></tr></thead><tbody><tr><td>browser</td><td>900 ms</td><td>200 ms</td><td></td></tr><tr><td><a class="word" href="/system-design/words#load-balancer" aria-describedby="w-load-balancer">balancer</a></td><td>860 ms</td><td>160 ms</td><td>network 40, was 40</td></tr><tr><td>service</td><td>850 ms</td><td>150 ms</td><td>balancer 10, was 10</td></tr><tr><td>database</td><td>60 ms</td><td>60 ms</td><td><strong>service 790, was 90</strong></td></tr></tbody></table>
+<p>Begin in the middle, and not at the browser. The border “balancer to service” has 6 of the 16 suspects before it and 10 behind it. The next one, “service to database”, leaves the service alone. Two looks, and eleven suspects are gone.</p>
+<p><strong>Where the numbers come from.</strong> A trace has all of them in one picture. Without traces, nginx writes <code>$request_time</code> (the whole request) and <code>$upstream_response_time</code> (the service alone) into its log. The service logs its own time and the sum of its queries. And <code>curl</code> measures from any machine on the way.</p>
+<p><strong>Compare durations, and never clock times of two machines.</strong> Their clocks differ by some milliseconds, and sometimes by far more (<a class="lesson-name" href="/system-design/concepts/clock-skew">Clock skew</a>). “The service took 850 ms by its own clock” is safe. “It arrived at 08:14:03.120 here and left at 03.080 there” is not.</p>
+<p><strong>The time between two boxes also counts.</strong> If the balancer says 860 and the service says 200, nobody lies. The request waited at the door: in the queue for connections, or for a free worker. The service starts its clock only when a worker picks the request up. This gap is the most common blind spot, so measure the time in the queue as a number of its own.</p>
+<h3 id="5-on-cpu-or-waiting-thread-state-analysis">5. On-CPU or waiting: thread state analysis</h3>
+<p>A thread is in one of a few states, and each has another next question. This is Gregg’s <em>TSA method</em>, thread state analysis, in one table:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>the thread</th><th>next question</th><th>what shows it</th></tr></thead><tbody><tr><td>works on a processor</td><td>in which function?</td><td>CPU profile, flame graph</td></tr><tr><td>could work, and waits for its turn</td><td>who has the processor?</td><td>run queue, <code>nr_throttled</code> of the <a class="word" href="/system-design/words#container" aria-describedby="w-container">container</a>, <code>%steal</code></td></tr><tr><td>waits for memory that was swapped out</td><td>who uses the memory?</td><td><code>si</code> and <code>so</code> in <code>vmstat</code>, memory pressure</td></tr><tr><td>waits for the disk or the network</td><td>which file, which service?</td><td>stacks of the waiting threads, the child spans in the trace</td></tr><tr><td>waits for a <a class="word" href="/system-design/words#lock" aria-describedby="w-lock">lock</a></td><td>who holds it, and why so long?</td><td>stacks, <code>pg_blocking_pids()</code> in <a class="word" href="/system-design/words#postgres" aria-describedby="w-postgres">Postgres</a></td></tr><tr><td>idle, waits for work</td><td>why does no work come?</td><td>the box before it</td></tr></tbody></table>
+<p>A CPU profile shows only the first row. On the Tuesday it was perfectly normal, because 700 of 900 ms were spent standing still. The tool for the other rows is a <strong>dump of all stacks</strong>, taken three times within ten seconds. If many threads stand on the same line each time, that line is what they wait for.</p>
+<p>In the database the same question has its own columns. In <code>pg_stat_activity</code>, an <code>active</code> session with an empty <code>wait_event</code> is working, and one with a <code>wait_event</code> is stopped by something. <code>Lock</code> means another <a class="word" href="/system-design/words#transaction" aria-describedby="w-transaction">transaction</a>, <code>IO</code> the disk. And <code>idle in transaction</code> means that the <em>database</em> waits for <em>you</em>: a program opened a transaction and is doing something else.</p>
+<h3 id="6-one-hypothesis-one-prediction-one-test">6. One hypothesis, one prediction, one test</h3>
+<p>Now you have a suspect. Turn it into a sentence that can be wrong, with a number: “Requests wait for a connection, because the import holds 17 of the 20. If that is true, 17 sessions are idle in transaction right now.” Then look. If there are two, you were wrong, and you know it after a minute.</p>
+<p>Prefer a test that could <em>disprove</em> the idea. A search for support always finds some. And write each step down, the wrong ones above all:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>time</th><th>idea</th><th>prediction</th><th>result</th></tr></thead><tbody><tr><td>09:20</td><td>the time is behind the service</td><td>from the database on, it takes over 700 ms</td><td>no: 60 ms, as always</td></tr><tr><td>09:30</td><td>the service computes more</td><td>stacks show different working lines</td><td>no: 6 of 12 busy threads stand in <code>pool.get</code>. Last week none did</td></tr><tr><td>09:40</td><td>something else holds the connections</td><td>many sessions idle in transaction</td><td><strong>yes: 17 on each server, all from the import</strong></td></tr></tbody></table>
+<p>These notes stop two people from testing the same idea, and tomorrow they are half of the report.</p>
+<p><strong>Change one thing at a time.</strong> With two changes at once you may win, and you will not know which to keep. If one helps and the other hurts, you may even see nothing at all.</p>
+<h3 id="7-prove-the-fix-by-switching-it-off-and-on">7. Prove the fix by switching it off and on</h3>
+<p>A better graph after a release proves little. The evening came, the import ended, or the restart emptied a queue. The proof is a switch: off, on, off, on. If the number follows the switch each time, you have the cause. Part 8 says how often is enough. It also needs the prediction to come true <em>in size</em>. If you expected 200 ms and see 600, there is a second cause behind the first.</p>
+<h3 id="8-seven-optimisations-in-order-of-gain">8. Seven optimisations, in order of gain</h3>
+<p>Once you know what takes the time, there are seven ways to take less. The first ones win the most and are asked for the least:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>on the payslip page</th></tr></thead><tbody><tr><td><strong>Do not do it</strong></td><td>the page loads the tax history, and nobody opens it. Remove it</td></tr><tr><td><strong>Do it once</strong></td><td>keep the result: a finished payslip never changes, so <a class="word" href="/system-design/words#cache" aria-describedby="w-cache">cache</a> the PDF</td></tr><tr><td><strong>Do it less often</strong></td><td>the app checks for news every 10 minutes, and not each minute</td></tr><tr><td><strong>Do it later</strong></td><td>write “was viewed” into a queue, after the answer has gone out</td></tr><tr><td><strong>Do it when nobody looks</strong></td><td>build the PDFs at night, before the pay day</td></tr><tr><td><strong>Do it at the same time</strong></td><td>ask for salary, leave and tax in parallel, and wait for the slowest</td></tr><tr><td><strong>Do it cheaper</strong></td><td>a better index, a faster algorithm, a larger machine</td></tr></tbody></table>
+<p>Most teams begin at the bottom, since that is where tuning feels like engineering. A query that is no longer sent beats every index.</p>
+<p>That is the full method. How much time does it save, and how much can a repair give back at most?</p>
+</div></section><section class="part" id="part-5"><div class="slot"><span class="n">5</span><h2>The numbers</h2><span class="said">Cost of a measurement and limit of a speed-up</span></div><div class="lesson part-body">
+<p><strong>How many looks?</strong> Trying <em>n</em> suspects one after another takes (n + 1) ÷ 2 on average. Halving takes log₂ n:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>suspects</th><th>one after another</th><th>halving</th></tr></thead><tbody><tr><td>8</td><td>4.5</td><td>3</td></tr><tr><td>16</td><td>8.5</td><td>4</td></tr><tr><td>32</td><td>16.5</td><td>5</td></tr><tr><td>1,000</td><td>500.5</td><td>10</td></tr></tbody></table>
+<p><strong>When is a direct guess right?</strong> If a release went out five minutes before the trouble began, you do not start in the middle. Say you believe with probability <em>p</em> that it is guilty, and one look of 10 minutes can tell. Halving takes 40 minutes. The guess costs 10, and if it is wrong, the 40 come on top: 10 + (1 − p) × 40. That is less than 40 when <strong>p is above 25%</strong>. So test your favourite first if you would bet one in four on it. After one miss, go to halving. The mistake of habit is not the first guess, it is the fifth.</p>
+<p><strong>What can a repair give back at most?</strong> New time = old time × (1 − share + share ÷ speed-up). With 900 ms:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>you make this</th><th>its share</th><th>twice as fast</th><th>infinitely fast</th></tr></thead><tbody><tr><td>the garbage collection, 20 ms</td><td>2%</td><td>890 ms</td><td>880 ms</td></tr><tr><td>the query, 50 ms</td><td>6%</td><td>875 ms</td><td>850 ms</td></tr><tr><td>the wait for a connection, 700 ms</td><td>78%</td><td>550 ms</td><td><strong>200 ms</strong></td></tr></tbody></table>
+<p>This table takes two minutes, and it would have stopped the index and the larger machine on the first day. The larger machine could give 60 ms at the very best, which is the database and its disk.</p>
+<p><strong>Why are so many pages slow when each service is fast?</strong> If a page calls five services one after another, and each is slow in 1 of 100 cases, then 1 − 0.99⁵ = 4.9% of the pages meet at least one slow call. The p99 of a service is near the <a class="word" href="/system-design/words#p95" aria-describedby="w-p95">p95</a> of the page (<a class="lesson-name" href="/system-design/concepts/tail-at-scale">Tail latency &amp; fan-out</a>).</p>
+<p><strong>How long must you watch before you believe a p99?</strong> You need enough <em>slow</em> requests to count. With 100 of them, luck moves the count by about √100 = 10, which is 10%. For 100 requests above the p99 you need 10,000 in all. At 176 requests a second that is 57 seconds. At one a second it is 2 hours and 47 minutes, and a judgement after five minutes rests on three requests.</p>
+<h3 id="the-slow-page-again-with-bisection">The slow page again, with bisection</h3>
+<p>Here is the slow Tuesday of part 1 once more, with one person and the method. “All servers are slow” removes the first suspect without a look.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>minutes</th><th>look</th><th>answer</th><th>left</th></tr></thead><tbody><tr><td>0 to 10</td><td>one sentence, and what changed</td><td>all servers, since 08:00, a new import on Monday</td><td>15</td></tr><tr><td>10 to 20</td><td>balancer to service</td><td>850 ms, was 150</td><td>10</td></tr><tr><td>20 to 30</td><td>service to database</td><td>60 ms, was 60</td><td>5</td></tr><tr><td>30 to 40</td><td>works or waits?</td><td>waits</td><td>3</td></tr><tr><td>40 to 50</td><td>for what?</td><td>a connection. The import holds 17 of 20</td><td><strong>1</strong></td></tr><tr><td>50 to 95</td><td>the repair, behind a switch</td><td></td><td></td></tr><tr><td>95 to 195</td><td>off and on, five times, 10 minutes each</td><td>it follows the switch each time</td><td></td></tr></tbody></table>
+<p>Why did 17 busy connections do so much harm? Each server gets 44 page requests a second, and each needs a connection for 60 ms. By <a class="word" href="/system-design/words#little-s-law" aria-describedby="w-little-s-law">Little’s law</a> that is 44 × 0.06 = 2.64 connections in use. With 20, nobody waits. The new import has 17 threads on each server. Each one opened a transaction, asked the clock maker’s system for one employee’s hours, waited a second for the answer, and then wrote for 20 ms. So 17 connections were held, and 98% of that time they did nothing. Three were left for a need of 2.64. That is 88% busy, and a queue at 88% has a long tail: 1% of the requests wait for 700 ms or more (<a class="lesson-name" href="/system-design/concepts/queueing">Queueing and utilisation</a>).</p>
+<p>The repair moves two lines: first ask, then take the connection. Now the 17 threads need 17 × 0.02 ÷ 1.02 = 0.33 connections, and the import is as fast as before. <strong>The p99 went from 900 ms back to 200 ms, after three hours and a quarter by one person, and not after 64 hours by four.</strong> The collector settings, the index and the larger machine were taken out again.</p>
+</div></section><section class="part" id="part-6"><div class="slot"><span class="n">6</span><h2>When to use what</h2><span class="said">Find the cause first, or mitigate first</span></div><div class="lesson part-body">
+<p>If users suffer, the pain comes first. You can search for the cause of a problem that has ended, but only if you kept its traces. So take two minutes to save what a restart destroys:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>save this</th><th>because</th></tr></thead><tbody><tr><td>three dumps of all stacks</td><td>they are gone with the process</td></tr><tr><td><code>pg_stat_activity</code>, all rows</td><td>it shows only this moment</td></tr><tr><td>ten ids of slow traces, and ten of normal ones</td><td>sampling may throw them away</td></tr><tr><td>one bad <a class="word" href="/system-design/words#server" aria-describedby="w-server">server</a>, out of the <a class="word" href="/system-design/words#load-balancer" aria-describedby="w-load-balancer">balancer</a> but still running</td><td>you can go on looking while users are safe</td></tr></tbody></table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>to take the pain away</th><th>good when</th><th>price</th></tr></thead><tbody><tr><td>back to the old version</td><td>something was released shortly before</td><td>the new feature is gone. And if it does <em>not</em> help, you have learnt a lot</td></tr><tr><td>switch one feature off</td><td>it has a flag (<a class="lesson-name" href="/system-design/concepts/feature-flags">Feature flags</a>)</td><td>somebody misses it</td></tr><tr><td>more servers</td><td>the servers themselves are full</td><td>useless or harmful when the bottleneck is behind them</td></tr><tr><td>restart</td><td>memory grows, or something hangs</td><td>the evidence is gone, and it will come back</td></tr><tr><td>let fewer in</td><td>everything is over its limit (<a class="lesson-name" href="/system-design/concepts/load-shedding">Load shedding</a>)</td><td>some users see an error</td></tr></tbody></table>
+<p><strong>How closely may you measure?</strong> Every tool changes what it measures. Start at the top, and go down only when the row above has no answer:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>tool</th><th>what it costs</th><th>trap</th></tr></thead><tbody><tr><td><a class="word" href="/system-design/words#metric" aria-describedby="w-metric">metrics</a> and logs that exist</td><td>nothing</td><td>they show what somebody expected</td></tr><tr><td>traces, a sample</td><td>little</td><td>the bug may not be in the sample</td></tr><tr><td>stack dump, sampling profiler</td><td>about 1% for the time it runs</td><td>a CPU profile does not see waiting</td></tr><tr><td>the plan of a query with real times</td><td>the query itself runs again, once</td><td>an <code>UPDATE</code> really changes the rows</td></tr><tr><td>real times for <em>all</em> queries (<code>auto_explain.log_analyze</code>)</td><td><a class="word" href="/system-design/words#postgres" aria-describedby="w-postgres">Postgres</a> warns of an extremely negative effect: it times every step of every statement</td><td>use a sample, or switch step times off</td></tr><tr><td><code>strace</code> on a live process</td><td>stops the process twice at every <a class="word" href="/system-design/words#system-call" aria-describedby="w-system-call">system call</a></td><td>never on a machine that is already in trouble</td></tr></tbody></table>
+<p><strong>When do you stop?</strong> When the promise to the users is kept (<a class="lesson-name" href="/system-design/concepts/slos">SLOs and error budgets</a>), or when the best case of the next repair is worth less than its price. Use the formula of part 5 for it, and write down what you leave. A system can always be made faster, so without a target nobody ever finishes.</p>
+</div></section><section class="part" id="part-7"><div class="slot"><span class="n">7</span><h2>In real life</h2><span class="said">Latency cases at GitHub, Cloudflare and App Engine</span></div><div class="lesson part-body">
+<p class="real"><strong>GitHub, network stalls on <a class="word" href="/system-design/words#kubernetes" aria-describedby="w-kubernetes">Kubernetes</a>, 2019.</strong> Services saw random delays of 100 ms and more, and <a class="word" href="/system-design/words#mysql" aria-describedby="w-mysql">MySQL</a> queries that took milliseconds on the server took over 100 ms for the caller. The team removed one layer after another and asked each time if the stall was still there: first the address translation, then <a class="word" href="/system-design/words#tcp" aria-describedby="w-tcp">TCP</a> (a plain ping stalled too), then the tunnel between the machines. Then they changed the direction and found that only the <em>receiving</em> side of some machines was slow. On one core, packets waited while a monitoring program, cAdvisor, read a statistics file in the kernel. A simple <code>cat</code> of that file took 0.153 seconds. Before the lasting repair, a newer kernel, they proved the cause: they emptied the kernel’s caches of file names and inodes, and the stalls ended at once. It is halving from the first step to the last.</p>
+<p class="real"><strong>Cloudflare, one <a class="word" href="/system-design/words#latency" aria-describedby="w-latency">latency</a> spike, 2015.</strong> A customer reported requests that took 30 seconds, very rarely. The dashboards showed nothing. Thousands of test requests found five that took up to a second. Then two pings halved the way: as far as the router there was never a delay, and as far as the server behind it up to 1.8 seconds. So it was the server, and there the kernel. With timers around kernel functions, from the outer to the inner one, they reached <code>tcp_collapse</code>, which tidies up the receive <a class="word" href="/system-design/words#buffer" aria-describedby="w-buffer">buffer</a> of a connection. The buffer could grow to 32 MiB, and tidying it stopped everything else for up to 21 ms. With a limit of 2 MiB the longest pause fell to 3 ms. They settled on 4 MiB, because fast connections over a long distance need the room.</p>
+<p class="real"><strong>Google App Engine, a customer’s slow app.</strong> The <a class="word" href="/system-design/words#sre" aria-describedby="w-sre">SRE</a> book tells of an app whose delay rose almost tenfold, without a release and without more traffic. A call to the datastore appeared together with the slow requests, and an index looked like the cure. But static files, which never touch the datastore, were slow as well. So that idea was dead. A trace showed 250 ms <em>before</em> the first call to anything, and tracing cannot see into that. The team moved the app to stronger machines, so that the launch could go on, and searched afterwards. The cause was an access list that a security scan had filled with thousands of entries, and each request went through all of them. Both lessons of this page are in it: one fact that disproves an idea is worth more than five that fit, and taking the pain away does not end the search.</p>
+</div></section><section class="part" id="part-8"><div class="slot"><span class="n">8</span><h2>Do it yourself</h2><span class="said">Timing at each border, and comparing slow requests</span></div><div class="lesson part-body">
+<p><strong>From outside, at any border.</strong> Run the same request from your laptop, from the balancer’s network, and on the server itself:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F69D50">curl</span><span style="color:#6CB6FF"> -s</span><span style="color:#6CB6FF"> -o</span><span style="color:#96D0FF"> /dev/null</span><span style="color:#6CB6FF"> -w</span><span style="color:#96D0FF"> &#39;dns %{time_namelookup}  tcp %{time_connect}</span></span>
+<span class="line"><span style="color:#96D0FF">tls %{time_appconnect}  first byte %{time_starttransfer}</span></span>
+<span class="line"><span style="color:#96D0FF">all %{time_total}\n&#39;</span><span style="color:#96D0FF"> https://pay.example.com/payslips/2026-12</span></span></code></pre>
+<p>All these times count from the <em>start</em>. So the server’s part, with one trip there and back, is <code>first byte</code> minus <code>tls</code>, and the download is <code>all</code> minus <code>first byte</code>.</p>
+<p><strong>In the balancer’s log,</strong> two numbers for each request:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="nginx"><code><span class="line"><span style="color:#F47067">log_format </span><span style="color:#ADBAC7">t </span><span style="color:#96D0FF">&#39;$</span><span style="color:#ADBAC7">request_id</span><span style="color:#96D0FF"> $</span><span style="color:#ADBAC7">status</span><span style="color:#96D0FF"> $</span><span style="color:#ADBAC7">request_time</span><span style="color:#96D0FF"> &#39;</span></span>
+<span class="line"><span style="color:#96D0FF">             &#39;$</span><span style="color:#ADBAC7">upstream_connect_time</span><span style="color:#96D0FF"> $</span><span style="color:#ADBAC7">upstream_response_time</span><span style="color:#96D0FF"> $</span><span style="color:#ADBAC7">uri</span><span style="color:#96D0FF">&#39;</span><span style="color:#ADBAC7">;</span></span></code></pre>
+<p>A large <code>$request_time</code> with a small <code>$upstream_response_time</code> means a slow client or a large answer. Your service is not guilty.</p>
+<p><strong>Per request, and not per <a class="word" href="/system-design/words#percentile" aria-describedby="w-percentile">percentile</a>.</strong> This is the line that everybody gets wrong. The dashboards say: p99 of the service 900 ms, p99 of the database 850. The difference is 50, so “it is the database”. But the two numbers belong to different requests. Here is that Tuesday as data:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> random</span></span>
+<span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> statistics </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> median</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> percentile</span><span style="color:#ADBAC7">(values, q):</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#6CB6FF"> sorted</span><span style="color:#ADBAC7">(values)[</span><span style="color:#6CB6FF">int</span><span style="color:#ADBAC7">(q </span><span style="color:#F47067">*</span><span style="color:#6CB6FF"> len</span><span style="color:#ADBAC7">(values))]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">random.seed(</span><span style="color:#6CB6FF">7</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">pages, queries </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [], []</span></span>
+<span class="line"><span style="color:#F47067">for</span><span style="color:#ADBAC7"> i </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> range</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">10_000</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#ADBAC7">    waits </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> random.random() </span><span style="color:#F47067">&lt;</span><span style="color:#6CB6FF"> 0.02</span><span style="color:#768390">            # 2% wait very long</span></span>
+<span class="line"><span style="color:#ADBAC7">    database </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> random.gauss(</span><span style="color:#6CB6FF">60</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">5</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    service </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> random.gauss(</span><span style="color:#6CB6FF">90</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">8</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">+</span><span style="color:#ADBAC7"> database </span><span style="color:#F47067">+</span><span style="color:#ADBAC7"> (</span><span style="color:#6CB6FF">720</span><span style="color:#F47067"> if</span><span style="color:#ADBAC7"> waits </span><span style="color:#F47067">else</span><span style="color:#6CB6FF"> 0</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    pages.append({</span><span style="color:#96D0FF">&quot;service&quot;</span><span style="color:#ADBAC7">: service, </span><span style="color:#96D0FF">&quot;database&quot;</span><span style="color:#ADBAC7">: database})</span></span>
+<span class="line"><span style="color:#ADBAC7">    queries.append(database)</span></span>
+<span class="line"><span style="color:#ADBAC7">queries </span><span style="color:#F47067">+=</span><span style="color:#ADBAC7"> [random.gauss(</span><span style="color:#6CB6FF">850</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">20</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> _ </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> range</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">400</span><span style="color:#ADBAC7">)]   </span><span style="color:#768390"># reports, no page</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">p99_service </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> percentile([r[</span><span style="color:#96D0FF">&quot;service&quot;</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> r </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> pages], </span><span style="color:#6CB6FF">0.99</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">p99_database </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> percentile(queries, </span><span style="color:#6CB6FF">0.99</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#6CB6FF">print</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">round</span><span style="color:#ADBAC7">(p99_service), </span><span style="color:#6CB6FF">round</span><span style="color:#ADBAC7">(p99_database))</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> p99_service </span><span style="color:#F47067">-</span><span style="color:#ADBAC7"> p99_database </span><span style="color:#F47067">&lt;</span><span style="color:#6CB6FF"> 60</span><span style="color:#768390">        # &quot;it is the database&quot;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> where</span><span style="color:#ADBAC7">(requests, slow_share</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">0.01</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;&quot;&quot;Added time in each box: slow requests against normal ones.&quot;&quot;&quot;</span></span>
+<span class="line"><span style="color:#ADBAC7">    ranked </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> sorted</span><span style="color:#ADBAC7">(requests, </span><span style="color:#F69D50">key</span><span style="color:#F47067">=lambda</span><span style="color:#ADBAC7"> r: r[</span><span style="color:#96D0FF">&quot;service&quot;</span><span style="color:#ADBAC7">])</span></span>
+<span class="line"><span style="color:#ADBAC7">    slow </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> ranked[</span><span style="color:#F47067">-</span><span style="color:#6CB6FF">int</span><span style="color:#ADBAC7">(slow_share </span><span style="color:#F47067">*</span><span style="color:#6CB6FF"> len</span><span style="color:#ADBAC7">(ranked)):]</span></span>
+<span class="line"><span style="color:#ADBAC7">    normal </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> ranked[: </span><span style="color:#6CB6FF">len</span><span style="color:#ADBAC7">(ranked) </span><span style="color:#F47067">//</span><span style="color:#6CB6FF"> 2</span><span style="color:#ADBAC7">]</span></span>
+<span class="line"><span style="color:#ADBAC7">    own </span><span style="color:#F47067">=</span><span style="color:#F47067"> lambda</span><span style="color:#ADBAC7"> r: r[</span><span style="color:#96D0FF">&quot;service&quot;</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">-</span><span style="color:#ADBAC7"> r[</span><span style="color:#96D0FF">&quot;database&quot;</span><span style="color:#ADBAC7">]      </span><span style="color:#768390"># inside ONE request</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#ADBAC7"> {</span><span style="color:#96D0FF">&quot;service&quot;</span><span style="color:#ADBAC7">: median(</span><span style="color:#6CB6FF">map</span><span style="color:#ADBAC7">(own, slow)) </span><span style="color:#F47067">-</span><span style="color:#ADBAC7"> median(</span><span style="color:#6CB6FF">map</span><span style="color:#ADBAC7">(own, normal)),</span></span>
+<span class="line"><span style="color:#96D0FF">            &quot;database&quot;</span><span style="color:#ADBAC7">: median(r[</span><span style="color:#96D0FF">&quot;database&quot;</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> r </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> slow)</span></span>
+<span class="line"><span style="color:#F47067">                        -</span><span style="color:#ADBAC7"> median(r[</span><span style="color:#96D0FF">&quot;database&quot;</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> r </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> normal)}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">added </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> where(pages)</span></span>
+<span class="line"><span style="color:#6CB6FF">print</span><span style="color:#ADBAC7">({box: </span><span style="color:#6CB6FF">round</span><span style="color:#ADBAC7">(ms) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> box, ms </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> added.items()})</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> added[</span><span style="color:#96D0FF">&quot;service&quot;</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">&gt;</span><span style="color:#6CB6FF"> 700</span><span style="color:#F47067"> and</span><span style="color:#6CB6FF"> abs</span><span style="color:#ADBAC7">(added[</span><span style="color:#96D0FF">&quot;database&quot;</span><span style="color:#ADBAC7">]) </span><span style="color:#F47067">&lt;</span><span style="color:#6CB6FF"> 15</span></span></code></pre>
+<p>The dashboard of the database was full of weekly reports. In the slow pages its queries were as fast as always.</p>
+<p><strong>What do the slow ones have in common?</strong> For every field and value: its share among the slow requests, minus its share among the others.</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> collections </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> Counter</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> stands_out</span><span style="color:#ADBAC7">(requests, is_slow):</span></span>
+<span class="line"><span style="color:#ADBAC7">    slow </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [r </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> r </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> requests </span><span style="color:#F47067">if</span><span style="color:#ADBAC7"> is_slow(r)]</span></span>
+<span class="line"><span style="color:#ADBAC7">    rest </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [r </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> r </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> requests </span><span style="color:#F47067">if</span><span style="color:#F47067"> not</span><span style="color:#ADBAC7"> is_slow(r)]</span></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> shares</span><span style="color:#ADBAC7">(group):</span></span>
+<span class="line"><span style="color:#ADBAC7">        seen </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> Counter(item </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> r </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> group </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> item </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> r[</span><span style="color:#96D0FF">&quot;is&quot;</span><span style="color:#ADBAC7">].items())</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#ADBAC7"> {item: n </span><span style="color:#F47067">/</span><span style="color:#6CB6FF"> len</span><span style="color:#ADBAC7">(group) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> item, n </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> seen.items()}</span></span>
+<span class="line"><span style="color:#ADBAC7">    a, b </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> shares(slow), shares(rest)</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#6CB6FF"> sorted</span><span style="color:#ADBAC7">(((share </span><span style="color:#F47067">-</span><span style="color:#ADBAC7"> b.get(item, </span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">), item)</span></span>
+<span class="line"><span style="color:#F47067">                   for</span><span style="color:#ADBAC7"> item, share </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> a.items()), </span><span style="color:#F69D50">reverse</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">True</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">requests </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> []</span></span>
+<span class="line"><span style="color:#F47067">for</span><span style="color:#ADBAC7"> i </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> range</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">5_000</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#ADBAC7">    importing </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> random.random() </span><span style="color:#F47067">&lt;</span><span style="color:#6CB6FF"> 0.3</span></span>
+<span class="line"><span style="color:#ADBAC7">    slow </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> random.random() </span><span style="color:#F47067">&lt;</span><span style="color:#ADBAC7"> (</span><span style="color:#6CB6FF">0.10</span><span style="color:#F47067"> if</span><span style="color:#ADBAC7"> importing </span><span style="color:#F47067">else</span><span style="color:#6CB6FF"> 0.001</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    requests.append({</span><span style="color:#96D0FF">&quot;ms&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">900</span><span style="color:#F47067"> if</span><span style="color:#ADBAC7"> slow </span><span style="color:#F47067">else</span><span style="color:#6CB6FF"> 200</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;is&quot;</span><span style="color:#ADBAC7">: {</span></span>
+<span class="line"><span style="color:#96D0FF">        &quot;server&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#F47067">f</span><span style="color:#96D0FF">&quot;app-</span><span style="color:#F47067">{</span><span style="color:#ADBAC7">i </span><span style="color:#F47067">%</span><span style="color:#6CB6FF"> 4</span><span style="color:#F47067">}</span><span style="color:#96D0FF">&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;version&quot;</span><span style="color:#ADBAC7">: random.choice([</span><span style="color:#96D0FF">&quot;51&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;52&quot;</span><span style="color:#ADBAC7">]),</span></span>
+<span class="line"><span style="color:#96D0FF">        &quot;customer&quot;</span><span style="color:#ADBAC7">: random.randrange(</span><span style="color:#6CB6FF">200</span><span style="color:#ADBAC7">), </span><span style="color:#96D0FF">&quot;import runs&quot;</span><span style="color:#ADBAC7">: importing}})</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">best </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> stands_out(requests, </span><span style="color:#F47067">lambda</span><span style="color:#ADBAC7"> r: r[</span><span style="color:#96D0FF">&quot;ms&quot;</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">&gt;</span><span style="color:#6CB6FF"> 500</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#6CB6FF">print</span><span style="color:#ADBAC7">(best[</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">])</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> best[</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">][</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">==</span><span style="color:#ADBAC7"> (</span><span style="color:#96D0FF">&quot;import runs&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">True</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">and</span><span style="color:#ADBAC7"> best[</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">][</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">&gt;</span><span style="color:#6CB6FF"> 0.5</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> all</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">abs</span><span style="color:#ADBAC7">(d) </span><span style="color:#F47067">&lt;</span><span style="color:#6CB6FF"> 0.2</span><span style="color:#F47067"> for</span><span style="color:#ADBAC7"> d, item </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> best </span><span style="color:#F47067">if</span><span style="color:#ADBAC7"> item[</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">!=</span><span style="color:#96D0FF"> &quot;import runs&quot;</span><span style="color:#ADBAC7">)</span></span></code></pre>
+<p><strong>Inside the service and the database,</strong> the questions of step 5:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F47067">for</span><span style="color:#ADBAC7"> i </span><span style="color:#F47067">in</span><span style="color:#96D0FF"> 1</span><span style="color:#96D0FF"> 2</span><span style="color:#96D0FF"> 3</span><span style="color:#ADBAC7">; </span><span style="color:#F47067">do</span><span style="color:#F69D50"> py-spy</span><span style="color:#96D0FF"> dump</span><span style="color:#6CB6FF"> --pid</span><span style="color:#96D0FF"> &quot;</span><span style="color:#ADBAC7">$PID</span><span style="color:#96D0FF">&quot;</span><span style="color:#ADBAC7">; </span><span style="color:#F69D50">sleep</span><span style="color:#6CB6FF"> 3</span><span style="color:#ADBAC7">; </span><span style="color:#F47067">done</span><span style="color:#F47067"> &gt;</span><span style="color:#ADBAC7"> stacks.txt</span></span>
+<span class="line"><span style="color:#F69D50">grep</span><span style="color:#6CB6FF"> -c</span><span style="color:#96D0FF"> &quot;pool.py&quot;</span><span style="color:#96D0FF"> stacks.txt</span><span style="color:#768390">       # how many threads stand there?</span></span></code></pre>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#F47067">SELECT</span><span style="color:#ADBAC7"> application_name, </span><span style="color:#F47067">state</span><span style="color:#ADBAC7">, wait_event_type, wait_event,</span></span>
+<span class="line"><span style="color:#6CB6FF">       count</span><span style="color:#ADBAC7">(</span><span style="color:#F47067">*</span><span style="color:#ADBAC7">), </span><span style="color:#6CB6FF">max</span><span style="color:#ADBAC7">(</span><span style="color:#F47067">now</span><span style="color:#ADBAC7">() </span><span style="color:#F47067">-</span><span style="color:#ADBAC7"> state_change) </span><span style="color:#F47067">AS</span><span style="color:#ADBAC7"> longest</span></span>
+<span class="line"><span style="color:#F47067">FROM</span><span style="color:#ADBAC7"> pg_stat_activity</span></span>
+<span class="line"><span style="color:#F47067">WHERE</span><span style="color:#ADBAC7"> backend_type </span><span style="color:#F47067">=</span><span style="color:#96D0FF"> &#39;client backend&#39;</span></span>
+<span class="line"><span style="color:#F47067">GROUP BY</span><span style="color:#6CB6FF"> 1</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">2</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">3</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">4</span><span style="color:#F47067"> ORDER BY</span><span style="color:#6CB6FF"> 5</span><span style="color:#F47067"> DESC</span><span style="color:#ADBAC7">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#768390">--  import   | idle in transaction | Client | ClientRead | 68 | 00:00:01.0</span></span>
+<span class="line"><span style="color:#768390">--  payslips | active              |        |            | 11 | 00:00:00.0</span></span></code></pre>
+<p>Four servers with 17 threads each make 68. They hold a transaction open, and the database waits for the client.</p>
+<p><strong>The repair,</strong> two lines in another order:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> import_one_before</span><span style="color:#ADBAC7">(employee):</span></span>
+<span class="line"><span style="color:#F47067">    with</span><span style="color:#ADBAC7"> pool.connection() </span><span style="color:#F47067">as</span><span style="color:#ADBAC7"> db:              </span><span style="color:#768390"># held for 1,020 ms</span></span>
+<span class="line"><span style="color:#ADBAC7">        hours </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> clock_vendor.hours(employee)   </span><span style="color:#768390"># 1,000 ms, no query at all</span></span>
+<span class="line"><span style="color:#ADBAC7">        db.execute(</span><span style="color:#6CB6FF">SAVE</span><span style="color:#ADBAC7">, (employee, hours))    </span><span style="color:#768390"># 20 ms</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> import_one</span><span style="color:#ADBAC7">(employee):</span></span>
+<span class="line"><span style="color:#ADBAC7">    hours </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> clock_vendor.hours(employee)       </span><span style="color:#768390"># nothing is held</span></span>
+<span class="line"><span style="color:#F47067">    with</span><span style="color:#ADBAC7"> pool.connection() </span><span style="color:#F47067">as</span><span style="color:#ADBAC7"> db:              </span><span style="color:#768390"># held for 20 ms</span></span>
+<span class="line"><span style="color:#ADBAC7">        db.execute(</span><span style="color:#6CB6FF">SAVE</span><span style="color:#ADBAC7">, (employee, hours))</span></span></code></pre>
+<p><strong>Check the sum before you release it.</strong> The wait for one of <em>c</em> connections is the oldest formula of queueing theory, Erlang’s:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> math </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> exp, factorial, log</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> wait_p99_ms</span><span style="color:#ADBAC7">(connections, per_second, held_ms):</span></span>
+<span class="line"><span style="color:#ADBAC7">    need </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> per_second </span><span style="color:#F47067">*</span><span style="color:#ADBAC7"> held_ms </span><span style="color:#F47067">/</span><span style="color:#6CB6FF"> 1000</span></span>
+<span class="line"><span style="color:#F47067">    assert</span><span style="color:#ADBAC7"> need </span><span style="color:#F47067">&lt;</span><span style="color:#ADBAC7"> connections, </span><span style="color:#96D0FF">&quot;the queue grows for ever&quot;</span></span>
+<span class="line"><span style="color:#ADBAC7">    full </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> need </span><span style="color:#F47067">**</span><span style="color:#ADBAC7"> connections </span><span style="color:#F47067">/</span><span style="color:#ADBAC7"> factorial(connections)</span></span>
+<span class="line"><span style="color:#ADBAC7">    full </span><span style="color:#F47067">/=</span><span style="color:#6CB6FF"> 1</span><span style="color:#F47067"> -</span><span style="color:#ADBAC7"> need </span><span style="color:#F47067">/</span><span style="color:#ADBAC7"> connections</span></span>
+<span class="line"><span style="color:#ADBAC7">    free </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> sum</span><span style="color:#ADBAC7">(need </span><span style="color:#F47067">**</span><span style="color:#ADBAC7"> k </span><span style="color:#F47067">/</span><span style="color:#ADBAC7"> factorial(k) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> k </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> range</span><span style="color:#ADBAC7">(connections))</span></span>
+<span class="line"><span style="color:#ADBAC7">    waits </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> full </span><span style="color:#F47067">/</span><span style="color:#ADBAC7"> (full </span><span style="color:#F47067">+</span><span style="color:#ADBAC7"> free)               </span><span style="color:#768390"># the share that waits at all</span></span>
+<span class="line"><span style="color:#F47067">    if</span><span style="color:#ADBAC7"> waits </span><span style="color:#F47067">&lt;=</span><span style="color:#6CB6FF"> 0.01</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#6CB6FF"> 0.0</span></span>
+<span class="line"><span style="color:#ADBAC7">    leave </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> (connections </span><span style="color:#F47067">-</span><span style="color:#ADBAC7"> need) </span><span style="color:#F47067">/</span><span style="color:#ADBAC7"> held_ms     </span><span style="color:#768390"># places that come free per ms</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#ADBAC7"> log(waits </span><span style="color:#F47067">/</span><span style="color:#6CB6FF"> 0.01</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">/</span><span style="color:#ADBAC7"> leave</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">tuesday </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> wait_p99_ms(</span><span style="color:#F69D50">connections</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">20</span><span style="color:#F47067"> -</span><span style="color:#6CB6FF"> 17</span><span style="color:#ADBAC7">, </span><span style="color:#F69D50">per_second</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">44</span><span style="color:#ADBAC7">, </span><span style="color:#F69D50">held_ms</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">60</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">repaired </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> wait_p99_ms(</span><span style="color:#F69D50">connections</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">20</span><span style="color:#F47067"> -</span><span style="color:#6CB6FF"> 1</span><span style="color:#ADBAC7">, </span><span style="color:#F69D50">per_second</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">44</span><span style="color:#ADBAC7">, </span><span style="color:#F69D50">held_ms</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">60</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#6CB6FF">print</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">round</span><span style="color:#ADBAC7">(tuesday), </span><span style="color:#6CB6FF">round</span><span style="color:#ADBAC7">(repaired))</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> 700</span><span style="color:#F47067"> &lt;</span><span style="color:#ADBAC7"> tuesday </span><span style="color:#F47067">&lt;</span><span style="color:#6CB6FF"> 750</span><span style="color:#F47067"> and</span><span style="color:#ADBAC7"> repaired </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 0</span></span></code></pre>
+<p><strong>And the proof.</strong> Switch the repair off and on, for ten minutes each, and compare each pair. If the repair did nothing, each pair would be a coin toss:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> chance_that_it_was_luck</span><span style="color:#ADBAC7">(pairs):</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;&quot;&quot;pairs: (p99 without the repair, p99 with it), one after another.&quot;&quot;&quot;</span></span>
+<span class="line"><span style="color:#F47067">    if</span><span style="color:#F47067"> not</span><span style="color:#6CB6FF"> all</span><span style="color:#ADBAC7">(off </span><span style="color:#F47067">&gt;</span><span style="color:#ADBAC7"> on </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> off, on </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> pairs):</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#6CB6FF"> 1.0</span><span style="color:#768390">                             # it did not follow the switch</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#6CB6FF"> 0.5</span><span style="color:#F47067"> **</span><span style="color:#6CB6FF"> len</span><span style="color:#ADBAC7">(pairs)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">measured </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [(</span><span style="color:#6CB6FF">905</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">198</span><span style="color:#ADBAC7">), (</span><span style="color:#6CB6FF">880</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">203</span><span style="color:#ADBAC7">), (</span><span style="color:#6CB6FF">931</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">201</span><span style="color:#ADBAC7">), (</span><span style="color:#6CB6FF">899</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">196</span><span style="color:#ADBAC7">), (</span><span style="color:#6CB6FF">912</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">205</span><span style="color:#ADBAC7">)]</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> chance_that_it_was_luck(measured) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 1</span><span style="color:#F47067"> /</span><span style="color:#6CB6FF"> 32</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> chance_that_it_was_luck([(</span><span style="color:#6CB6FF">900</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">200</span><span style="color:#ADBAC7">), (</span><span style="color:#6CB6FF">210</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">205</span><span style="color:#ADBAC7">), (</span><span style="color:#6CB6FF">190</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">200</span><span style="color:#ADBAC7">)]) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 1.0</span></span></code></pre>
+<p>Five pairs are a chance of 3%, which is enough for a repair. Three pairs are 12.5%, and so is much of what people call proof.</p>
+<p>What if there is no switch, as with an index? Then use another comparison: one server or one <a class="word" href="/system-design/words#replica" aria-describedby="w-replica">replica</a> with the change and one without, in the same hour (<a class="lesson-name" href="/system-design/concepts/canary-analysis-and-rollback">Canary releases and rollback</a>).</p>
+</div></section><section class="part" id="part-9"><div class="slot"><span class="n">9</span><h2>When it breaks</h2><span class="said">Ten latency symptoms and their causes</span></div><div class="lesson part-body">
+<p>These are first guesses with their proof. Test one if you would bet one in four on it. Otherwise halve.</p>
+<div class="faults table-wrap">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>what you see</th><th>what it usually is</th><th>what proves it</th><th>what to do</th></tr></thead><tbody><tr><td>p99 up, median the same</td><td>something that only some requests meet: a <a class="word" href="/system-design/words#pool" aria-describedby="w-pool">pool</a>, a lock, a pause, one server</td><td>compare slow and normal requests, field by field</td><td>go on in the group that stands out</td></tr><tr><td>everything slower, processor busy</td><td>more work for each request, or more requests</td><td>requests a second, then this week’s flame graph beside last week’s</td><td>look at the function that got wider</td></tr><tr><td>processor at 30%, requests take seconds</td><td>they wait</td><td>three stack dumps within ten seconds</td><td>see what most threads wait for</td></tr><tr><td>database says 5 ms, service says 400</td><td>the wait for a connection, many small queries, or a huge result</td><td>one trace: gap before the query, number of queries, rows</td><td><a class="lesson-name" href="/system-design/concepts/connection-pooling">Connection pooling</a>, or one query for all rows</td></tr><tr><td>slow for one customer only</td><td>much more data, and a plan made for small customers</td><td><code>EXPLAIN (ANALYZE, BUFFERS)</code> with <em>their</em> id</td><td>an index or a query that fits both (<a class="lesson-name" href="/system-design/concepts/reading-explain-plans">Reading EXPLAIN plans</a>)</td></tr><tr><td>only the first request after a pause</td><td>a new connection, a cold cache, a sleeping <a class="word" href="/system-design/words#instance" aria-describedby="w-instance">instance</a></td><td>two requests in one <code>curl</code> command: compare <code>time_appconnect</code></td><td>keep connections open, warm up (<a class="lesson-name" href="/system-design/concepts/warm-up-and-cold-start">Warm-up &amp; cold start</a>)</td></tr><tr><td>a peak at a round number, such as 1 s or 5 s</td><td>a <a class="word" href="/system-design/words#timeout" aria-describedby="w-timeout">timeout</a>, and then a retry that works</td><td>histogram of the times, <code>nstat</code> for <code>TcpRetransSegs</code></td><td>find who did not answer in time (<a class="lesson-name" href="/system-design/concepts/packet-loss-and-retransmit">Packet loss and retransmission</a>)</td></tr><tr><td>more servers, and it became slower</td><td>what they share is full, usually the database</td><td>sessions in the database = servers × pool</td><td>fewer connections, and go back (<a class="lesson-name" href="/system-design/concepts/amdahl-and-usl">Amdahl’s Law &amp; the USL</a>)</td></tr><tr><td>slow at the same hour each day or week</td><td>a job: import, backup, report, cleaning</td><td>lay the list of all jobs over the graph</td><td>move it, or give it a pool of its own</td></tr><tr><td>one server out of 20 is slow</td><td>a noisy neighbour, a bad disk, a full core</td><td>the same graph for each server, <code>%steal</code></td><td>take it out, and <em>then</em> look (<a class="lesson-name" href="/system-design/concepts/gray-failure">Gray failure</a>)</td></tr></tbody></table></div>
+<p><strong>When the search itself is stuck:</strong></p>
+<ul>
+<li><strong>You cannot reproduce it.</strong> Do not guess. Add the measurement that would have answered the question, and wait for the next time. On the first Tuesday that was one number: the wait for a connection.</li>
+<li><strong>The times do not add up.</strong> The boxes together need 200 ms, and the user waits 900. Then a box is missing from your drawing: a queue, a <a class="word" href="/system-design/words#proxy" aria-describedby="w-proxy">proxy</a>, name resolution, or the browser that draws the page (<a class="lesson-name" href="/system-design/concepts/client-perceived-latency">Client-perceived latency</a>).</li>
+<li><strong>Two causes at once.</strong> You repaired one, and gained half of what you predicted. Keep it, and start again at the borders with the new numbers.</li>
+<li><strong>It went away by itself.</strong> Then it will come back. Write down the sentence, the times and what you ruled out.</li>
+</ul>
+<p><strong>Watch these, and the next search is short:</strong> the wait for a connection as a time of its own, with an alarm when its p99 stays above 50 ms for five minutes. The time a request stands in the queue before a worker takes it, above 10% of the whole. Transactions that are idle for more than 5 seconds. And in traces, the share of time that no child span explains. Above 20% on an important page, add spans before you need them. These thresholds are starting points: set yours a little above a normal week.</p>
+<div class="sources"><ul>
+<li>Brendan Gregg, <a href="https://www.brendangregg.com/methodology.html"><em>Performance Analysis Methodology</em></a>: the anti-methods, the problem statement, workload characterisation, elimination, time division, and the seven ways to make something faster. <a href="https://www.brendangregg.com/tsamethod.html"><em>The TSA Method</em></a>: the states of a thread, and what each asks next.</li>
+<li>Google, <a href="https://sre.google/sre-book/effective-troubleshooting/"><em>Site Reliability Engineering</em>, chapter 12, Effective Troubleshooting</a>: hypothesis and test, bisection, pain first, and the App Engine case.</li>
+<li>Theo Julienne, GitHub, <a href="https://blog.github.com/engineering/debugging-network-stalls-on-kubernetes/"><em>Debugging network stalls on Kubernetes</em></a>, 2019.</li>
+<li>Marek Majkowski, Cloudflare, <a href="https://blog.cloudflare.com/the-story-of-one-latency-spike/"><em>The story of one latency spike</em></a>, 2015.</li>
+<li>PostgreSQL, <a href="https://www.postgresql.org/docs/current/monitoring-stats.html"><em>The Cumulative Statistics System</em></a>: states and wait events. <a href="https://www.postgresql.org/docs/current/auto-explain.html"><em>auto_explain</em></a>: the warning about its cost.</li>
+<li>nginx, <a href="https://nginx.org/en/docs/http/ngx_http_log_module.html"><em>log module</em></a> and <a href="https://nginx.org/en/docs/http/ngx_http_upstream_module.html"><em>upstream module</em></a>: what the two times count. curl, <a href="https://curl.se/docs/manpage.html"><em>the manual</em></a>, <code>--write-out</code>. All read December 2026.</li>
+</ul></div><div class="word-card" popover="manual"><b>Garbage collection</b><p id="w-garbage-collection">A program clearing out memory it no longer needs, which can freeze it for a moment.</p><p class="picture">Like a shop that shuts for five minutes to sweep the floor.</p><a href="/system-design/concepts/gc-pauses">Lesson: GC pauses (stop-the-world)</a></div><div class="word-card" popover="manual"><b>Index</b><p id="w-index">An extra sorted list that lets a search jump to the right place instead of reading everything.</p><p class="picture">Like the last pages of a cookbook, where you look up “lentils” and get a page number.</p><a href="/system-design/concepts/what-is-an-index">Lesson: Database index (B+ tree)</a></div><div class="word-card" popover="manual"><b>Log</b><p id="w-log">A list of what happened, in order, with new lines only ever added at the end.</p><p class="picture">Like a ship’s logbook.</p><a href="/system-design/concepts/queue-vs-log">Lesson: Queue vs. log</a></div><div class="word-card" popover="manual"><b>p99</b><p id="w-p99">The waiting time that 99 out of 100 people beat, and one unlucky person does not.</p><p class="picture">Like a lift that is quick 99 times and stops between two floors once.</p><a href="/system-design/concepts/percentiles">Lesson: Percentiles (p50, p95, p99)</a></div><div class="word-card" popover="manual"><b>Median</b><p id="w-median">The middle value when everything is lined up from smallest to largest.</p><p class="picture">Like the height of the person in the middle of a line sorted by height.</p><a href="/system-design/concepts/percentiles">Lesson: Percentiles (p50, p95, p99)</a></div><div class="word-card" popover="manual"><b>Query</b><p id="w-query">A question you ask a database, such as “which orders came in today?”</p><p class="picture">Like asking a librarian for all the books on cooking.</p></div><div class="word-card" popover="manual"><b>Thread</b><p id="w-thread">One line of work inside a program, which can have many going at once.</p><p class="picture">Like one cook in a kitchen that has several.</p><a href="/system-design/concepts/blocking-vs-async">Lesson: Blocking vs async</a></div><div class="word-card" popover="manual"><b>Server</b><p id="w-server">A computer, or a program on it, that waits for requests and answers them.</p><p class="picture">Like a waiter: you ask, they bring.</p><a href="/system-design/concepts/peer-to-peer-vs-client-server">Lesson: Peer-to-peer or client-server</a></div><div class="word-card" popover="manual"><b>Client</b><p id="w-client">The program that asks for something, such as the app on your phone.</p><p class="picture">Like the customer at a counter.</p><a href="/system-design/concepts/peer-to-peer-vs-client-server">Lesson: Peer-to-peer or client-server</a></div><div class="word-card" popover="manual"><b>Queue</b><p id="w-queue">A line of work waiting for something to be free to do it.</p><p class="picture">Like people waiting at a ticket counter.</p><a href="/system-design/concepts/queueing">Lesson: Queueing and utilisation</a></div><div class="word-card" popover="manual"><b>Load balancer</b><p id="w-load-balancer">A go-between that shares incoming requests across several machines, so none of them gets too many.</p><p class="picture">Like someone at the door sending each shopper to the shortest line.</p><a href="/system-design/concepts/load-balancing">Lesson: Load balancing</a></div><div class="word-card" popover="manual"><b>Container</b><p id="w-container">A program packed together with everything it needs, so it runs the same on any machine.</p><p class="picture">Like a packed lunch: open it anywhere and it is all there.</p><a href="/system-design/concepts/containers-vs-vms">Lesson: Containers vs VMs</a></div><div class="word-card" popover="manual"><b>Lock</b><p id="w-lock">A marker that lets one program change something while the others wait.</p><p class="picture">Like the bolt on a toilet door.</p><a href="/system-design/concepts/lock-taxonomy-and-granularity">Lesson: Database locks</a></div><div class="word-card" popover="manual"><b>Postgres</b><p id="w-postgres">A popular free database that keeps data in tables.</p><p class="picture">Like a filing cabinet that checks every form before it goes in.</p></div><div class="word-card" popover="manual"><b>Transaction</b><p id="w-transaction">A group of changes that all happen together or not at all.</p><p class="picture">Like a bank transfer: the money never leaves one account without reaching the other.</p><a href="/system-design/concepts/acid-vs-base">Lesson: ACID and BASE</a></div><div class="word-card" popover="manual"><b>Cache</b><p id="w-cache">A small store of copies kept close by, so the same thing is not fetched twice.</p><p class="picture">Like keeping milk in the fridge instead of going to the shop for every cup of tea.</p><a href="/system-design/concepts/multi-tier-caching">Lesson: Multi-tier caching</a></div><div class="word-card" popover="manual"><b>p95</b><p id="w-p95">The waiting time that 95 out of 100 people beat, and the slowest five do not.</p><p class="picture">Like a bus that is on time on 95 days out of 100.</p><a href="/system-design/concepts/percentiles">Lesson: Percentiles (p50, p95, p99)</a></div><div class="word-card" popover="manual"><b>Little’s Law</b><p id="w-little-s-law">The number of things inside equals how fast they arrive times how long each one stays.</p><p class="picture">If 10 people an hour walk into a café and each stays half an hour, 5 are inside.</p><a href="/system-design/concepts/littles-law">Lesson: Little&#39;s Law</a></div><div class="word-card" popover="manual"><b>Metric</b><p id="w-metric">A number measured over and over, such as requests per minute.</p><p class="picture">Like the temperature on a hospital chart.</p><a href="/system-design/concepts/metrics-logs-traces">Lesson: Metrics, logs and traces</a></div><div class="word-card" popover="manual"><b>System call</b><p id="w-system-call">A program asking the operating system to do something for it, such as read a file.</p><p class="picture">Like asking a librarian for a book you may not take from the shelf yourself.</p><a href="/system-design/concepts/low-latency-engineering">Lesson: Low-latency engineering</a></div><div class="word-card" popover="manual"><b>Kubernetes</b><p id="w-kubernetes">A tool that runs programs across many machines and restarts them or adds copies when needed.</p><p class="picture">Like a shift manager who sees that a cook is ill and calls in another.</p><a href="/system-design/concepts/kubernetes-reconciliation">Lesson: Kubernetes reconciliation</a></div><div class="word-card" popover="manual"><b>MySQL</b><p id="w-mysql">A widely used free database, found behind many websites.</p><p class="picture">Like the family car: it is everywhere, and everybody can repair it.</p></div><div class="word-card" popover="manual"><b>TCP</b><p id="w-tcp">The rules that make sure data sent over a network arrives complete and in order.</p><p class="picture">Like posting numbered pages and sending again any that go missing.</p><a href="/system-design/concepts/packet-loss-and-retransmit">Lesson: Packet loss and retransmission</a></div><div class="word-card" popover="manual"><b>Latency</b><p id="w-latency">How long you wait for one answer.</p><p class="picture">Like the time between ordering a coffee and holding it.</p><a href="/system-design/concepts/throughput-vs-latency">Lesson: Throughput vs latency</a></div><div class="word-card" popover="manual"><b>Buffer</b><p id="w-buffer">A small holding area where data waits until the next step is ready for it.</p><p class="picture">Like the counter where finished plates wait for a waiter.</p><a href="/system-design/concepts/backpressure">Lesson: Backpressure</a></div><div class="word-card" popover="manual"><b>SRE</b><p id="w-sre">The job of keeping large systems running, done by engineers who write code for it.</p><p class="picture">Like mechanics who keep the trains running and also build better ones.</p></div><div class="word-card" popover="manual"><b>Percentile</b><p id="w-percentile">The level that a given share of results stay under, such as 99 in every 100.</p><p class="picture">Like a growth chart that says a child is taller than 90 out of 100 others.</p><a href="/system-design/concepts/percentiles">Lesson: Percentiles (p50, p95, p99)</a></div><div class="word-card" popover="manual"><b>Replica</b><p id="w-replica">Another copy of the same data or program, on a different machine.</p><p class="picture">Like a second set of house keys kept at a neighbour’s.</p><a href="/system-design/concepts/leader-follower-replication">Lesson: Leader–follower replication</a></div><div class="word-card" popover="manual"><b>Pool</b><p id="w-pool">A shared set of things that are borrowed when needed and then given back.</p><p class="picture">Like the shoes at a bowling alley.</p></div><div class="word-card" popover="manual"><b>Instance</b><p id="w-instance">One running copy of a program, or one rented machine.</p><p class="picture">Like one branch of a shop that has many.</p></div><div class="word-card" popover="manual"><b>Timeout</b><p id="w-timeout">The longest you are willing to wait before giving up.</p><p class="picture">Like hanging up after ten rings.</p><a href="/system-design/concepts/timeouts-how-to-pick-one">Lesson: Timeouts</a></div><div class="word-card" popover="manual"><b>Proxy</b><p id="w-proxy">A go-between that passes messages along for someone else.</p><p class="picture">Like an assistant who answers your phone and puts through the right calls.</p><a href="/system-design/concepts/proxies-forward-vs-reverse">Lesson: Forward and reverse proxy</a></div>  </div></section> <section id="asked" class="after"> <section class="asked"> <div class="slot"><h2>Interview questions</h2></div> <p class="asked-lede">Say your answer aloud before you open it. Talking is half of the job.</p> <ol> <li> <p class="asked-who">Everybody is asked this</p> <details> <summary><span>The site is slow. Where do you begin?</span></summary> <div class="asked-a"> <p>With one sentence, before any tool. Which page, for whom, since when, and compared with what? If users suffer now and something was released an hour ago, I roll it back first and search later.</p><p>Then I take one slow request and one normal one, and compare how long each part took. A trace shows it, or the times in the balancer’s log and in the service. The part that grew is where I look. Only there do I ask if it works or waits. With 16 possible causes that is about four looks, and I have changed nothing until then.</p> <p class="asked-then"><b>Then they ask:</b> <span>There are no traces, and nobody can add them today. How do you do it?</span></p> </div> </details> </li><li>  <details> <summary><span>The CPU is at 30%, and requests take two seconds. Name five reasons.</span></summary> <div class="asked-a"> <p>The requests wait, so I list what they can wait for. A connection from a full pool. A lock, in the program or in the database. Another service that answers slowly. The disk, often a limit of the cloud volume. Or their turn on the processor, because the container has a CPU limit or one single thread does everything, and the average over eight cores hides that.</p><p>I do not go through this list one by one. I take a dump of all stacks, three times within ten seconds. If 40 of 50 threads stand in the same line, that line is the answer.</p> <p class="asked-then"><b>Then they ask:</b> <span>The dump shows 40 threads that wait for a connection. Do you make the pool larger?</span></p> </div> </details> </li><li> <p class="asked-who">The harder one</p> <details> <summary><span>The database says 5 ms, and the service says 400 ms for the same query. Where is the rest?</span></summary> <div class="asked-a"> <p>Between the two clocks. The database counts from the moment it begins to execute until it has finished. The service counts from “I want an answer” until the objects are in memory.</p><p>So the candidates are the wait for a connection from the pool, a new connection with its handshake, the way over the network, a large result that must be sent and turned into objects, and the wait of the thread for the processor afterwards. It may also be 80 queries of 5 ms, and somebody looked at one. I look at one trace. If the gap lies <em>before</em> the query, it is the pool. If it lies after it, it is the size of the result.</p> <p class="asked-then"><b>Then they ask:</b> <span>The gap is before the query, and the pool has free connections. What now?</span></p> </div> </details> </li><li>  <details> <summary><span>p50 is unchanged, and p99 is five times higher. What does this exclude?</span></summary> <div class="asked-a"> <p>It excludes everything that hits every request: a slower query on the main path, a slower processor, a longer way over the network. Those would move the median as well. More than half of the requests never meet the cause.</p><p>So I look for something that only some meet: one sick server out of 20, one large customer, a lock, a garbage collection, a cache miss, a pool that is full for a few seconds. I compare the slowest 1% with the rest, by server, customer, version and size of the answer. If the slow ones are 90% on one server and the others 5%, I am nearly done.</p> <p class="asked-then"><b>Then they ask:</b> <span>And if they differ in nothing?</span></p> </div> </details> </li><li> <p class="asked-who">For a senior job</p> <details> <summary><span>How do you prove that your repair was the reason?</span></summary> <div class="asked-a"> <p>I take it back. If the repair stands behind a switch, I turn it off for ten minutes and on for ten, a few times. The p99 has to follow the switch. If it does so five times out of five, luck would do that once in 32.</p><p>I also said a number before. “The wait for a connection goes to zero, and the p99 falls from 900 to about 200.” If it falls to 600, I have found <em>one</em> cause and not <em>the</em> cause. And “it is better since Thursday” proves nothing, because load changes with the weekday.</p> <p class="asked-then"><b>Then they ask:</b> <span>You cannot switch it off, because it is an index of 200 GB. What do you do?</span></p> </div> </details> </li> </ol><details class="asked-more"><summary>3 more questions</summary><ol> <li> <p class="asked-who">The harder one</p> <details> <summary><span>It is slow only for one customer. How do you go on?</span></summary> <div class="asked-a"> <p>That is good news, because it removes everything that all customers share. I ask what is different about this one: ten times as many employees, old data, a special setting, another region, or their own network.</p><p>I run the same request for them and for a normal customer and compare the number of queries, the rows read, and the size of the answer. Often the database has chosen a plan that is good for 50 employees and bad for 50,000. So I use the real customer id in the plan, and no example value. If the server times are equal, the difference is in their network or their browser.</p> <p class="asked-then"><b>Then they ask:</b> <span>The plan is the same, and it reads the same number of rows. What is left?</span></p> </div> </details> </li><li> <p class="asked-who">For a senior job</p> <details> <summary><span>You doubled the servers, and it became slower. Why?</span></summary> <div class="asked-a"> <p>Then the servers were not the bottleneck, and I have sent more pressure to the thing that was. Each server brings its own pool. Ten servers with 20 connections are 200, and 20 servers are 400. A database with 16 cores now switches between 400 queries, and they hold locks for longer.</p><p>Colder caches add to it, because each server keeps fewer hits. I would go back to ten and ask what all of them share: the database, a lock, one hot row, a downstream limit. It is also a useful experiment. It has just told me that the cause is behind the service.</p> <p class="asked-then"><b>Then they ask:</b> <span>What do you say to the manager who paid for the servers?</span></p> </div> </details> </li><li>  <details> <summary><span>When do you stop?</span></summary> <div class="asked-a"> <p>When the target is reached, or when the largest part that is left is not worth its price. If the promise is 300 ms at p99 and we are at 200, I stop, even if I can see three more things to improve. I write them down.</p><p>Before each further step I work out the best case. If a function takes 8% of 900 ms, a perfect repair saves 72. If it costs a week and nobody notices 72 ms, it is not worth it. The exception is a cause that will grow, such as a table that is scanned from beginning to end. That one I repair before it hurts.</p> <p class="asked-then"><b>Then they ask:</b> <span>The team enjoys tuning and wants to go on. How do you decide?</span></p> </div> </details> </li> </ol></details> </section> </section>  <section class="remember" aria-labelledby="remember"> <h2 id="remember">What to remember</h2> <ol><li>Every added millisecond was spent in one box, and there somebody either worked or waited. So the search can cut both ways.</li><li>Halving finds one of 16 suspects in 4 looks. Trying one after another needs 8.5 on average, and a try costs more than a look.</li><li>Compare slow requests with normal ones, request by request. Percentiles of two services cannot be subtracted.</li><li>A CPU profile shows only work. A request that waits needs the state of its threads and the wait events of the database.</li><li>A part with 8% of the time can never give back more than 8%. Work out the best case before you write the repair.</li><li>The proof is the way back. Switch the repair off, and the problem returns. Switch it on, and it goes.</li></ol> </section> <section class="where-next" aria-label="Where to go next"> <div class="onward"> <h2>Log search</h2> <p>That was the last lesson of step 28. Now use them all in one real system.</p> <p class="onward-go"> <a class="main-button" href="/system-design/systems/log-search">Design it: Log search</a> <span>Or go on to the next step: <a href="/system-design/concepts/capacity-planning-and-load-testing">Capacity planning and load testing</a></span> </p> </div>  </section> </article>  <nav class="parts-line" aria-label="The parts of this lesson"> <ol data-parts-list> <li><a href="#part-1"><span class="n">1</span><span class="name">The problem</span></a></li><li><a href="#part-2"><span class="n">2</span><span class="name">Try it</span></a></li><li><a href="#part-3"><span class="n">3</span><span class="name">The idea</span></a></li><li><a href="#part-4"><span class="n">4</span><span class="name">How it works</span></a></li><li><a href="#part-5"><span class="n">5</span><span class="name">The numbers</span></a></li><li><a href="#part-6"><span class="n">6</span><span class="name">When to use what</span></a></li><li><a href="#part-7"><span class="n">7</span><span class="name">In real life</span></a></li><li><a href="#part-8"><span class="n">8</span><span class="name">Do it yourself</span></a></li><li><a href="#part-9"><span class="n">9</span><span class="name">When it breaks</span></a></li> <li><a href="#asked"><span class="n">10</span><span class="name">Interview questions</span></a></li> </ol> </nav> </div> <script type="module" src="/system-design/_astro/_...slug_.astro_astro_type_script_index_0_lang.C-WGQ_Ao.js"></script>  </main> <footer class="site-foot"> <p>Three free courses for engineers: system design, AI and algorithms. Every number in a simulation is worked out in your browser while you watch.</p> <nav aria-label="Everything on this site"> <div><p>Learn</p><a href="/system-design/start">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a></div><div><p>Look something up</p><a href="/system-design/concepts">All lessons</a><a href="/system-design/systems">All systems</a><a href="/system-design/problems">Written designs</a><a href="/system-design/tech">Tools</a><a href="/system-design/recipes">Code recipes</a><a href="/system-design/words">Glossary</a><a href="/system-design/map">Concept map</a></div><div><p>Try something out</p><a href="/system-design/visuals">Simulations</a><a href="/system-design/lab">System lab</a><a href="/system-design/ai/serve">LLM serving simulator</a><a href="/system-design/ai/chips">Chip explorer</a><a href="/system-design/ai/models">Model explorer</a><a href="/system-design/ai/code">AI code gym</a><a href="/system-design/dsa/which">Pattern practice</a></div> </nav> </footer> </div> </div> <script type="module">const a=document.documentElement,h=document.getElementById("app"),t=document.querySelector(".topbar .more"),n=document.getElementById("menu-toggle"),s=document.getElementById("rail-toggle"),o=e=>e?.getAttribute("aria-expanded")==="true";document.fonts.ready.then(()=>{const e=a.dataset.theme;a.dataset.theme=e??(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),e||delete a.dataset.theme});const l=e=>{n.setAttribute("aria-expanded",String(e)),t.open=e,a.style.overflow=e?"hidden":""},d=e=>{s&&(s.setAttribute("aria-expanded",String(e)),h.dataset.rail=e?"open":"closed",e&&dispatchEvent(new Event("rail-open")))};n.addEventListener("click",()=>{d(!1),l(!o(n))});s?.addEventListener("click",()=>{l(!1),d(!o(s))});document.addEventListener("click",e=>{const r=e.target;t.open&&!o(n)&&!t.contains(r)&&(t.open=!1),o(s)&&!r.closest("#rail, #rail-toggle, .parts-line")&&d(!1)});t.addEventListener("focusout",e=>{!o(n)&&e.relatedTarget&&!t.contains(e.relatedTarget)&&(t.open=!1)});addEventListener("keydown",e=>{e.key==="Escape"&&(o(n)?(l(!1),n.focus()):t.open?(t.open=!1,t.querySelector("summary").focus()):o(s)&&(d(!1),s.focus()))});document.addEventListener("keydown",e=>{const r=e.target.closest?.('[role="tab"]'),i={ArrowRight:1,ArrowLeft:-1}[e.key];if(!r||!i||e.defaultPrevented)return;const c=[...r.closest('[role="tablist"]').querySelectorAll('[role="tab"]')],m=c[(c.indexOf(r)+i+c.length)%c.length];e.preventDefault(),e.stopPropagation(),m.focus(),m.click()});const f=()=>{l(!1),d(!1)};matchMedia("(min-width: 46.01rem)").addEventListener("change",f);addEventListener("pageshow",e=>{e.persisted&&f()});document.getElementById("theme").addEventListener("click",()=>{const e=(a.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";a.dataset.theme=e?"light":"dark";try{localStorage.setItem("theme",a.dataset.theme)}catch{}dispatchEvent(new Event("themechange"))});</script> </body> </html>

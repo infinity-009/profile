@@ -1,1 +1,0 @@
-{"to":"concepts/distributed-rate-limiting","name":"Distributed rate limiting","see":"After a release with more servers, everybody may send more.","choose":["One very large customer, one counter.","“100 for each server” was not changed.","A fixed window, and its edge."],"right":1,"act":"Work the share out from the number of servers that live.","at":"02:19"}

@@ -1,1 +1,0 @@
-{"to":"concepts/replication-lag","name":"Replication lag","see":"Lag every day from 9 to 11, gone at noon.","choose":["The replica is too slow for the peak.","One enormous transaction.","The replica is cut off, and the tool asks the replica."],"right":0,"act":"A stronger machine, fewer indexes.","at":"04:00"}

@@ -1,1 +1,0 @@
-{"to":"concepts/shuffle-sharding","name":"Shuffle sharding","see":"One customer is noisy, and all others get slow.","choose":["The customer gets new machines when old ones die, or the client leaves its set.","The client does not try a second time.","The thing they share stands behind the pool, usually the database."],"right":2,"act":"Limits for each customer there.","at":"02:11"}

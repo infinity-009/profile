@@ -1,1 +1,0 @@
-{"to":"concepts/normalization-and-normal-forms","name":"Normalization and normal forms","see":"Two pages show different addresses for one person.","choose":["The invoice points to the product, and does not store the price of that day.","A list written as columns.","A duplicate that one code path forgets."],"right":2,"act":"One place, or an owner for the copy.","at":"01:12"}

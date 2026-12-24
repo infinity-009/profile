@@ -1,1 +1,0 @@
-{"to":"concepts/distributed-job-orchestration","name":"Distributed job orchestration","see":"A step says “running” since yesterday.","choose":["Jobs that hold a part of what they need.","The worker died and there is no heartbeat, or the program hangs.","Forty jobs start at 0:00."],"right":1,"act":"A loan with an end, and a time limit for every step.","at":"02:35"}

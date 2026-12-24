@@ -1,1 +1,0 @@
-{"to":"concepts/write-path-read-path","name":"Write path and read path","see":"Saving got slower with every release.","choose":["Each entry is read once, or changes too often.","One more index or trigger each time.","The data has grown, and it works out everything again."],"right":1,"act":"List them for this table, and drop the ones that no query uses.","at":"02:30"}

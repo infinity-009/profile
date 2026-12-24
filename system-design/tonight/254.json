@@ -1,1 +1,0 @@
-{"to":"concepts/cloud-native-architecture-as-input","name":"Cloud-native architecture","see":"Killed without an error of its own.","choose":["Two copies, each with its own timer.","More memory than allowed.","Something exists only once: the way out, a volume, a small cluster."],"right":1,"act":"Measure the real need, then raise the limit or find the leak.","at":"02:09"}

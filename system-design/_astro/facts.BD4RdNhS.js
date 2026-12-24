@@ -1,1 +1,0 @@
-const a="507e39b23d82",s=400,e=[{name:"Nobody",args:[[]],want:[]},{name:"One person",args:[[170]],want:[-1]},{name:"Shorter and shorter",args:[[180,170,160]],want:[-1,-1,-1]},{name:"All equally tall",args:[[165,165,165]],want:[-1,-1,-1]}],n=[],t=null,r={made:a,agreed:400,edges:e,wrong:n,race:t};export{s as agreed,r as default,e as edges,a as made,t as race,n as wrong};

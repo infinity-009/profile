@@ -1,1 +1,0 @@
-{"to":"concepts/feature-stores-training-serving-skew","name":"Feature stores","see":"Live is worse than the test from the first day.","choose":["Two programs, or leakage in the test.","One more read for each feature.","A feature knows the answer."],"right":0,"act":"Compare saved live rows with the training program, for the same moment.","at":"01:53"}

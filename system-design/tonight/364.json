@@ -1,1 +1,0 @@
-{"to":"concepts/idempotent-replayable-pipelines","name":"Pipelines you can run again","see":"A day has exactly twice the rows.","choose":["A retry after a crash, and the job only inserts.","An upsert never removes.","<code>now()</code>, a random number, or a lookup with today’s value."],"right":0,"act":"Replace the day in one transaction.","at":"04:59"}

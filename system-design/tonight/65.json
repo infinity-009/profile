@@ -1,1 +1,0 @@
-{"to":"concepts/graceful-degradation","name":"Graceful degradation","see":"One unimportant service is down, and the page fails.","choose":["Nobody counted the substitutes.","The code waits for all parts alike.","A substitute without a time limit."],"right":1,"act":"Mark the parts that are needed, and give the rest a substitute.","at":"02:17"}

@@ -1,1 +1,0 @@
-{"to":"concepts/head-of-line-blocking","name":"Head-of-line blocking","see":"One partition has a large lag, all others none.","choose":["One slow command.","Six connections for each site under HTTP/1.1.","A message at its head that fails again and again."],"right":2,"act":"A limit on tries, then the dead-letter topic.","at":"01:51"}

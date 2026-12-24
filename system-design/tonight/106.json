@@ -1,1 +1,0 @@
-{"to":"concepts/stateless-discipline","name":"Stateless servers","see":"People are signed out at every deploy.","choose":["Sessions in memory.","A timer inside the app.","A background thread died with its server."],"right":0,"act":"A store outside.","at":"01:47"}

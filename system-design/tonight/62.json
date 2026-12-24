@@ -1,1 +1,0 @@
-{"to":"concepts/client-perceived-latency","name":"Client-perceived latency","see":"A staircase in the network view.","choose":["Pictures or banners without a fixed size.","Long work in the browser after each tap.","Each request needs the answer of the one before."],"right":2,"act":"One endpoint for the page, or start the requests side by side.","at":"01:54"}

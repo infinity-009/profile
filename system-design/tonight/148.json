@@ -1,1 +1,0 @@
-{"to":"concepts/offline-first-and-sync-engines","name":"Offline-first and sync","see":"An entry exists twice.","choose":["An old app sent a whole row back.","No marks, or the device was away for too long.","The id was made at the server, or anew at each try."],"right":2,"act":"One id for each change, made on the device.","at":"03:57"}

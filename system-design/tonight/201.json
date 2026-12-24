@@ -1,1 +1,0 @@
-{"to":"concepts/zero-trust-and-mtls","name":"Zero trust between services","see":"A service cannot reach anything since the policy.","choose":["Nobody recorded it, because it runs only then.","DNS is blocked, too.","The certificates could not be renewed, or the root certificate ended."],"right":1,"act":"Allow port 53 to the DNS of the cluster.","at":"03:20"}

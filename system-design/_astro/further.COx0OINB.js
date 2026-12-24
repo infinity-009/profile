@@ -1,0 +1,14 @@
+const e="e0838702ddb2",l=`def turn(label: list[list[str]]) -> None:
+    n = len(label)
+    for ring in range(n // 2):
+        low, high = ring, n - 1 - ring
+        for step in range(high - low):
+            up, down = low + step, high - step
+            hand = label[low][up]
+            label[low][up] = label[down][low]
+            label[down][low] = label[high][down]
+            label[high][down] = label[up][high]
+            label[up][high] = hand`,a=[[5,"One less than the side is long: the last corner has already moved with the first."],[7,"One tile waits in the hand, and so its place is free for the next."]],n=[],r=[1,3,11],o=`def turn(label: list[list[str]]) -> None:
+    """SAY"""
+    # your code here
+`,t=["label"],s=[{args:[[["N","S","E","Y"],["E","I","D","L"],["P","H","I","N"],["O","T","S","O"]]],answer:[["O","P","E","N"],["T","H","I","S"],["S","I","D","E"],["O","N","L","Y"]],error:null,steps:[{l:1,say:"Once more, and now every tile moves only once. Begin with the outer ring.",v:{label:[["N","S","E","Y"],["E","I","D","L"],["P","H","I","N"],["O","T","S","O"]]}},{l:11,say:"The outer ring. Four tiles, one from each side, move on by a quarter of the way round.",ran:[2,3,4,5,6,7,8,9,10,11],v:{label:[["O","S","E","N"],["E","I","D","L"],["P","H","I","N"],["O","T","S","Y"]],ring:0,step:0},m:[["r","label",0,0],["r","label",3,0],["w","label",0,0],["r","label",3,3],["w","label",3,0],["r","label",0,3],["w","label",3,3],["w","label",0,3]]},{l:11,say:"The outer ring. Four tiles, one from each side, move on by a quarter of the way round.",ran:[5,6,7,8,9,10,11],v:{label:[["O","P","E","N"],["E","I","D","S"],["S","H","I","N"],["O","T","L","Y"]],step:1},m:[["r","label",0,1],["r","label",2,0],["w","label",0,1],["r","label",3,2],["w","label",2,0],["r","label",1,3],["w","label",3,2],["w","label",1,3]]},{l:11,say:"The outer ring. Four tiles, one from each side, move on by a quarter of the way round.",ran:[5,6,7,8,9,10,11],v:{label:[["O","P","E","N"],["T","I","D","S"],["S","H","I","E"],["O","N","L","Y"]],step:2},m:[["r","label",0,2],["r","label",1,0],["w","label",0,2],["r","label",3,1],["w","label",1,0],["r","label",2,3],["w","label",3,1],["w","label",2,3]]},{l:11,say:"The ring inside it. Four tiles, one from each side, move on by a quarter of the way round.",ran:[5,3,4,5,6,7,8,9,10,11],v:{label:[["O","P","E","N"],["T","H","I","S"],["S","I","D","E"],["O","N","L","Y"]],ring:1,step:0},m:[["r","label",1,1],["r","label",2,1],["w","label",1,1],["r","label",2,2],["w","label",2,1],["r","label",1,2],["w","label",2,2],["w","label",1,2]]},{l:3,say:"No ring is left. The label has made a quarter turn.",ran:[5,3]}],count:0,whole:6}],b={made:e,code:l,notes:a,counted:n,said:r,stub:o,params:t,runs:s};export{l as code,n as counted,b as default,e as made,a as notes,t as params,s as runs,r as said,o as stub};

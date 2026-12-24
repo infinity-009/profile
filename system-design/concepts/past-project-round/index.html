@@ -1,0 +1,591 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Past project interview | System Design, Visually</title><meta name="description" content="In this interview you design nothing. You explain something you built, and answer until there is no deeper question. You will learn which project to bring, how to prepare it in two hours, and how to tell it so that they dig where you are strong.
+"><meta property="og:title" content="Past project interview"><meta property="og:description" content="In this interview you design nothing. You explain something you built, and answer until there is no deeper question. You will learn which project to bring, how to prepare it in two hours, and how to tell it so that they dig where you are strong.
+"><meta property="og:image" content="https://www.mallikarjunreddy.com/system-design/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="color-scheme" content="light dark"><link rel="preload" as="font" type="font/woff2" href="/system-design/_astro/instrument-sans-latin-wght-normal.BbzFLZTg.woff2" crossorigin><link rel="icon" type="image/svg+xml" href="/system-design/favicon.svg"><script>
+      // Before the first paint, so the page never flashes the wrong theme. ?theme=dark wins for one visit only.
+      document.documentElement.dataset.js = '';
+      try {
+        const q = new URLSearchParams(location.search).get('theme');
+        const t = q === 'dark' || q === 'light' ? q : localStorage.getItem('theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script><script>{function lastPages(text, base) {
+let all;
+try { all = JSON.parse(text); } catch { return []; }
+if (!all || typeof all !== 'object' || Array.isArray(all)) return [];
+return Object.entries(all)
+.filter(([course, p]) => ['start', 'ai', 'dsa'].includes(course) && typeof p?.to === 'string' && p.to.startsWith(base + '/') && !p.to.includes('//') && typeof p.name === 'string' && p.name)
+.map(([course, { to, name, step }]) => ({ course, to, name, step: typeof step === 'string' ? step : '' }))
+.reverse();
+}
+function openPage(text, base, { course, to, name, step }) {
+const before = lastPages(text, base).reverse().filter((p) => p.course !== course);
+return JSON.stringify(Object.fromEntries([...before, { course, to, name, step }].map(({ course: c, ...p }) => [c, p])));
+}
+
+const base = '/system-design';
+const kept = () => { try { return localStorage.getItem('sdv.last.v1'); } catch { return null; } };
+try { localStorage.setItem('sdv.last.v1', openPage(kept(), base, { ...{"course":"start","name":"Past project interview","step":"other-rounds"}, to: location.pathname })); } catch { /* storage is blocked */ }
+}</script><style>:root{--word-card: min(21rem, 100vw - 2rem)}a.word,a.word:hover{color:inherit;text-decoration:underline dotted 1.5px var(--slate);text-underline-offset:.26em;cursor:help}a.word:hover,a.word[aria-expanded=true]{color:var(--ink);text-decoration-color:var(--ink)}.word-card[popover]{position:absolute;inset:auto;width:var(--word-card);margin:0;padding:1rem 1.2rem 1.1rem;border:1px solid var(--edge-hi);border-radius:var(--r-panel);background:var(--panel);color:var(--ink);font:400 1rem/1.5 var(--face)}.word-card b{display:block;font:560 1.125rem/1.35 var(--face);letter-spacing:-.018em}.word-card p{margin:.25rem 0 0;color:var(--ink-soft);text-wrap:pretty}.word-card .picture{color:var(--slate)}.word-card a{display:inline-block;margin-top:.6rem}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.DqY6v2Ak.css">
+<style>.crumbs[data-astro-cid-5qhezwrn]{display:flex;margin-bottom:.9rem;flex-wrap:wrap;gap:.1rem 1.2rem;font:480 .95rem/1.5 var(--face);color:var(--slate)}.crumbs[data-astro-cid-5qhezwrn] ol[data-astro-cid-5qhezwrn]{display:flex;flex-wrap:wrap;gap:0;margin:0;padding:0;list-style:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]{display:flex;margin:0;padding:0}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:not(:last-child):after{content:"›";align-self:center;margin:0 .55rem}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{color:var(--ink-soft);text-decoration:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:last-child a[data-astro-cid-5qhezwrn]{color:var(--ink)}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]:hover{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}@media(max-width:40rem){.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{display:inline-block;padding:.3rem 0}}
+.ways{table-layout:fixed;min-width:40rem}.ways :is(th,td){min-width:0;padding:1.1rem 1.6rem 1.2rem 0}.ways tr>:first-child{width:8.2rem;padding-right:1rem}.ways tbody th{color:var(--slate);font:400 1rem/1.5 var(--face)}.ways tbody td{color:var(--ink-soft);font:400 1rem/1.55 var(--face)}.ways tbody tr:first-child td{color:var(--ink)}.ways thead th{padding-bottom:1.3rem;vertical-align:top}.ways thead a{color:var(--ink);font:var(--title-w) 1.35rem/1.15 var(--face);letter-spacing:-.03em;text-decoration:none}.ways thead a:hover{text-decoration:underline;text-decoration-thickness:1px}@media(max-width:46rem){.ways{display:block;min-width:0}.ways thead{display:none}.ways :is(tbody,tr,th,td){display:block}.ways tr>:first-child{width:auto}.ways tbody tr{padding:1.3rem 0 1.2rem;border-top:1px solid var(--edge-hi)}.ways tbody :is(th,td){padding:0;border:0}.ways tbody th{padding-bottom:.2rem;color:var(--ink);font:var(--title-w) 1.25rem/1.25 var(--face);letter-spacing:-.025em}.ways tbody td{margin-top:.7rem}.ways td[data-way]:before{content:attr(data-way);display:block;color:var(--slate)}.ways tbody td:not([data-way]) a{display:block;padding:.35rem 0}}.ways small{display:block;margin-top:.4rem;color:var(--slate);font:400 1rem/1.4 var(--face)}p[data-astro-cid-sjh5edtt]{max-width:37rem;margin:.9rem 0 2rem;color:var(--ink-soft);font-size:1.125rem}
+.inshort{container-type:inline-size;display:grid;gap:1.2rem}.inshort h2{margin:0;font-size:1.3rem;line-height:1.2;letter-spacing:-.025em}.inshort p{margin:0}.is-what{max-width:41rem;margin-top:-.95rem!important;color:var(--ink);font-size:1.125rem;line-height:1.55;text-wrap:pretty}.is-drawing{display:grid;gap:1.5rem;position:relative;padding:1.3rem 1.4rem;border:1px solid var(--edge);border-radius:var(--r-panel);background:var(--map)}.is-drawing figure{display:grid;gap:.7rem;margin:0}.is-drawing figure+figure{padding-top:1.4rem;border-top:1px solid var(--edge)}.is-drawing figcaption{color:var(--ink-soft);font:560 1rem/1.3 var(--face);letter-spacing:-.015em}.is-drawing svg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--face)}.is-drawing svg.is-tall{display:none}.is-line{fill:none;stroke:var(--slate);stroke-width:1.5}.is-head{fill:var(--slate)}.is-drawing text{text-anchor:middle;fill:var(--ink);font-weight:560;letter-spacing:-.012em}.is-drawing .is-says{fill:var(--ink-soft);font-weight:480;letter-spacing:0;stroke:var(--map);stroke-width:6px;stroke-linejoin:round;paint-order:stroke}.is-body{fill:var(--panel);stroke:var(--edge-hi)}.is-sign{fill:none;stroke:var(--ink-soft);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.is-box[data-mark] .is-body{fill:var(--ink);stroke:var(--ink)}.is-box[data-mark] text{fill:var(--paper);font-weight:600}.is-box[data-mark] .is-sign{stroke:var(--paper)}.is-ring{fill:none;stroke:var(--line-cyan);stroke-width:2;opacity:0;transition:opacity .16s}.is-dot{opacity:0;fill:var(--dot-c);offset-rotate:0deg;filter:drop-shadow(0 0 calc(5px * var(--glow) * 2) var(--dot-c))}.is-dot[data-c="0"]{--dot-c: var(--line-cyan)}.is-dot[data-c="1"]{--dot-c: var(--line-violet)}.is-dot[data-c="2"]{--dot-c: var(--line-blue)}.is-below{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:1rem 2.6rem}.is-how{max-width:41rem;margin:0;padding:0;list-style:none;counter-reset:how;gap:0}.is-how li{counter-increment:how;display:grid;grid-template-columns:2.4rem minmax(0,1fr);align-items:baseline;margin:0;padding:.3rem 0;color:var(--ink);font-size:1rem;line-height:1.42;cursor:default}.is-how li:before{content:counter(how);display:grid;place-items:center;width:1.65rem;height:1.65rem;border:1px solid var(--edge-hi);border-radius:50%;color:var(--ink-soft);font:480 .88rem/1 var(--mono);transition:border-color .16s,color .16s}.is-how li:hover:before{border-color:var(--line-cyan);color:var(--ink)}.is-when{display:grid;align-content:start;gap:.8rem;margin:.3rem 0 0;font-size:1rem}.is-when dt{font-weight:560}.is-when dd{margin:.1rem 0 0;color:var(--ink-soft);line-height:1.5}.inshort:has(.is-how li:nth-child(1):hover) [data-steps~="1"] .is-ring,.inshort:has(.is-how li:nth-child(2):hover) [data-steps~="2"] .is-ring,.inshort:has(.is-how li:nth-child(3):hover) [data-steps~="3"] .is-ring,.inshort:has(.is-how li:nth-child(4):hover) [data-steps~="4"] .is-ring,.inshort:has(.is-how li:nth-child(5):hover) [data-steps~="5"] .is-ring{opacity:1}@media(prefers-reduced-motion:no-preference){.inshort[data-live] .is-dot{animation:is-go 1.15s cubic-bezier(.45,.05,.55,.95) var(--at) both}.inshort[data-live] .is-ring{animation-name:var(--rings);animation-duration:2.6s}.inshort[data-live] .is-how li:before{animation:is-now 2.6s var(--at)}}@keyframes is-go{0%{offset-distance:0%;opacity:0}8%,92%{opacity:1}to{offset-distance:100%;opacity:0}}@keyframes is-on{10%,88%{opacity:1}}@keyframes is-now{10%,88%{border-color:var(--line-cyan);background:var(--line-cyan);color:var(--on-line)}}@container (max-width: 36rem){.is-below{grid-template-columns:minmax(0,1fr)}.is-drawing{padding:1.1rem .7rem}.is-drawing svg.is-wide{display:none}.is-drawing svg.is-tall{display:block;max-width:25rem;margin-inline:auto}}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.K9liMedN.css">
+<link rel="stylesheet" href="/system-design/_astro/_slug_.C14TmcZF.css"><script type="module" src="/system-design/_astro/page.DzuP52XJ.js"></script></head> <body> <a class="skip" href="#main">Skip to the page</a> <header class="topbar"> <a class="home-mark" href="/system-design/" aria-label="Home"> <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 23h8L22 9h8" fill="none" stroke="currentColor" stroke-width="2.8"></path><circle cx="16" cy="16" r="4.4" fill="var(--paper)" stroke="currentColor" stroke-width="2.8"></circle></svg> <span>System Design</span> </a> <button class="bar-button for-lessons" id="rail-toggle" type="button" aria-expanded="false" aria-controls="rail">This step</button> <button class="bar-button for-menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="places">Menu</button> <div class="places" id="places"> <nav aria-label="Main"> <a href="/system-design/start" aria-current="true">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a> <details class="more"> <summary>Look up</summary> <div class="more-list"> <div> <p>Look something up</p> <a href="/system-design/concepts"><b>All lessons</b>System design lessons by area, with a filter</a><a href="/system-design/systems"><b>All systems</b>WhatsApp, UPI, Uber and the others, designed in full</a><a href="/system-design/problems"><b>Written designs</b>Design documents, one decision at a time</a><a href="/system-design/tech"><b>Tools</b>Postgres, Redis, Kafka: internals, limits, when to choose which</a><a href="/system-design/recipes"><b>Code recipes</b>Locks, idempotency, rate limits: code with its test</a><a href="/system-design/words"><b>Glossary</b>Every technical term in one sentence</a><a href="/system-design/map"><b>Concept map</b>What to read before a lesson you want to reach</a> </div><div> <p>Try something out</p> <a href="/system-design/visuals"><b>Simulations</b>Every simulation of the lessons on one page</a><a href="/system-design/lab"><b>System lab</b>Connect servers, caches and queues, and load them</a><a href="/system-design/ai/serve"><b>LLM serving simulator</b>Tune batching and memory while requests arrive</a><a href="/system-design/ai/chips"><b>Chip explorer</b>What a GPU can do for the model you choose</a><a href="/system-design/ai/models"><b>Model explorer</b>GPT-2, Llama, DeepSeek: every layer, drawn to scale</a><a href="/system-design/ai/code"><b>AI code gym</b>Write attention, Adam or BPE in Python, checked here</a><a href="/system-design/dsa/which"><b>Pattern practice</b>Read a problem, name the pattern that solves it</a> </div> </div> </details> </nav> </div> <button class="search-open" id="site-search-open" type="button" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <span>Search</span> <kbd>/</kbd> </button> <dialog class="search" id="site-search" aria-label="Search the whole site"> <div class="search-box"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <input type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="site-search-list" aria-label="What are you looking for?" placeholder="What are you looking for?"> <button type="button">Close</button> </div> <div class="search-list" id="site-search-list" role="listbox" aria-label="Pages"> <p class="search-none search-wait" aria-hidden="true">One moment. The list of pages is on its way.</p> </div> <p class="sr-only" role="status"></p> </dialog> <script>
+  {
+    const sheet = document.getElementById('site-search');
+    const input = sheet.querySelector('input');
+    const show = () => {
+      if (sheet.open) return;
+      sheet.showModal();
+      input.focus(); // in the same breath as the press, or a phone keeps its keyboard down
+      input.select();
+      sheet.dispatchEvent(new Event('opened'));
+    };
+    document.getElementById('site-search-open').addEventListener('click', show);
+    sheet.querySelector('button').addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); }); // the page behind it
+
+    const mac = /Mac/.test(navigator.platform);
+    addEventListener('keydown', (e) => {
+      const typing = e.target.closest?.('textarea, select, [contenteditable], input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"])');
+      // On a Mac, Ctrl K cuts to the end of the line in every text box, so there it is left alone.
+      const k = e.key.toLowerCase() === 'k' && !e.altKey && !e.shiftKey && (e.metaKey || (e.ctrlKey && !(mac && typing)));
+      if (!k && (e.key !== '/' || typing || e.metaKey || e.ctrlKey || e.altKey)) return;
+      e.preventDefault();
+      show();
+    });
+    // Some pages listen for letters on the whole window. What is typed in here is none of their business.
+    sheet.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || (e.ctrlKey && !mac))) { e.preventDefault(); sheet.close(); }
+    });
+  }
+</script> <script type="module" src="/system-design/_astro/Search.astro_astro_type_script_index_0_lang.Dbk7X3jN.js"></script> <button class="icon-button" id="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark"> <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"></path></svg> <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z"></path></svg> </button> </header> <div class="app" id="app"> <aside class="rail" id="rail"><nav class="rail-step" aria-label="The lessons of this step"><p><small>Interview preparation, step 7 of 9</small><a href="/system-design/start#other-rounds">Past project and debugging rounds</a></p><ol><li><a href="/system-design/concepts/past-project-round" aria-current="page">Past project interview</a><ol class="rail-parts" data-parts-list><li><a href="#part-1"><span>1</span>The problem</a></li><li><a href="#part-2"><span>2</span>Try it</a></li><li><a href="#part-3"><span>3</span>The idea</a></li><li><a href="#part-4"><span>4</span>How it works</a></li><li><a href="#part-5"><span>5</span>The numbers</a></li><li><a href="#part-6"><span>6</span>When to use what</a></li><li><a href="#part-7"><span>7</span>In real life</a></li><li><a href="#part-8"><span>8</span>Do it yourself</a></li><li><a href="#part-9"><span>9</span>When it breaks</a></li><li><a href="#asked"><span></span>Interview questions</a></li></ol></li><li><a href="/system-design/concepts/debugging-round">Debugging interview</a></li><li class="rail-on"><a href="/system-design/start#practise-size"><small>Next step</small>Practice: estimation and bottlenecks</a></li></ol></nav></aside> <div> <main id="main" tabindex="-1">  <div class="read-page"> <article class="read"> <header class="masthead"> <nav class="crumbs" aria-label="Where you are" data-astro-cid-5qhezwrn> <ol data-astro-cid-5qhezwrn><li data-astro-cid-5qhezwrn><a href="/system-design/start" data-astro-cid-5qhezwrn>System design</a></li><li data-astro-cid-5qhezwrn><a href="/system-design/start#ready" data-astro-cid-5qhezwrn>Interview preparation</a></li><li data-astro-cid-5qhezwrn><a href="/system-design/start#other-rounds" data-astro-cid-5qhezwrn>Step 7: Past project and debugging rounds</a></li></ol> <span data-astro-cid-5qhezwrn>Lesson 1 of 2</span> </nav>  <h1>Past project interview</h1> <p class="surprise">The past project interview: choose a project, prepare decisions, answer follow-ups</p> <p class="why-now">  
+About 27 minutes, and it builds on <a href="/system-design/concepts/design-docs-and-adrs">Design documents</a> and <a href="/system-design/concepts/design-interview-method">System design interview method</a>.
+</p> </header> <section class="inshort" aria-labelledby="in-short"> <h2 id="in-short">In short</h2> <p class="is-what">The past project interview is an interview about one system that you built. A short story opens it, and then follow-up questions go down into single decisions. It tests whether you made those decisions, and at which level you work.</p> <div class="is-drawing"> <figure role="img" aria-label="Three-minute story (opens), then Decision A, Decision B, Decision C (dug down to), then What and why, What else was possible, Which number decided, What broke">  <svg class="is-wide" viewBox="-6 -6 752 286" aria-hidden="true">  <path class="is-line" d="M180 137L233 137C250 137 250 65 267 65L270 65M180 137L270 137M180 137L233 137C250 137 250 209 267 209L270 209"></path> <path class="is-head" d="M277 65l-7 -4.5v9z"></path><path class="is-head" d="M277 137l-7 -4.5v9z"></path><path class="is-head" d="M277 209l-7 -4.5v9z"></path> <path class="is-line" d="M394 65L487 65C504 65 504 29 521 29L524 29M394 65L487 65C504 65 504 101 521 101L524 101M394 65L487 65C504 65 504 173 521 173L524 173M394 65L487 65C504 65 504 245 521 245L524 245M394 137L487 137C504 137 504 29 521 29L524 29M394 137L487 137C504 137 504 101 521 101L524 101M394 137L487 137C504 137 504 173 521 173L524 173M394 137L487 137C504 137 504 245 521 245L524 245M394 209L487 209C504 209 504 29 521 29L524 29M394 209L487 209C504 209 504 101 521 101L524 101M394 209L487 209C504 209 504 173 521 173L524 173M394 209L487 209C504 209 504 245 521 245L524 245"></path> <path class="is-head" d="M531 29l-7 -4.5v9z"></path><path class="is-head" d="M531 101l-7 -4.5v9z"></path><path class="is-head" d="M531 173l-7 -4.5v9z"></path><path class="is-head" d="M531 245l-7 -4.5v9z"></path> <circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M180 137L233 137C250 137 250 65 267 65L270 65'); --at: 0.30s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M394 65L487 65C504 65 504 29 521 29L524 29'); --at: 1.57s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M180 137L270 137'); --at: 2.00s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M394 137L487 137C504 137 504 101 521 101L524 101'); --at: 3.27s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M180 137L233 137C250 137 250 209 267 209L270 209'); --at: 3.70s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M394 209L487 209C504 209 504 173 521 173L524 173'); --at: 4.97s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M180 137L233 137C250 137 250 65 267 65L270 65'); --at: 5.40s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M394 65L487 65C504 65 504 245 521 245L524 245'); --at: 6.67s"></circle> <text class="is-says" font-size="14"><tspan x="208" y="128.0">opens</tspan></text><text class="is-says" font-size="14"><tspan x="442" y="128.0">dug down to</tspan></text> <g class="is-box" data-mark data-steps="3"> <rect class="is-ring" x="-4" y="99" width="188" height="76" rx="13" style="animation-delay: 5.2s; --rings: is-on"></rect> <rect class="is-body" x="0" y="103" width="180" height="68" rx="9"></rect>  <text font-size="16.50"><tspan x="90" y="142.6">Three-minute story</tspan></text> </g><g class="is-box" data-steps="1 2 4"> <rect class="is-ring" x="274" y="32" width="124" height="66" rx="13" style="animation-delay: 0.0s, 2.6s, 7.8s; --rings: is-on, is-on, is-on"></rect> <rect class="is-body" x="278" y="36" width="116" height="58" rx="9"></rect>  <text font-size="16.50"><tspan x="336" y="70.6">Decision A</tspan></text> </g><g class="is-box" data-steps="1 2 4"> <rect class="is-ring" x="274" y="104" width="124" height="66" rx="13" style="animation-delay: 0.0s, 2.6s, 7.8s; --rings: is-on, is-on, is-on"></rect> <rect class="is-body" x="278" y="108" width="116" height="58" rx="9"></rect>  <text font-size="16.50"><tspan x="336" y="142.6">Decision B</tspan></text> </g><g class="is-box" data-steps="1 2 4"> <rect class="is-ring" x="274" y="176" width="124" height="66" rx="13" style="animation-delay: 0.0s, 2.6s, 7.8s; --rings: is-on, is-on, is-on"></rect> <rect class="is-body" x="278" y="180" width="116" height="58" rx="9"></rect>  <text font-size="16.50"><tspan x="336" y="214.6">Decision C</tspan></text> </g><g class="is-box" data-steps="5"> <rect class="is-ring" x="528" y="-4" width="216" height="66" rx="13" style="animation-delay: 10.4s; --rings: is-on"></rect> <rect class="is-body" x="532" y="0" width="208" height="58" rx="9"></rect>  <text font-size="16.50"><tspan x="636" y="34.6">What and why</tspan></text> </g><g class="is-box" data-steps="5"> <rect class="is-ring" x="528" y="68" width="216" height="66" rx="13" style="animation-delay: 10.4s; --rings: is-on"></rect> <rect class="is-body" x="532" y="72" width="208" height="58" rx="9"></rect>  <text font-size="16.50"><tspan x="636" y="106.6">What else was possible</tspan></text> </g><g class="is-box" data-steps="5"> <rect class="is-ring" x="528" y="140" width="216" height="66" rx="13" style="animation-delay: 10.4s; --rings: is-on"></rect> <rect class="is-body" x="532" y="144" width="208" height="58" rx="9"></rect>  <text font-size="16.50"><tspan x="636" y="178.6">Which number decided</tspan></text> </g><g class="is-box" data-steps="5"> <rect class="is-ring" x="528" y="212" width="216" height="66" rx="13" style="animation-delay: 10.4s; --rings: is-on"></rect> <rect class="is-body" x="532" y="216" width="208" height="58" rx="9"></rect>  <text font-size="16.50"><tspan x="636" y="250.6">What broke</tspan></text> </g> </svg><svg class="is-tall" viewBox="-6 -6 342 352" aria-hidden="true">  <path class="is-line" d="M165 58L165 91C165 108 52.3 108 52.3 125L52.3 128M165 58L165 128M165 58L165 91C165 108 277.7 108 277.7 125L277.7 128"></path> <path class="is-head" d="M52.3 135l-4.5 -7h9z"></path><path class="is-head" d="M165 135l-4.5 -7h9z"></path><path class="is-head" d="M277.7 135l-4.5 -7h9z"></path> <path class="is-line" d="M52.3 184L52.3 217C52.3 234 38.3 234 38.3 251L38.3 254M52.3 184L52.3 217C52.3 234 122.8 234 122.8 251L122.8 254M52.3 184L52.3 217C52.3 234 207.3 234 207.3 251L207.3 254M52.3 184L52.3 217C52.3 234 291.8 234 291.8 251L291.8 254M165 184L165 217C165 234 38.3 234 38.3 251L38.3 254M165 184L165 217C165 234 122.8 234 122.8 251L122.8 254M165 184L165 217C165 234 207.3 234 207.3 251L207.3 254M165 184L165 217C165 234 291.8 234 291.8 251L291.8 254M277.7 184L277.7 217C277.7 234 38.3 234 38.3 251L38.3 254M277.7 184L277.7 217C277.7 234 122.8 234 122.8 251L122.8 254M277.7 184L277.7 217C277.7 234 207.3 234 207.3 251L207.3 254M277.7 184L277.7 217C277.7 234 291.8 234 291.8 251L291.8 254"></path> <path class="is-head" d="M38.3 261l-4.5 -7h9z"></path><path class="is-head" d="M122.8 261l-4.5 -7h9z"></path><path class="is-head" d="M207.3 261l-4.5 -7h9z"></path><path class="is-head" d="M291.8 261l-4.5 -7h9z"></path> <circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 58L165 91C165 108 52.3 108 52.3 125L52.3 128'); --at: 0.30s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M52.3 184L52.3 217C52.3 234 38.3 234 38.3 251L38.3 254'); --at: 1.57s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M165 58L165 128'); --at: 2.00s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M165 184L165 217C165 234 122.8 234 122.8 251L122.8 254'); --at: 3.27s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M165 58L165 91C165 108 277.7 108 277.7 125L277.7 128'); --at: 3.70s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M277.7 184L277.7 217C277.7 234 207.3 234 207.3 251L207.3 254'); --at: 4.97s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 58L165 91C165 108 52.3 108 52.3 125L52.3 128'); --at: 5.40s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M52.3 184L52.3 217C52.3 234 291.8 234 291.8 251L291.8 254'); --at: 6.67s"></circle> <text class="is-says" font-size="14"><tspan x="165" y="84.8">opens</tspan></text><text class="is-says" font-size="14"><tspan x="165" y="210.8">dug down to</tspan></text> <g class="is-box" data-mark data-steps="3"> <rect class="is-ring" x="46" y="-4" width="238" height="66" rx="13" style="animation-delay: 5.2s; --rings: is-on"></rect> <rect class="is-body" x="50" y="0" width="230" height="58" rx="9"></rect>  <text font-size="14.00"><tspan x="165" y="33.8">Three-minute story</tspan></text> </g><g class="is-box" data-steps="1 2 4"> <rect class="is-ring" x="-4" y="132" width="112.66666666666667" height="56" rx="13" style="animation-delay: 0.0s, 2.6s, 7.8s; --rings: is-on, is-on, is-on"></rect> <rect class="is-body" x="0" y="136" width="104.66666666666667" height="48" rx="9"></rect>  <text font-size="14.00"><tspan x="52.3" y="164.8">Decision A</tspan></text> </g><g class="is-box" data-steps="1 2 4"> <rect class="is-ring" x="108.66666666666667" y="132" width="112.66666666666667" height="56" rx="13" style="animation-delay: 0.0s, 2.6s, 7.8s; --rings: is-on, is-on, is-on"></rect> <rect class="is-body" x="112.66666666666667" y="136" width="104.66666666666667" height="48" rx="9"></rect>  <text font-size="14.00"><tspan x="165" y="164.8">Decision B</tspan></text> </g><g class="is-box" data-steps="1 2 4"> <rect class="is-ring" x="221.33333333333334" y="132" width="112.66666666666667" height="56" rx="13" style="animation-delay: 0.0s, 2.6s, 7.8s; --rings: is-on, is-on, is-on"></rect> <rect class="is-body" x="225.33333333333334" y="136" width="104.66666666666667" height="48" rx="9"></rect>  <text font-size="14.00"><tspan x="277.7" y="164.8">Decision C</tspan></text> </g><g class="is-box" data-steps="5"> <rect class="is-ring" x="-4" y="258" width="84.5" height="85.24000000000001" rx="13" style="animation-delay: 10.4s; --rings: is-on"></rect> <rect class="is-body" x="0" y="262" width="76.5" height="77.24000000000001" rx="9"></rect>  <text font-size="14.00"><tspan x="38.3" y="296.8">What</tspan><tspan x="38.3" y="313.9">and why</tspan></text> </g><g class="is-box" data-steps="5"> <rect class="is-ring" x="80.5" y="258" width="84.5" height="85.24000000000001" rx="13" style="animation-delay: 10.4s; --rings: is-on"></rect> <rect class="is-body" x="84.5" y="262" width="76.5" height="77.24000000000001" rx="9"></rect>  <text font-size="14.00"><tspan x="122.8" y="288.3">What</tspan><tspan x="122.8" y="305.4">else was</tspan><tspan x="122.8" y="322.5">possible</tspan></text> </g><g class="is-box" data-steps="5"> <rect class="is-ring" x="165" y="258" width="84.5" height="85.24000000000001" rx="13" style="animation-delay: 10.4s; --rings: is-on"></rect> <rect class="is-body" x="169" y="262" width="76.5" height="77.24000000000001" rx="9"></rect>  <text font-size="14.00"><tspan x="207.3" y="288.3">Which</tspan><tspan x="207.3" y="305.4">number</tspan><tspan x="207.3" y="322.5">decided</tspan></text> </g><g class="is-box" data-steps="5"> <rect class="is-ring" x="249.5" y="258" width="84.5" height="85.24000000000001" rx="13" style="animation-delay: 10.4s; --rings: is-on"></rect> <rect class="is-body" x="253.5" y="262" width="76.5" height="77.24000000000001" rx="9"></rect>  <text font-size="14.00"><tspan x="291.8" y="296.8">What</tspan><tspan x="291.8" y="313.9">broke</tspan></text> </g> </svg> </figure> </div> <div class="is-below"> <ol class="is-how"><li style="--at: 0.0s"><span>Choose a project with a decision of yours, a number, resistance and a mistake.</span></li><li style="--at: 2.6s"><span>Cut it into about six decisions, and answer four layers of questions for each.</span></li><li style="--at: 5.2s"><span>Tell the trouble, the two ways, your choice, its price and the result in three minutes.</span></li><li style="--at: 7.8s"><span>End a sentence at the decision where you are strongest, so that they dig there.</span></li><li style="--at: 10.4s"><span>Say what you did yourself, who did the rest, and what you do not know.</span></li></ol> <dl class="is-when"> <div><dt>Use it when</dt><dd>The round is called past project, deep dive, retrospective or presentation, or a manager asks “what are you proud of?”</dd></div> <div><dt>Leave it when</dt><dd>They give you a new problem to design. Then your old project is worth one sentence at most.</dd></div> </dl> </div> </section>  <section class="part" id="part-1"><div class="slot"><span class="n">1</span><h2>The problem</h2><span class="said">A good project story that fails on follow-up questions</span></div><div class="lesson part-body">
+<p>“Tell me about something you built.” An engineer with six good years tells of a large move: one database became two, no downtime, everybody was happy. The story is clear and well told. Then the interviewer begins to ask.</p>
+<blockquote>
+<p>“Why two, and not five?”  “That was decided before I came in.”</p>
+<p>“How did you know that no row was lost?”  “The tests were green.”</p>
+<p>“What did it cost you?”  “Hmm. Nothing, really.”</p>
+</blockquote>
+<p class="crux"><strong>The feedback says: did not get past the first layer.</strong> Nothing was wrong with the project, and the engineer did good work in it. But the interviewer has 45 minutes to find out who made the decisions. They found no decision, no number and no price. For them, this person watched a project.</p>
+<p>The story took three minutes. The other forty are questions, and nobody had prepared those.</p>
+</div></section><section class="part" id="part-2"><div class="slot"><span class="n">2</span><h2>Try it</h2><span class="said">Prepare broadly or deeply</span></div><div class="lesson part-body">
+<p>After a bad interview, most people write a better story and learn it by heart. Then they go once through the whole project, so that they can say <em>something</em> about every part of it. A good interviewer goes down in one place until there is no answer.</p>
+<p>The project below has six decisions, and under each lie four layers of questions. To prepare one layer takes about five minutes: find the number, say it aloud once.</p>
+<figure class="rig breakout"> <project-dig-rig><div class="panel st-panel"><svg class="st" viewBox="0 0 678 294" role="img" aria-label="Six decisions with four layers each. After 45 minutes 20 questions were asked and 10 answered."><text fill="var(--ink-soft)" font-weight="440" text-anchor="start" x="0" y="55.6" font-size="13">What and why?</text><text fill="var(--ink-soft)" font-weight="440" text-anchor="start" x="0" y="97.6" font-size="13">What else was possible?</text><text fill="var(--ink-soft)" font-weight="440" text-anchor="start" x="0" y="139.6" font-size="13">Which number decided?</text><text fill="var(--ink-soft)" font-weight="440" text-anchor="start" x="0" y="181.6" font-size="13">What broke?</text><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="203.5" y="17" font-size="14">Store</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="164" y="32" width="79" height="38" rx="5"></rect><text fill="var(--teal)" font-weight="560" text-anchor="middle" x="203.5" y="55.6" font-size="13">answered</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="164" y="74" width="79" height="38" rx="5"></rect><text fill="var(--teal)" font-weight="560" text-anchor="middle" x="203.5" y="97.6" font-size="13">answered</text><rect fill="color-mix(in oklab, var(--crimson) 16%, var(--panel))" stroke="var(--crimson)" x="164" y="116" width="79" height="38" rx="5"></rect><text fill="var(--crimson)" font-weight="560" text-anchor="middle" x="203.5" y="139.6" font-size="13">no answer</text><rect fill="none" stroke="var(--edge-hi)" stroke-dasharray="3 4" x="164" y="158" width="79" height="38" rx="5"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="290.5" y="17" font-size="14">Copy</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="251" y="32" width="79" height="38" rx="5"></rect><text fill="var(--teal)" font-weight="560" text-anchor="middle" x="290.5" y="55.6" font-size="13">answered</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="251" y="74" width="79" height="38" rx="5"></rect><text fill="var(--teal)" font-weight="560" text-anchor="middle" x="290.5" y="97.6" font-size="13">answered</text><rect fill="color-mix(in oklab, var(--crimson) 16%, var(--panel))" stroke="var(--crimson)" x="251" y="116" width="79" height="38" rx="5"></rect><text fill="var(--crimson)" font-weight="560" text-anchor="middle" x="290.5" y="139.6" font-size="13">no answer</text><rect fill="none" stroke="var(--edge-hi)" stroke-dasharray="3 4" x="251" y="158" width="79" height="38" rx="5"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="377.5" y="17" font-size="14">Check</text><rect fill="color-mix(in oklab, var(--line-blue) 16%, var(--panel))" stroke="color-mix(in oklab, var(--line-blue) 42%, var(--panel))" x="338" y="32" width="79" height="38" rx="5"></rect><rect fill="color-mix(in oklab, var(--line-blue) 16%, var(--panel))" stroke="color-mix(in oklab, var(--line-blue) 42%, var(--panel))" x="338" y="74" width="79" height="38" rx="5"></rect><rect fill="none" stroke="var(--edge-hi)" stroke-dasharray="3 4" x="338" y="116" width="79" height="38" rx="5"></rect><rect fill="none" stroke="var(--edge-hi)" stroke-dasharray="3 4" x="338" y="158" width="79" height="38" rx="5"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="464.5" y="17" font-size="14">Switch</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="425" y="32" width="79" height="38" rx="5"></rect><text fill="var(--teal)" font-weight="560" text-anchor="middle" x="464.5" y="55.6" font-size="13">answered</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="425" y="74" width="79" height="38" rx="5"></rect><text fill="var(--teal)" font-weight="560" text-anchor="middle" x="464.5" y="97.6" font-size="13">answered</text><rect fill="color-mix(in oklab, var(--crimson) 16%, var(--panel))" stroke="var(--crimson)" x="425" y="116" width="79" height="38" rx="5"></rect><text fill="var(--crimson)" font-weight="560" text-anchor="middle" x="464.5" y="139.6" font-size="13">no answer</text><rect fill="none" stroke="var(--edge-hi)" stroke-dasharray="3 4" x="425" y="158" width="79" height="38" rx="5"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="551.5" y="17" font-size="14">The 311</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="512" y="32" width="79" height="38" rx="5"></rect><text fill="var(--teal)" font-weight="560" text-anchor="middle" x="551.5" y="55.6" font-size="13">answered</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="512" y="74" width="79" height="38" rx="5"></rect><text fill="var(--teal)" font-weight="560" text-anchor="middle" x="551.5" y="97.6" font-size="13">answered</text><rect fill="color-mix(in oklab, var(--crimson) 16%, var(--panel))" stroke="var(--crimson)" x="512" y="116" width="79" height="38" rx="5"></rect><text fill="var(--crimson)" font-weight="560" text-anchor="middle" x="551.5" y="139.6" font-size="13">no answer</text><rect fill="none" stroke="var(--edge-hi)" stroke-dasharray="3 4" x="512" y="158" width="79" height="38" rx="5"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="638.5" y="17" font-size="14">Delete</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="599" y="32" width="79" height="38" rx="5"></rect><text fill="var(--teal)" font-weight="560" text-anchor="middle" x="638.5" y="55.6" font-size="13">answered</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="599" y="74" width="79" height="38" rx="5"></rect><text fill="var(--teal)" font-weight="560" text-anchor="middle" x="638.5" y="97.6" font-size="13">answered</text><rect fill="color-mix(in oklab, var(--crimson) 16%, var(--panel))" stroke="var(--crimson)" x="599" y="116" width="79" height="38" rx="5"></rect><text fill="var(--crimson)" font-weight="560" text-anchor="middle" x="638.5" y="139.6" font-size="13">no answer</text><rect fill="none" stroke="var(--edge-hi)" stroke-dasharray="3 4" x="599" y="158" width="79" height="38" rx="5"></rect><text fill="var(--ink-soft)" font-weight="480" text-anchor="start" x="0" y="226.6" font-size="13">The same questions in 45 minutes</text><rect fill="var(--edge-hi)" x="0" y="236" width="43.2" height="24" rx="3"></rect><rect fill="var(--teal)" x="45.2" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--teal)" x="75.3" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--crimson)" x="105.5" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--crimson)" x="135.6" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--teal)" x="165.7" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--teal)" x="195.9" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--crimson)" x="226" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--crimson)" x="256.1" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--teal)" x="286.3" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--teal)" x="316.4" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--crimson)" x="346.5" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--crimson)" x="376.7" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--teal)" x="406.8" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--teal)" x="436.9" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--crimson)" x="467.1" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--crimson)" x="497.2" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--teal)" x="527.3" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--teal)" x="557.5" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--crimson)" x="587.6" y="236" width="28.1" height="24" rx="3"></rect><rect fill="var(--crimson)" x="617.7" y="236" width="28.1" height="24" rx="3"></rect><path fill="none" stroke="var(--crimson)" stroke-width="1.5" stroke-linecap="round" d="M120.5 263L 120.5 272"></path><text fill="var(--crimson)" font-weight="560" text-anchor="start" x="114.5" y="286.6" font-size="13">the first silence, minute 7</text></svg><div class="controls"><div class="toggles" role="group" data-c="way" aria-label="Prepare"><span>Prepare</span><button type="button" data-v="even" aria-pressed="true">a little of everything</button><button type="button" data-v="deep" aria-pressed="false">a few to the bottom</button></div><label data-c="prep"><span>Preparation</span><input type="range" min="0" max="120" step="5" value="60" aria-label="Preparation" aria-valuetext="60 min"><output aria-hidden="true">60 min</output></label><label data-c="lead"><input type="checkbox"><span>I say where it gets interesting</span></label><div class="st-clock" data-c="t"><button type="button" class="st-play">Play</button><label><span>Interview</span><input type="range" min="0" max="45" step="1" value="45" aria-label="Interview" aria-valuetext="minute 45"><output aria-hidden="true">minute 45</output></label></div><button type="button" data-c="who">Another interviewer</button></div><div class="readouts"><div class="ro"><span class="k">Answered</span><span class="v">10 of 20</span></div><div class="ro" data-level="bad"><span class="k">To the bottom</span><span class="v">0 of 6</span></div><div class="ro" data-level="bad"><span class="k">First silence</span><span class="v">minute 7</span></div></div><p class="verdict">Every decision holds 2 questions and then breaks. The first silence comes in <b>minute 7</b>. Now give the same time to a few decisions.</p></div></project-dig-rig> <figcaption>Blue ground is prepared. An hour spread over <b>everything</b> gives two layers each. Give the same hour to <b>a few to the bottom</b>, and compare the red. Then tick <b>I say where it gets interesting</b>, and see where the first silence goes. At last find out how much time removes all of it.</figcaption> </figure>
+<ul>
+<li><strong>Width does not help.</strong> With two layers everywhere, each decision breaks at the third question: “which number decided?”</li>
+<li><strong>Depth helps only if they dig there.</strong> Three deep decisions are worth little if the interviewer happens to begin with a fourth.</li>
+<li><strong>Pointing is half of the work.</strong> The sentence “the interesting part was …” costs nothing and moves the first silence from about minute 9 to minute 27.</li>
+</ul>
+<p>Here the interviewer always follows your sign. A real one does so often, and sometimes goes elsewhere on purpose.</p>
+</div></section><section class="part" id="part-3"><div class="slot"><span class="n">3</span><h2>The idea</h2><span class="said">The story decides what the interviewer asks</span></div><div class="lesson part-body">
+<p><strong>Nobody judges the story. It tells the interviewer where they can go in, and they judge what is behind the doors.</strong> So a story that mentions six technologies opens six doors, and you must be at home behind each of them.</p>
+<p>That gives you two ways to be better prepared. Learn what is behind the doors, or have fewer. Everything that you cannot explain four questions deep has no place in the three minutes. If it must be there, say who did it: “a colleague built that part”. This closes the door honestly.</p>
+<div class="keep"><p>Mention nothing that you cannot explain four questions deep, and end your story at the door where you are strongest.</p></div>
+</div></section><section class="part" id="part-4"><div class="slot"><span class="n">4</span><h2>How it works</h2><span class="said">Prepare a project in seven steps</span></div><div class="lesson part-body">
+<h3 id="1-choose-the-project-with-five-questions">1. Choose the project with five questions</h3>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Ask yourself</th><th>Why it matters</th><th>If the answer is no</th></tr></thead><tbody><tr><td>Did <strong>I</strong> decide something, and somebody was against it?</td><td>without it nobody can see your judgement</td><td>you carried out a plan. Take another project, or the part of it that was yours</td></tr><tr><td>Was there a <strong>number</strong> before and after?</td><td>it proves that there was a trouble, and that it is gone</td><td>look for one now: old dashboards, tickets, the bill</td></tr><tr><td>Did something <strong>go wrong</strong>?</td><td>everybody has it. Saying “nothing” sounds like not looking</td><td>you have forgotten it. Ask a colleague from that time</td></tr><tr><td>Can I <strong>draw it from memory</strong>, in five boxes?</td><td>they will ask, and a drawing with gaps shows at once</td><td>you knew only one box. Bring that box, and say so</td></tr><tr><td><strong>May</strong> I talk about it?</td><td>who tells secrets here will tell yours tomorrow</td><td>use shares and factors, or take another</td></tr></tbody></table></div>
+<p>Take the project with five times yes, even if it is not the largest. A year in a programme of 80 people often has <em>less</em> of you in it than six weeks on one job that never finished in time. The second one only has to be hard enough. If a good engineer would have had one obvious way, there is nothing to dig for.</p>
+<p><strong>It should be over.</strong> Best is something that has run for some months, so you know what happened to your decisions. One to two years old is fine, if you can still say the numbers.</p>
+<h3 id="2-split-the-project-into-decisions">2. Split the project into decisions</h3>
+<p>A project is a list of places where it could have gone another way. Write down each “we could also have …”. Most projects have five or six that matter. This invented one will serve us for the rest of the page:</p>
+<blockquote>
+<p><strong>A regional parcel service.</strong> Drivers take a photo at each door. For seven years the photos were stored in the database, and 42 terabytes came together. The claims team looks at one when somebody says “nothing arrived”. The project: get the photos out, without an hour of downtime.</p>
+</blockquote>
+<figure class="draw" data-kind="steps"> <div class="dw-frame" role="img" aria-label="1, Before: Driver’s app; Database: 42 TB of photos. 2, For eleven weeks: Driver’s app; Database: photos, Store: copies; Comparison. 3, After: Driver’s app; Database: names, Store: photos."> <svg class="dw-wide" viewBox="-3 -3 690 384" style="--w: 690" aria-hidden="true"> <path class="dw-axis" d="M0 104h684"></path><path class="dw-axis" d="M0 274h684"></path>  <rect class="dw-box" x="344.8" y="0" width="208.5" height="38" rx="7"></rect><rect class="dw-box" data-tone="lit" x="344.8" y="48" width="208.5" height="38" rx="7"></rect><rect class="dw-box" x="344.8" y="122" width="208.5" height="38" rx="7"></rect><rect class="dw-box" x="234.5" y="170" width="208.5" height="38" rx="7"></rect><rect class="dw-box" data-tone="lit" x="455" y="170" width="208.5" height="38" rx="7"></rect><rect class="dw-box" x="344.8" y="218" width="208.5" height="38" rx="7"></rect><rect class="dw-box" x="344.8" y="292" width="208.5" height="38" rx="7"></rect><rect class="dw-box" x="234.5" y="340" width="208.5" height="38" rx="7"></rect><rect class="dw-box" data-tone="lit" x="455" y="340" width="208.5" height="38" rx="7"></rect>   <g class="dw-number"><circle cx="11.5" cy="11.5" r="11.5"></circle><text x="11.5" y="16.3" font-size="13.5">1</text></g><g class="dw-number"><circle cx="11.5" cy="133.5" r="11.5"></circle><text x="11.5" y="138.3" font-size="13.5">2</text></g><g class="dw-number"><circle cx="11.5" cy="303.5" r="11.5"></circle><text x="11.5" y="308.3" font-size="13.5">3</text></g>  <text class="dw-name dw-start" font-size="14.5"> <tspan x="32" y="17.1">Before</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="449" y="24.0">Driver’s app</tspan> </text><text class="dw-name" data-on="lit" font-size="14.5"> <tspan x="449" y="72.0">Database: 42 TB of photos</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="32" y="139.1">For eleven weeks</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="449" y="146.0">Driver’s app</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="338.8" y="194.0">Database: photos</tspan> </text><text class="dw-name" data-on="lit" font-size="14.5"> <tspan x="559.2" y="194.0">Store: copies</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="449" y="242.0">Comparison</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="32" y="309.1">After</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="449" y="316.0">Driver’s app</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="338.8" y="364.0">Database: names</tspan> </text><text class="dw-name" data-on="lit" font-size="14.5"> <tspan x="559.2" y="364.0">Store: photos</tspan> </text> </svg><svg class="dw-tall" viewBox="-3 -3 336 598" style="--w: 336" aria-hidden="true"> <path class="dw-axis" d="M0 170.5h330"></path><path class="dw-axis" d="M0 421.3h330"></path>  <rect class="dw-box" x="84.8" y="38" width="160.5" height="52.3" rx="7"></rect><rect class="dw-box" data-tone="lit" x="84.8" y="100.3" width="160.5" height="52.3" rx="7"></rect><rect class="dw-box" x="84.8" y="226.5" width="160.5" height="52.3" rx="7"></rect><rect class="dw-box" x="0" y="288.8" width="160.5" height="52.3" rx="7"></rect><rect class="dw-box" data-tone="lit" x="169.5" y="288.8" width="160.5" height="52.3" rx="7"></rect><rect class="dw-box" x="84.8" y="351" width="160.5" height="52.3" rx="7"></rect><rect class="dw-box" x="84.8" y="477.3" width="160.5" height="52.3" rx="7"></rect><rect class="dw-box" x="0" y="539.5" width="160.5" height="52.3" rx="7"></rect><rect class="dw-box" data-tone="lit" x="169.5" y="539.5" width="160.5" height="52.3" rx="7"></rect>   <g class="dw-number"><circle cx="11.5" cy="11.5" r="11.5"></circle><text x="11.5" y="16.3" font-size="13.5">1</text></g><g class="dw-number"><circle cx="11.5" cy="200" r="11.5"></circle><text x="11.5" y="204.8" font-size="13.5">2</text></g><g class="dw-number"><circle cx="11.5" cy="450.8" r="11.5"></circle><text x="11.5" y="455.6" font-size="13.5">3</text></g>  <text class="dw-name dw-start" font-size="14.5"> <tspan x="32" y="17.1">Before</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="165" y="69.2">Driver’s app</tspan> </text><text class="dw-name" data-on="lit" font-size="14.5"> <tspan x="165" y="122.4">Database: 42</tspan><tspan x="165" y="140.5">TB of photos</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="32" y="205.6">For eleven weeks</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="165" y="257.7">Driver’s app</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="80.3" y="319.9">Database: photos</tspan> </text><text class="dw-name" data-on="lit" font-size="14.5"> <tspan x="249.8" y="319.9">Store: copies</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="165" y="382.2">Comparison</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="32" y="456.4">After</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="165" y="508.4">Driver’s app</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="80.3" y="570.7">Database: names</tspan> </text><text class="dw-name" data-on="lit" font-size="14.5"> <tspan x="249.8" y="570.7">Store: photos</tspan> </text> </svg> </div> <figcaption>The whole project as you would draw it on a board. <b>In the middle picture every photo has two homes, and that is where the hard questions are</b>: who is asked first, what if they differ, and when may the old one go?</figcaption> </figure> <script type="module">if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const t=new IntersectionObserver(e=>e.forEach(r=>{r.isIntersecting&&(r.target.dataset.live="",t.unobserve(r.target))}),{threshold:.5});document.querySelectorAll(".dw-frame:has(.dw-trip)").forEach(e=>t.observe(e))}</script> 
+<p>The six decisions: <em>where</em> the photos go (<strong>store</strong>), <em>how</em> they move while people work (<strong>copy</strong>), how you know that they arrived (<strong>check</strong>), how the reads move over (<strong>switch</strong>), what to do with <strong>the 311</strong> that did not match, and when the old ones may be <strong>deleted</strong>.</p>
+<h3 id="3-answer-four-layers-of-follow-up-questions">3. Answer four layers of follow-up questions</h3>
+<p>Interviewers have few kinds of follow-up. Under each decision lie the same four:</p>
+<ol>
+<li><strong>What did you do, and why?</strong> The trouble, not the technology. “A restore took 47 hours, and we had promised 8.”</li>
+<li><strong>What else was possible?</strong> The best other way, told so well that its friends would nod.</li>
+<li><strong>Which number decided?</strong> One that you had <em>before</em> you chose. If there was none, say what you went by.</li>
+<li><strong>What broke, and when would you choose differently?</strong> A real fault, and the size or the situation in which the other way wins.</li>
+</ol>
+<p>Six decisions with four layers are 24 answers. Write each as one line, no more. The finished sheet for the parcel photos is in part 8.</p>
+<p>You will find gaps, mostly in layer 3. Then go and look: the design document, the ticket, the old graph, the person who was there. <strong>If you find out that a decision had no number, that is a good answer too:</strong> “We guessed. Today I would measure the reads for one day first.”</p>
+<h3 id="4-tell-the-project-story-in-three-minutes">4. Tell the project story in three minutes</h3>
+<figure class="draw" data-kind="layout"> <div class="dw-frame" role="img" aria-label="Three minutes, 180 s: Trouble, 30; Hard, 25; Two ways, 40; Choice, price, 40; Result, 25; Next time, 20."> <svg class="dw-wide" viewBox="-3 -3 690 155" style="--w: 690" aria-hidden="true">   <rect class="dw-box" x="0" y="26.1" width="114" height="55.6" rx="5"></rect><rect class="dw-box" x="114" y="26.1" width="95" height="55.6" rx="5"></rect><rect class="dw-box" data-tone="lit" x="209" y="26.1" width="152" height="55.6" rx="5"></rect><rect class="dw-box" data-tone="lit" x="361" y="26.1" width="152" height="55.6" rx="5"></rect><rect class="dw-box" x="513" y="26.1" width="95" height="55.6" rx="5"></rect><rect class="dw-box" x="608" y="26.1" width="76" height="55.6" rx="5"></rect> <path class="dw-line dw-hair" d="M646 83.8V92.8L646 104.8V108.8"></path>    <text class="dw-name dw-start" data-tone="soft" data-on="line" font-size="14.5"> <tspan x="0" y="14.1">Three minutes, 180 s</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="57" y="49.2">Trouble</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="57" y="68.8">30</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="161.5" y="49.2">Hard</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="161.5" y="68.8">25</tspan> </text><text class="dw-name" data-on="lit" font-size="14.5"> <tspan x="285" y="49.2">Two ways</tspan> </text><text data-tone="soft" data-on="lit" font-size="14"> <tspan x="285" y="68.8">40</tspan> </text><text class="dw-name" data-on="lit" font-size="14.5"> <tspan x="437" y="49.2">Choice, price</tspan> </text><text data-tone="soft" data-on="lit" font-size="14"> <tspan x="437" y="68.8">40</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="560.5" y="49.2">Result</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="560.5" y="68.8">25</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="646" y="126.9">Next time</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="646" y="144.5">20</tspan> </text> </svg><svg class="dw-tall" viewBox="-3 -3 336 306" style="--w: 336" aria-hidden="true">   <rect class="dw-box" x="0" y="26.1" width="72" height="45.6" rx="5"></rect><rect class="dw-box" x="0" y="71.8" width="72" height="38" rx="5"></rect><rect class="dw-box" data-tone="lit" x="0" y="109.8" width="72" height="60.8" rx="5"></rect><rect class="dw-box" data-tone="lit" x="0" y="170.6" width="72" height="60.8" rx="5"></rect><rect class="dw-box" x="0" y="231.4" width="72" height="38" rx="5"></rect><rect class="dw-box" x="0" y="269.5" width="72" height="30.4" rx="5"></rect> <path class="dw-line dw-hair" d="M72 48.9h7L93 35.1h5"></path><path class="dw-line dw-hair" d="M72 90.8h7L93 82.8h5"></path><path class="dw-line dw-hair" d="M72 140.2h7L93 130.4h5"></path><path class="dw-line dw-hair" d="M72 201h7L93 178h5"></path><path class="dw-line dw-hair" d="M72 250.4h7L93 225.6h5"></path><path class="dw-line dw-hair" d="M72 284.7h7L93 273.3h5"></path>    <text class="dw-name dw-start" data-tone="soft" data-on="line" font-size="14.5"> <tspan x="0" y="14.1">Three minutes, 180 s</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="104" y="40.2">Trouble</tspan> </text><text class="dw-start" data-tone="soft" font-size="14"> <tspan x="104" y="57.9">30</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="104" y="87.9">Hard</tspan> </text><text class="dw-start" data-tone="soft" font-size="14"> <tspan x="104" y="105.5">25</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="104" y="135.5">Two ways</tspan> </text><text class="dw-start" data-tone="soft" font-size="14"> <tspan x="104" y="153.1">40</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="104" y="183.1">Choice, price</tspan> </text><text class="dw-start" data-tone="soft" font-size="14"> <tspan x="104" y="200.7">40</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="104" y="230.7">Result</tspan> </text><text class="dw-start" data-tone="soft" font-size="14"> <tspan x="104" y="248.4">25</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="104" y="278.4">Next time</tspan> </text><text class="dw-start" data-tone="soft" font-size="14"> <tspan x="104" y="296.0">20</tspan> </text> </svg> </div> <figcaption>Three minutes are about 400 spoken words. <b>The two ways and the price get the most time</b>, because that is where judgement can be heard. Most people spend two of the three minutes on how the company works.</figcaption> </figure>  
+<ul>
+<li><strong>The trouble</strong>, with one number, and who suffered.</li>
+<li><strong>What made it hard</strong>: the two conditions that ruled out the easy way.</li>
+<li><strong>The two ways</strong> that were really on the table.</li>
+<li><strong>What I chose, and what it cost.</strong> A choice without a price sounds like an advertisement.</li>
+<li><strong>The result</strong>, in the same unit as the trouble. 47 hours became 25 minutes, so nobody has to ask what “much better” means.</li>
+<li><strong>What I would do differently.</strong> One sentence, and it is also your sign: “… and the most interesting part was that 311 photos did not match.”</li>
+</ul>
+<p>Then stop. A story of eight minutes takes four questions away from the part that is judged.</p>
+<h3 id="5-say-i-and-we-correctly">5. Say “I” and “we” correctly</h3>
+<p>Interviewers listen for this word, because the notes must say what <em>you</em> did. Only “we” sounds as if you had watched. Only “I” is hard to believe for a project of four people. Use both: “<strong>We</strong> decided to compare every photo. <strong>I</strong> wrote the comparison, and a colleague from the database team planned the deletion.”</p>
+<h3 id="6-project-scope-for-mid-senior-and-staff">6. Project scope for mid, senior and staff</h3>
+<p>The same project can be told at different levels. A former engineering manager at Meta, who did over 150 of these interviews there, describes reach as the measure: your own work and team for a junior, the whole team for a senior, several teams for staff.</p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Level</th><th>What the story must show</th><th>The parcel photos, told for this level</th></tr></thead><tbody><tr><td><strong>mid</strong></td><td>a hard part, done by you from start to end</td><td>“I built the copy job, with its brake and its restart.”</td></tr><tr><td><strong>senior</strong></td><td>the trouble was vague, and you gave it a form that a team could work on</td><td>“Nobody had asked for this. I measured a restore, wrote two pages, and led four people through it.”</td></tr><tr><td><strong>staff</strong></td><td>several teams changed what they do, and it stayed</td><td>“Three teams stored files in databases. We agreed on one way with a check, and two more used it without me.”</td></tr></tbody></table></div>
+<p>Do not stretch it. A true story for mid beats a senior story that breaks at the second question. If you want the higher level, bring the project that has the reach.</p>
+<h3 id="7-confidential-information">7. Confidential information</h3>
+<p>Your contract still holds in the interview. <strong>Say shares and factors:</strong> “four times the traffic”, “two thirds of the bill”, “tens of terabytes”. Leave out names of customers, real sales, open security holes, and what is not public yet. If they press: “I cannot give the figure, but it was the largest table by far, and here is how it decided the design.”</p>
+</div></section><section class="part" id="part-5"><div class="slot"><span class="n">5</span><h2>The numbers</h2><span class="said">Preparation time and questions answered</span></div><div class="lesson part-body">
+<p><strong>The time in the room.</strong> 45 minutes, minus 3 for the story and 2 at the end, leave 40. A question with its answer takes about 2 minutes, so you get 20 questions. Six decisions hold 24. <strong>Whoever has all 24 cannot be dug empty</strong>, and that is the whole sum.</p>
+<p><strong>The time at home.</strong> 24 × 5 minutes = 2 hours, once, for all interviews of the next two years. Compare what an hour does:</p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Preparation</th><th style="text-align:right">Questions answered</th><th style="text-align:right">Held to the bottom</th><th style="text-align:right">First silence, if they choose</th><th style="text-align:right">First silence, if you point</th></tr></thead><tbody><tr><td>30 min, one layer of each</td><td style="text-align:right">6</td><td style="text-align:right">0</td><td style="text-align:right">minute 5</td><td style="text-align:right">minute 5</td></tr><tr><td>60 min, two layers of each</td><td style="text-align:right">10</td><td style="text-align:right">0</td><td style="text-align:right">minute 7</td><td style="text-align:right">minute 7</td></tr><tr><td>60 min, three to the bottom</td><td style="text-align:right">12</td><td style="text-align:right">3</td><td style="text-align:right">minute 9 on average</td><td style="text-align:right"><strong>minute 27</strong></td></tr><tr><td>80 min, four to the bottom</td><td style="text-align:right">16</td><td style="text-align:right">4</td><td style="text-align:right">minute 14 on average</td><td style="text-align:right">minute 35</td></tr><tr><td>2 hours, everything</td><td style="text-align:right">20</td><td style="text-align:right">5</td><td style="text-align:right">never</td><td style="text-align:right">never</td></tr></tbody></table></div>
+<p>Minute 27 has a sum: 3 for the story, then 3 decisions × 4 questions × 2 minutes = 24. “On average” is the mean over all 720 orders in which somebody can walk through six decisions.</p>
+<p><strong>Back to the engineer from part 1.</strong> They had one layer of each decision, and the silence came in minute 5. The same project with one hour, spent on three decisions and with a sign at the end of the story, holds until minute 27.</p>
+<p><strong>The numbers of your story must fit together</strong>, because somebody will divide them in their head: 42 TB ÷ 250 MB a second = 168,000 seconds = 47 hours for a restore. Without photos 90 GB are left, which is 6 minutes of copying. With the start and the tests, the trial took 25. If a sum does not come out, find out before they do. Part 8 checks all sums of the parcel photos.</p>
+</div></section><section class="part" id="part-6"><div class="slot"><span class="n">6</span><h2>When to use what</h2><span class="said">Which project to bring</span></div><div class="lesson part-body">
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Bring</th><th>What speaks for it</th><th>What it costs you</th><th>Take it when</th></tr></thead><tbody><tr><td><strong>the largest</strong> you were part of</td><td>a famous name, big numbers</td><td>most decisions were made by others</td><td>one whole part of it was yours</td></tr><tr><td><strong>the deepest</strong></td><td>you know the fourth layer without preparing</td><td>you must explain why it mattered</td><td>nearly always the best first choice</td></tr><tr><td><strong>the newest</strong></td><td>every detail is still there</td><td>the results are not in yet</td><td>it has run for some months</td></tr><tr><td><strong>one that failed</strong></td><td>shows judgement like nothing else</td><td>it needs a calm teller, without blame</td><td>you can say what you changed afterwards</td></tr><tr><td><strong>a private one</strong></td><td>everything was your decision</td><td>few users, no resistance, no team</td><td>you have little experience, or may not talk about work</td></tr></tbody></table></div>
+<h3 id="second-project-star-and-slides">Second project, STAR and slides</h3>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Question</th><th>What to do</th><th>Why</th></tr></thead><tbody><tr><td><strong>One project or two?</strong></td><td>one with four layers, and a second with two. The second needs an hour</td><td>some ask for another, because the first is far from their world or a colleague has heard it</td></tr><tr><td><strong>A form such as STAR?</strong></td><td>situation, task, action, result, and add the way you did <em>not</em> take and the price</td><td>STAR is good against rambling, and enough for “tell me about a conflict”. For a technical project they ask for the other two anyway</td></tr><tr><td><strong>Slides?</strong></td><td>only if they ask, five at most: trouble, drawing, two ways, result, what you learned. Otherwise draw the five boxes while you talk</td><td>they interrupt after the second slide, and that is a good sign</td></tr><tr><td><strong>Five minutes to warm up a coding round?</strong></td><td>one minute of story and one good number</td><td>nobody will dig there</td></tr></tbody></table></div>
+</div></section><section class="part" id="part-7"><div class="slot"><span class="n">7</span><h2>In real life</h2><span class="said">What Ashby, Meta and staff engineers look for</span></div><div class="lesson part-body">
+<p>One company says publicly what it wants to hear, and three people with experience add to it. Ask your recruiter for the form in your case.</p>
+<p class="real"><strong>Ashby</strong>, which makes software for hiring, talks first 10 to 20 minutes with somebody who leads engineers, later 30 to 45 minutes with two such people, and they stop you with questions on the way. They look for a project that you led, with unclear challenges, decisions with their trade-offs, the business around it, and how long the milestones took. They also name what <em>not</em> to bring: mainly forms over tables, something that was only half released or that you left before it was, a project that was mostly arranging things between teams, and a move from one technology to another.</p>
+<p>“We moved the photos from a database to a store” is exactly such a move. “A restore took 47 hours, and nobody had known it” is a trouble, a discovery and a decision, in the same project. If your story begins with a technology, you have not found its beginning yet.</p>
+<p class="real"><strong>Meta</strong> asks about past work in 45 minutes, about 35 of them questions, according to the former manager Lior Neu-ner. At the end the interviewers write down a level too, and it follows the reach of your stories. So good answers with a small reach can bring an offer one level lower.</p>
+<p class="real"><strong>Tamanna Gupta</strong>, a staff engineer who worked at Meta and NVIDIA, advises for senior roles: about three decisions that you shaped, a simple drawing first, details only where the judgement lies. Her test: write one page about the project without any drawing. If the reasons do not hold there, the drawing was hiding it.</p>
+<p class="real"><strong>Julia Evans</strong> recommends a running document of your work, with the results added later, because you forget what you did. Add one line for each decision, with the number that decided. After a year your 24 answers are half written, and <a class="lesson-name" href="/system-design/concepts/design-docs-and-adrs">Design documents</a> shows the form for the large ones.</p>
+</div></section><section class="part" id="part-8"><div class="slot"><span class="n">8</span><h2>Do it yourself</h2><span class="said">A worked example: story, follow-ups and answer sheet</span></div><div class="lesson part-body">
+<h3 id="a-weak-three-minute-story">A weak three-minute story</h3>
+<blockquote>
+<p>“I worked at a parcel service. We have about 200 vans, and every driver has an app. We used <a class="word" href="/system-design/words#postgres" aria-describedby="w-postgres">Postgres</a> and Python, and for the messages RabbitMQ. We had all the photos in the database, which is bad practice, so we migrated them to an <a class="word" href="/system-design/words#object-storage" aria-describedby="w-object-storage">object store</a>. We used a <a class="word" href="/system-design/words#dual-write" aria-describedby="w-dual-write">dual write</a> pattern and feature flags. It went very well, and performance improved a lot.”</p>
+</blockquote>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>They said</th><th>The interviewer notes</th></tr></thead><tbody><tr><td>Postgres, Python, RabbitMQ, object store, dual write, feature flags</td><td>six technologies, so six doors</td></tr><tr><td>“which is bad practice”</td><td>no trouble that anybody had. The next question is “why is it bad practice?”</td></tr><tr><td>“we”, in every sentence</td><td>what did <em>you</em> do?</td></tr><tr><td>“improved a lot”</td><td>no number</td></tr></tbody></table></div>
+<h3 id="a-strong-three-minute-story">A strong three-minute story</h3>
+<blockquote>
+<p><strong>The trouble.</strong> “I was at a regional parcel service. In a yearly test we restored our main database, and it took 47 hours. We had promised our customers 8. Of its 42 terabytes, all but 90 gigabytes were photos that drivers take at the door.</p>
+<p><strong>What made it hard.</strong> Drivers save photos all day, so there was no hour to stop. And the photos are evidence. If one changes on the way, a claim is decided wrongly.</p>
+<p><strong>The two ways.</strong> A second database only for photos: few changes, and we know how to run it. Or an object store, with only the name and a fingerprint left in the row. That loses the <a class="word" href="/system-design/words#transaction" aria-describedby="w-transaction">transaction</a> over both.</p>
+<p><strong>My choice, and the price.</strong> I proposed the store and wrote the document, because 99.7% of the reads ask for one photo by its ID. The price was a new order for saving, photo first and row second, and eleven weeks for four people. I wrote the copy job and the comparison.</p>
+<p><strong>The result.</strong> The next test restore took 25 minutes. Saving a photo stayed at 120 milliseconds, except for one bad Monday, and that one was mine.</p>
+<p><strong>Next time</strong> I would send new photos to the store from the first day. And the part that taught me most: when we compared all 140 million photos, 311 did not match, and the copy was not to blame.”</p>
+</blockquote>
+<p>Three doors are open: the choice, the Monday, the 311. <strong>All three were left open on purpose.</strong></p>
+<h3 id="follow-up-questions-on-one-decision">Follow-up questions on one decision</h3>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>They ask</th><th>You answer</th></tr></thead><tbody><tr><td><strong>“What was wrong with the 311?”</strong></td><td>“The phone makes a fingerprint when it takes the photo. For 311 the photo in the <em>old</em> database did not fit it any more. So it had happened before us.”</td></tr><tr><td><strong>“Then you could have made new fingerprints, and nobody would have noticed.”</strong></td><td>“Yes, and it was proposed. It is two lines of code. But then a changed photo carries a proof that it was never changed. We moved them as they were, marked them, and gave the list to the claims team.”</td></tr><tr><td><strong>“311 of 140 million. Was that worth anybody’s time?”</strong></td><td>“By the number, no. It is 2 in a million. But nine of them belonged to open claims. That number decided.”</td></tr><tr><td><strong>“And where did it come from?”</strong></td><td>“A small tool from 2020 for the office. It turned photos the right way up and saved them, without a new fingerprint. It took me two days to find. Now it saves a second photo and leaves the first alone.”</td></tr><tr><td><strong>“When would you repair them silently?”</strong></td><td>“If they were thumbnails that can be made again at any time. The question is whether the thing is a proof or a copy.”</td></tr></tbody></table></div>
+<p>That is the bottom of one decision, in ten minutes. Each answer gives the fact and stops, so the interviewer can go on asking.</p>
+<h3 id="the-answer-sheet-six-decisions-four-layers">The answer sheet: six decisions, four layers</h3>
+<p>This is what two hours of preparation look like. One line for each answer:</p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Decision</th><th>1. What and why</th><th>2. What else was possible</th><th>3. The number that decided</th><th>4. What broke, when otherwise</th></tr></thead><tbody><tr><td><strong>Store</strong></td><td>photos into an object store, name and fingerprint in the row. Restore was 47 h, promised 8</td><td>a second database only for photos: same tools, half of the changes</td><td>99.7% of reads are one photo by ID</td><td>8 h × 250 MB/s = 7.2 TB fit into the promise. Under about 4 TB I would leave them</td></tr><tr><td><strong>Copy</strong></td><td>a job in the background, by day. From week 6 on, new photos are written to both</td><td>stop for a weekend, but the copy needs 12 days</td><td>40 MB/s. At 60 saving got slower</td><td>Monday: saving went from 120 to 900 ms for 40 min. Now the job pauses above 200 ms</td></tr><tr><td><strong>Check</strong></td><td>our fingerprint against the one that the store works out itself, for every photo</td><td>count, and compare 1%</td><td>in 1% about 3 of the 311 appear, and we would have called them chance</td><td>for thumbnails a count is enough</td></tr><tr><td><strong>Switch</strong></td><td>reads go over at 1%, 10%, 50%, 100%. If the store has no photo, ask the database</td><td>all at once, with a way back</td><td>7 days with fewer than 1 in 100,000 answers from the old place</td><td>the fallback hid a fault: 0.4% of old IDs were written in capitals. Found because we counted fallbacks</td></tr><tr><td><strong>The 311</strong></td><td>moved as they were, marked, list to the claims team</td><td>new fingerprints, and silence</td><td>9 of them were in open claims</td><td>a tool from 2020 had turned them</td></tr><tr><td><strong>Delete</strong></td><td>after 60 days, one month of data at a time</td><td>at once, or never</td><td>a claim may come up to 45 days later</td><td>deleting single rows gives no room back to the disk. Dropping a whole <a class="word" href="/system-design/words#partition" aria-describedby="w-partition">partition</a> does</td></tr></tbody></table></div>
+<p><strong>Make yours in this order:</strong> two minutes for the names of the decisions, then column 1 from top to bottom, then <em>three rows</em> to the end, then the rest.</p>
+<h3 id="check-the-numbers-of-your-story">Check the numbers of your story</h3>
+<p>Write down the few numbers that you will say, and let them prove each other:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6CB6FF">KB</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">MB</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">GB</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">TB</span><span style="color:#F47067"> =</span><span style="color:#6CB6FF"> 1e3</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">1e6</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">1e9</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">1e12</span></span>
+<span class="line"><span style="color:#6CB6FF">HOUR</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">DAY</span><span style="color:#F47067"> =</span><span style="color:#6CB6FF"> 3600</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">86_400</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">photos  </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> 42</span><span style="color:#F47067"> *</span><span style="color:#6CB6FF"> TB</span><span style="color:#F47067"> /</span><span style="color:#ADBAC7"> (</span><span style="color:#6CB6FF">300</span><span style="color:#F47067"> *</span><span style="color:#6CB6FF"> KB</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">a_day   </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> photos </span><span style="color:#F47067">/</span><span style="color:#ADBAC7"> (</span><span style="color:#6CB6FF">7</span><span style="color:#F47067"> *</span><span style="color:#6CB6FF"> 365</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">restore </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> 42</span><span style="color:#F47067"> *</span><span style="color:#6CB6FF"> TB</span><span style="color:#F47067"> /</span><span style="color:#ADBAC7"> (</span><span style="color:#6CB6FF">250</span><span style="color:#F47067"> *</span><span style="color:#6CB6FF"> MB</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">/</span><span style="color:#6CB6FF"> HOUR</span><span style="color:#768390">          # hours</span></span>
+<span class="line"><span style="color:#ADBAC7">after   </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> 90</span><span style="color:#F47067"> *</span><span style="color:#6CB6FF"> GB</span><span style="color:#F47067"> /</span><span style="color:#ADBAC7"> (</span><span style="color:#6CB6FF">250</span><span style="color:#F47067"> *</span><span style="color:#6CB6FF"> MB</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">/</span><span style="color:#6CB6FF"> 60</span><span style="color:#768390">            # minutes</span></span>
+<span class="line"><span style="color:#ADBAC7">copy    </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> 42</span><span style="color:#F47067"> *</span><span style="color:#6CB6FF"> TB</span><span style="color:#F47067"> /</span><span style="color:#ADBAC7"> (</span><span style="color:#6CB6FF">40</span><span style="color:#F47067"> *</span><span style="color:#6CB6FF"> MB</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">/</span><span style="color:#6CB6FF"> DAY</span><span style="color:#768390">            # days</span></span>
+<span class="line"><span style="color:#ADBAC7">fits    </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> 8</span><span style="color:#F47067"> *</span><span style="color:#6CB6FF"> HOUR</span><span style="color:#F47067"> *</span><span style="color:#6CB6FF"> 250</span><span style="color:#F47067"> *</span><span style="color:#6CB6FF"> MB</span><span style="color:#F47067"> /</span><span style="color:#6CB6FF"> TB</span><span style="color:#768390">             # TB within the promise</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> round</span><span style="color:#ADBAC7">(photos </span><span style="color:#F47067">/</span><span style="color:#6CB6FF"> 1e6</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 140</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> 54_000</span><span style="color:#F47067"> &lt;</span><span style="color:#ADBAC7"> a_day </span><span style="color:#F47067">&lt;</span><span style="color:#6CB6FF"> 56_000</span><span style="color:#768390">                 # “about 55,000 a day”</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> round</span><span style="color:#ADBAC7">(restore) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 47</span><span style="color:#F47067"> and</span><span style="color:#6CB6FF"> round</span><span style="color:#ADBAC7">(after) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 6</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> round</span><span style="color:#ADBAC7">(copy) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 12</span><span style="color:#F47067"> and</span><span style="color:#6CB6FF"> round</span><span style="color:#ADBAC7">(copy </span><span style="color:#F47067">*</span><span style="color:#6CB6FF"> 10</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> range</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">120</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">123</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> round</span><span style="color:#ADBAC7">(fits, </span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 7.2</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> round</span><span style="color:#ADBAC7">(a_day </span><span style="color:#F47067">*</span><span style="color:#6CB6FF"> 300</span><span style="color:#F47067"> *</span><span style="color:#6CB6FF"> KB</span><span style="color:#F47067"> /</span><span style="color:#6CB6FF"> GB</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 16</span><span style="color:#768390">      # new photos, GB a day</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> round</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">311</span><span style="color:#F47067"> /</span><span style="color:#ADBAC7"> photos </span><span style="color:#F47067">*</span><span style="color:#6CB6FF"> 1e6</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 2.2</span><span style="color:#768390">     # in a million</span></span></code></pre>
+<p><strong>The number that everybody gets wrong is the one before.</strong> People know the end, because they were proud of it. Look it up in the old graph.</p>
+<h3 id="behavioural-questions-from-the-same-sheet">Behavioural questions from the same sheet</h3>
+<p>“Tell me about a time when …” sounds like another interview. When it is about design decisions, it asks for one cell of your sheet:</p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>They ask for</th><th>The skeleton of an answer</th><th>From the sheet</th></tr></thead><tbody><tr><td>a decision that you would <strong>take back</strong></td><td>what I knew then, what I know now, how I would have noticed sooner</td><td>history first, new photos later</td></tr><tr><td>when you were <strong>against the plan</strong>, and it was done all the same</td><td>my argument with its number, what the others said, how I helped fully afterwards, who was right</td><td>you wanted to wait 90 days before deleting, and 60 were decided</td></tr><tr><td>a decision <strong>with half of the facts</strong></td><td>what was unknown, what waiting would have cost, how we made it reversible</td><td>the first 1% of the reads, with a way back in a minute</td></tr><tr><td>something that you did <strong>not</strong> build</td><td>who wanted it, why it was tempting, what we did instead, whether it was missed</td><td>a search inside the photos</td></tr><tr><td>how you moved <strong>a team that does not report to you</strong></td><td>what they had to gain, what I did for them, what I gave up</td><td>the app team changed the upload. I wrote the test that they needed</td></tr><tr><td><strong>a failure in <a class="word" href="/system-design/words#production" aria-describedby="w-production">production</a></strong> that was yours</td><td>what people felt, how we saw it, how it stopped, what changed for good</td><td>the Monday</td></tr></tbody></table></div>
+<p>Two rules hold for all six. <strong>Say what the other side wanted</strong>, in words that they would accept. And end with what is different today, because “I learned a lot” is not a change that anybody can check.</p>
+<h3 id="checklist-for-the-evening-before">Checklist for the evening before</h3>
+<ol>
+<li>Draw the five boxes on paper, without looking anything up.</li>
+<li>Tell the story aloud with a clock. Over three and a half minutes, take a sentence out.</li>
+<li>Let a friend, or an AI model, ask “why?” four times in a row at a place of <em>their</em> choice. Write down where you stop.</li>
+<li>Read your three deep rows once more. Leave the rest.</li>
+</ol>
+</div></section><section class="part" id="part-9"><div class="slot"><span class="n">9</span><h2>When it breaks</h2><span class="said">Problems during the interview</span></div><div class="lesson part-body">
+<div class="faults table-wrap">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>What you notice</th><th>What it usually is</th><th>What to do</th></tr></thead><tbody><tr><td>in minute 10 the project turns out too small</td><td>no decision was hard at this size</td><td>raise it yourself: “At this size it was easy. With ten times as many photos I would …”, and design that</td></tr><tr><td>you do not remember a number</td><td>it was never on your sheet</td><td>“I do not remember it. It was more than a day, because we missed the evening.” A bound with a reason is worth nearly as much</td></tr><tr><td>you do not know something at all</td><td>another person’s part</td><td>say whose part it was and what you do know of it. <strong>Never invent.</strong> The next question goes one layer below the invention</td></tr><tr><td>“Can we take another project?”</td><td>the first is far from their world, or gives nothing to dig</td><td>the second one, prepared two layers deep. Ask what they would like to see: scale, data, people?</td></tr><tr><td>they stop writing</td><td>you are explaining the company, or the tool</td><td>finish the sentence, and offer two doors: “The copy or the comparison, what interests you more?”</td></tr><tr><td>they say “but that is wrong”</td><td>a test of how you take it, or they are right</td><td>ask what they see. Then either “that is true, and in our case …” with a number, or “yes, I would change that”</td></tr><tr><td>you hear yourself speak badly of colleagues</td><td>an old quarrel</td><td>give their best argument, and say what was right in it</td></tr><tr><td>three questions in a row about who decided</td><td>they do not believe that it was you</td><td>say plainly what you decided, what you proposed, and what you carried out</td></tr></tbody></table></div>
+<p><strong>Watch while you practise:</strong> the length of the story (over 3 and a half minutes is too long), the number of technologies in it (above four, take some out), and in how many of your six decisions you know the number (below four, look them up).</p>
+<p><strong>Afterwards</strong>, write down each question that you could not answer, on the same evening. They repeat themselves.</p>
+<p>If they give you something broken in the next room, and not something finished, go on with <a class="lesson-name" href="/system-design/concepts/debugging-round">Debugging interview</a>.</p>
+<div class="sources"><ul>
+<li>Ashby, <a href="https://www.ashbyhq.com/resources/engineer-past-projects-deep-dive"><em>Engineer past projects deep dive</em></a>: how long the talks are, what they look for, and which projects not to bring. The only text here by a company about its own round.</li>
+<li>Lior Neu-ner on interviewing.io, <a href="https://interviewing.io/blog/how-software-engineering-behavioral-interviews-are-evaluated-meta"><em>How software engineering behavioral interviews are evaluated at Meta</em></a>: the 45 minutes, and how the reach of a story decides the level.</li>
+<li>Tamanna Gupta, <a href="https://mentorcruise.com/blog/technical-deep-dive-interviews-decisions-over-diagrams-ea88f/"><em>Technical deep dive interviews</em></a>, 2026: three decisions, the simplest drawing first, and one page without a drawing.</li>
+<li>Julia Evans, <a href="https://jvns.ca/blog/brag-documents/"><em>Get your work recognized: write a brag document</em></a>: what to write down through the year.</li>
+<li>Amazon, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html"><em>Checking object integrity in S3</em></a>: a store can work out the fingerprint of what it holds, without a download. All read in December 2026.</li>
+</ul><p>The parcel service, its people and its numbers are invented.</p></div><div class="word-card" popover="manual"><b>Postgres</b><p id="w-postgres">A popular free database that keeps data in tables.</p><p class="picture">Like a filing cabinet that checks every form before it goes in.</p></div><div class="word-card" popover="manual"><b>Object storage</b><p id="w-object-storage">Online storage for whole files of any size, each saved and fetched by its name.</p><p class="picture">Like a left-luggage office with endless shelves.</p><a href="/system-design/concepts/blob-storage-vs-database">Lesson: Storing files and blobs</a></div><div class="word-card" popover="manual"><b>Dual write</b><p id="w-dual-write">Saving the same thing in two systems one after the other, which goes wrong if the second one fails.</p><p class="picture">Like writing a date into two calendars, and being called away after the first.</p><a href="/system-design/concepts/the-outbox-pattern">Lesson: The outbox pattern</a></div><div class="word-card" popover="manual"><b>Transaction</b><p id="w-transaction">A group of changes that all happen together or not at all.</p><p class="picture">Like a bank transfer: the money never leaves one account without reaching the other.</p><a href="/system-design/concepts/acid-vs-base">Lesson: ACID and BASE</a></div><div class="word-card" popover="manual"><b>Partition</b><p id="w-partition">One slice of the data or the work, handled apart from the other slices.</p><p class="picture">Like the lanes of a running track.</p><a href="/system-design/concepts/range-vs-hash-partitioning">Lesson: Range vs hash partitioning</a></div><div class="word-card" popover="manual"><b>Production</b><p id="w-production">The live system that real people use, as opposed to a practice copy.</p><p class="picture">Like opening night, compared with a rehearsal.</p></div>  </div></section> <section id="asked" class="after"> <section class="asked"> <div class="slot"><h2>Interview questions</h2></div> <p class="asked-lede">Say your answer aloud before you open it. Talking is half of the job.</p> <ol> <li> <p class="asked-who">Everybody is asked this</p> <details> <summary><span>Tell me about a project that you are proud of.</span></summary> <div class="asked-a"> <p>I give the trouble first, with one number. “After a crash, our database needed 47 hours to come back, and we had promised 8. Of its 42 terabytes, nearly all were photos of delivered parcels.” Then what made it hard: no hour of downtime, and photos that are evidence.</p><p>Then the two ways, my choice and its price, and the result in the same unit as the trouble: 47 hours became 25 minutes. I stop after three minutes, and my last sentence names the place where it got interesting. The story is the list of doors. You choose which one we open.</p> <p class="asked-then"><b>Then they ask:</b> <span>What was the hardest decision in it?</span></p> </div> </details> </li><li>  <details> <summary><span>What was your own part, and what did the others do?</span></summary> <div class="asked-a"> <p>I name three things that would not exist without me: the choice of the store with its written reasons, the copy job, and the comparison of every photo. Then I name the others’ work as clearly. A colleague who runs the databases planned the deletion, and the app team changed the upload.</p><p>“We” is right for what we decided together. For work I say “I” or I say who. If I only helped with something, I say that too. It costs nothing, and it makes the other sentences believable.</p> <p class="asked-then"><b>Then they ask:</b> <span>What would have happened if you had been away for those three months?</span></p> </div> </details> </li><li> <p class="asked-who">The harder one</p> <details> <summary><span>Why did you not do it the other way?</span></summary> <div class="asked-a"> <p>First I make the other way strong. A second database only for photos would have kept our tools, our backups and one kind of query. It needed about half of the changes, and the main database would have been back in minutes as well.</p><p>Then the number that decided. 99.7% of all reads asked for one photo by its ID, so we used nothing of what a database can do, and the photos themselves would still have needed 47 hours. Below about 4 terabytes I would decide the other way, because then a restore fits into the promise and one transaction covers photo and row.</p> <p class="asked-then"><b>Then they ask:</b> <span>Who on the team wanted the second database, and what convinced them?</span></p> </div> </details> </li><li>  <details> <summary><span>How did you know that it worked?</span></summary> <div class="asked-a"> <p>By two numbers that were chosen before we began. One had to move: the time of a trial restore, from 47 hours to under 8. One was not allowed to move: the time to save a photo at the door, 120 ms for 95 of 100.</p><p>And for the data, green tests prove little. We compared the fingerprint of each of the 140 million photos with one that the new store had worked out by itself. None was missing, and none had changed on the way. That comparison also found 311 photos that had been wrong for years, before we touched them.</p> <p class="asked-then"><b>Then they ask:</b> <span>What did you do with the 311?</span></p> </div> </details> </li><li> <p class="asked-who">For a senior job</p> <details> <summary><span>Somebody on your team was against it. What did they say, and were they right?</span></summary> <div class="asked-a"> <p>I give their best argument in their words. “You throw away the transaction. Today a photo and its row are saved together or not at all.” That was true, and it changed the design. We save the photo first and the row second. If something breaks between them, there is a photo that nobody points to, and never a row without a photo.</p><p>So they were half right, and the plan got better. If I cannot tell the other side well, the listener assumes that I did not listen. I would not bring a story in which everybody else was wrong.</p> <p class="asked-then"><b>Then they ask:</b> <span>And if they had still said no?</span></p> </div> </details> </li> </ol><details class="asked-more"><summary>3 more questions</summary><ol> <li> <p class="asked-who">The harder one</p> <details> <summary><span>What went wrong?</span></summary> <div class="asked-a"> <p>I take a real one that was mine. On the first Monday my copy job read so many old photos that it pushed the busy pages out of the database’s memory. Saving a photo went from 120 to 900 ms, for 40 minutes, while drivers stood at doors.</p><p>We saw it late, because the alarm watched errors and not time. I stopped the job, and gave it a brake: it pauses when saving takes over 200 ms. What stayed is a rule. Every job in the background is tied to a number that users feel. An answer without a lasting change sounds like bad luck, and they want to hear learning.</p> <p class="asked-then"><b>Then they ask:</b> <span>Why did you not see that coming?</span></p> </div> </details> </li><li> <p class="asked-who">For a senior job</p> <details> <summary><span>It is ten times as large tomorrow. What breaks first?</span></summary> <div class="asked-a"> <p>I look for the part that cannot be multiplied by adding machines. The store does not care about 420 terabytes. My copy did. At 40 MB a second, 42 terabytes took 12 days, and ten times that is four months.</p><p>The limit of 40 came from the one database that we read from, so more workers would not help. I would read from restored backups, several at once, each with its own range of days. The next limit is the comparison, which is work for each photo and can be split in the same way. The switch of the reads stays as it is.</p> <p class="asked-then"><b>Then they ask:</b> <span>And ten times smaller? Would you do the project at all?</span></p> </div> </details> </li><li>  <details> <summary><span>You would start again today. What do you do differently?</span></summary> <div class="asked-a"> <p>One thing, and because of something I learned. I would send the <em>new</em> photos to the new store on the first day, and copy the history afterwards. We did the reverse, and for five weeks we still put 16 gigabytes a day into the place that we wanted to empty.</p><p>I do not answer with newer technology, because that says nothing about judgement. And I say what I would keep, for example the comparison of every photo. That was argued about, and it was worth its price.</p> <p class="asked-then"><b>Then they ask:</b> <span>Why did nobody think of that order at the time?</span></p> </div> </details> </li> </ol></details> </section> </section>   <section class="where-next" aria-label="Where to go next"> <div class="onward"> <h2>Debugging interview</h2> <p>The debugging interview: reproduce, bisect, test one hypothesis, prove the fix</p> <p class="onward-go"> <a class="main-button" href="/system-design/concepts/debugging-round">Next: Debugging interview</a>  </p> </div>  </section> </article>  <nav class="parts-line" aria-label="The parts of this lesson"> <ol data-parts-list> <li><a href="#part-1"><span class="n">1</span><span class="name">The problem</span></a></li><li><a href="#part-2"><span class="n">2</span><span class="name">Try it</span></a></li><li><a href="#part-3"><span class="n">3</span><span class="name">The idea</span></a></li><li><a href="#part-4"><span class="n">4</span><span class="name">How it works</span></a></li><li><a href="#part-5"><span class="n">5</span><span class="name">The numbers</span></a></li><li><a href="#part-6"><span class="n">6</span><span class="name">When to use what</span></a></li><li><a href="#part-7"><span class="n">7</span><span class="name">In real life</span></a></li><li><a href="#part-8"><span class="n">8</span><span class="name">Do it yourself</span></a></li><li><a href="#part-9"><span class="n">9</span><span class="name">When it breaks</span></a></li> <li><a href="#asked"><span class="n">10</span><span class="name">Interview questions</span></a></li> </ol> </nav> </div> <script type="module" src="/system-design/_astro/_...slug_.astro_astro_type_script_index_0_lang.C-WGQ_Ao.js"></script>  </main> <footer class="site-foot"> <p>Three free courses for engineers: system design, AI and algorithms. Every number in a simulation is worked out in your browser while you watch.</p> <nav aria-label="Everything on this site"> <div><p>Learn</p><a href="/system-design/start">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a></div><div><p>Look something up</p><a href="/system-design/concepts">All lessons</a><a href="/system-design/systems">All systems</a><a href="/system-design/problems">Written designs</a><a href="/system-design/tech">Tools</a><a href="/system-design/recipes">Code recipes</a><a href="/system-design/words">Glossary</a><a href="/system-design/map">Concept map</a></div><div><p>Try something out</p><a href="/system-design/visuals">Simulations</a><a href="/system-design/lab">System lab</a><a href="/system-design/ai/serve">LLM serving simulator</a><a href="/system-design/ai/chips">Chip explorer</a><a href="/system-design/ai/models">Model explorer</a><a href="/system-design/ai/code">AI code gym</a><a href="/system-design/dsa/which">Pattern practice</a></div> </nav> </footer> </div> </div> <script type="module">const a=document.documentElement,h=document.getElementById("app"),t=document.querySelector(".topbar .more"),n=document.getElementById("menu-toggle"),s=document.getElementById("rail-toggle"),o=e=>e?.getAttribute("aria-expanded")==="true";document.fonts.ready.then(()=>{const e=a.dataset.theme;a.dataset.theme=e??(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),e||delete a.dataset.theme});const l=e=>{n.setAttribute("aria-expanded",String(e)),t.open=e,a.style.overflow=e?"hidden":""},d=e=>{s&&(s.setAttribute("aria-expanded",String(e)),h.dataset.rail=e?"open":"closed",e&&dispatchEvent(new Event("rail-open")))};n.addEventListener("click",()=>{d(!1),l(!o(n))});s?.addEventListener("click",()=>{l(!1),d(!o(s))});document.addEventListener("click",e=>{const r=e.target;t.open&&!o(n)&&!t.contains(r)&&(t.open=!1),o(s)&&!r.closest("#rail, #rail-toggle, .parts-line")&&d(!1)});t.addEventListener("focusout",e=>{!o(n)&&e.relatedTarget&&!t.contains(e.relatedTarget)&&(t.open=!1)});addEventListener("keydown",e=>{e.key==="Escape"&&(o(n)?(l(!1),n.focus()):t.open?(t.open=!1,t.querySelector("summary").focus()):o(s)&&(d(!1),s.focus()))});document.addEventListener("keydown",e=>{const r=e.target.closest?.('[role="tab"]'),i={ArrowRight:1,ArrowLeft:-1}[e.key];if(!r||!i||e.defaultPrevented)return;const c=[...r.closest('[role="tablist"]').querySelectorAll('[role="tab"]')],m=c[(c.indexOf(r)+i+c.length)%c.length];e.preventDefault(),e.stopPropagation(),m.focus(),m.click()});const f=()=>{l(!1),d(!1)};matchMedia("(min-width: 46.01rem)").addEventListener("change",f);addEventListener("pageshow",e=>{e.persisted&&f()});document.getElementById("theme").addEventListener("click",()=>{const e=(a.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";a.dataset.theme=e?"light":"dark";try{localStorage.setItem("theme",a.dataset.theme)}catch{}dispatchEvent(new Event("themechange"))});</script> </body> </html>

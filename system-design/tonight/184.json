@@ -1,1 +1,0 @@
-{"to":"concepts/gray-failure","name":"Gray failure","see":"Some users complain, others do not, and all lights are green.","choose":["The network of that zone loses packets.","A black hole: it fails fast.","One sick server of many."],"right":2,"act":"The slowest 1% by server, and take the outlier out.","at":"04:26"}

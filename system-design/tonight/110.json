@@ -1,1 +1,0 @@
-{"to":"concepts/one-request-end-to-end","name":"One request end to end","see":"“server not found”","choose":["The certificate ran out, or belongs to another name.","The accept queue was full.","DNS: the name is gone, or the domain has expired."],"right":2,"act":"Look at the name with <code>dig</code>, from another network too.","at":"03:20"}

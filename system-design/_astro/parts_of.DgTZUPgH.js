@@ -1,0 +1,11 @@
+const s="483887a8c619",a=`def parts_of(mask: int) -> list[int]:
+    found = []
+    part = mask
+    while part > 0:
+        found.append(part)
+        less = part - 1
+        part = less & mask
+    return found + [0]`,t=[],n=[5],e=[1,5,7,8],o=`def parts_of(mask: int) -> list[int]:
+    """SAY"""
+    # your code here
+`,i=["mask"],h=[{args:[13],answer:[13,12,9,8,5,4,1,0],error:null,steps:[{l:1,say:"13 is 1, 4 and 8. Which groups can be made out of these switches alone?",v:{mask:13}},{l:5,say:"13 is one of them. Everything is on.",ran:[2,3,4,5],v:{part:13,found:[13]},k:1},{l:7,say:"Take 1 away, which gives 12, and let the mask through: 12 & 13 is 12.",ran:[6,7],v:{less:12,part:12}},{l:5,say:"12 is one of them. Every switch that is on in it is on in the mask too.",ran:[4,5],v:{found:[13,12]},k:2},{l:7,say:"Take 1 away, which gives 11, and let the mask through: 11 & 13 is 9.",ran:[6,7],v:{less:11,part:9}},{l:5,say:"9 is one of them. Every switch that is on in it is on in the mask too.",ran:[4,5],v:{found:[13,12,9]},k:3},{l:7,say:"Take 1 away, which gives 8, and let the mask through: 8 & 13 is 8.",ran:[6,7],v:{less:8,part:8}},{l:5,say:"8 is one of them. Every switch that is on in it is on in the mask too.",ran:[4,5],v:{found:[13,12,9,8]},k:4},{l:7,say:"Take 1 away, which gives 7, and let the mask through: 7 & 13 is 5.",ran:[6,7],v:{less:7,part:5}},{l:5,say:"5 is one of them. Every switch that is on in it is on in the mask too.",ran:[4,5],v:{found:[13,12,9,8,5]},k:5},{l:7,say:"Take 1 away, which gives 4, and let the mask through: 4 & 13 is 4.",ran:[6,7],v:{less:4,part:4}},{l:5,say:"4 is one of them. Every switch that is on in it is on in the mask too.",ran:[4,5],v:{found:[13,12,9,8,5,4]},k:6},{l:7,say:"Take 1 away, which gives 3, and let the mask through: 3 & 13 is 1.",ran:[6,7],v:{less:3,part:1}},{l:5,say:"1 is one of them. Every switch that is on in it is on in the mask too.",ran:[4,5],v:{found:[13,12,9,8,5,4,1]},k:7},{l:7,say:"Take 1 away, which gives 0, and let the mask through: 0 & 13 is 0.",ran:[6,7],v:{less:0,part:0}},{l:8,say:"The last one is 0, with everything off. That makes 8 groups.",ran:[4,8],ret:[13,12,9,8,5,4,1,0]}],count:7,whole:16}],r={made:s,code:a,notes:t,counted:n,said:e,stub:o,params:i,runs:h};export{a as code,n as counted,r as default,s as made,t as notes,i as params,h as runs,e as said,o as stub};

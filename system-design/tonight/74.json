@@ -1,1 +1,0 @@
-{"to":"concepts/performance-vs-scalability","name":"Performance vs scalability","see":"Fast at night, slow at noon.","choose":["A lock, or a pool that is too small.","The limit is behind the servers.","Everybody waits for one shared part."],"right":2,"act":"Find what is full: CPU, connections, a lock, the disk.","at":"01:58"}

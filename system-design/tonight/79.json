@@ -1,1 +1,0 @@
-{"to":"concepts/push-vs-pull","name":"Push vs. pull","see":"A spike in questions at every full minute.","choose":["All receivers come back at once and ask for everything they missed.","The receiver was down, and the sender gave up trying.","All programs ask by the clock."],"right":2,"act":"A random start and a random part in each interval.","at":"02:57"}

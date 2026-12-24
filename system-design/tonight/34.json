@@ -1,1 +1,0 @@
-{"to":"concepts/chain-replication","name":"Chain replication","see":"All writes of one line are slow, and most of its machines are idle.","choose":["One slow disk or card in the line.","A machine died, and the manager had to notice it.","The manager has no majority."],"right":0,"act":"Find the one with the longest list of unconfirmed writes, and take it out.","at":"02:42"}

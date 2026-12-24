@@ -1,1 +1,0 @@
-{"to":"concepts/raft","name":"Raft","see":"“no leader”, and writes hang.","choose":["This one cannot hear the leader, or was removed and still runs.","Fewer than a majority alive or reachable.","Old versions or the list were not cleaned up."],"right":1,"act":"Count members, bring back machines or the network first. Never begin with a new cluster.","at":"01:37"}

@@ -1,1 +1,0 @@
-{"to":"concepts/leaderless-replication","name":"Leaderless replication","see":"The same query gives two different answers.","choose":["A repair came later than the marks lived, or an old machine joined again.","Two of the three machines of those keys are down.","You write or read with ONE, and one copy is old."],"right":2,"act":"QUORUM on both sides, then a repair.","at":"04:02"}

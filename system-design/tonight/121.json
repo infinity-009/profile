@@ -1,1 +1,0 @@
-{"to":"concepts/negative-caching","name":"Negative caching","see":"The hit ratio drops, and the database is busy with queries that return no rows.","choose":["“not for you” was stored under a shared key.","The CDN keeps the old 404.","The same missing keys come back."],"right":2,"act":"Keep the “no” for 30 seconds, and find out who asks.","at":"03:05"}

@@ -1,1 +1,0 @@
-{"to":"concepts/acid-vs-base","name":"ACID and BASE","see":"A balance changed, and the row that explains it is missing.","choose":["The read went to a copy.","A queue has stopped.","Two statements without a transaction."],"right":2,"act":"One transaction. Repair with a comparison of balances and rows.","at":"02:40"}

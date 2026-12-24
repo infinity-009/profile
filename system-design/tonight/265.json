@@ -1,1 +1,0 @@
-{"to":"concepts/dns-record-types","name":"DNS record types","see":"The website works, and mail has stopped.","choose":["Another record stands at this name.","A forgotten CNAME, and somebody has taken over the target.","A CNAME at the bare domain."],"right":2,"act":"Replace it with ALIAS or an A record. Mails sent meanwhile are usually tried again for some days.","at":"04:14"}

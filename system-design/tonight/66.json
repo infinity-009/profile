@@ -1,1 +1,0 @@
-{"to":"concepts/scatter-gather","name":"Scatter-gather","see":"All shards are green, and the page is slow.","choose":["A page number with an offset.","You wait for the slowest of many.","More parts to wait for, and a fixed cost for each."],"right":1,"act":"Measure at the coordinator. A second copy for late ones, or fewer shards.","at":"01:03"}

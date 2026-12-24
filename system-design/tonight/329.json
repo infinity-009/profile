@@ -1,1 +1,0 @@
-{"to":"concepts/mapreduce-and-its-legacy","name":"MapReduce","see":"The last few tasks take longer than all the others together, and they read far more data.","choose":["One key has a great part of the data.","A broken record, or one that needs too much memory.","One file for each reduce task, and far too many of those."],"right":0,"act":"Split that key.","at":"03:43"}

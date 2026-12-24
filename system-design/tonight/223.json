@@ -1,1 +1,0 @@
-{"to":"concepts/replica-placement-failure-domains","name":"Replica placement","see":"A zone fails, data is there, and nobody can write.","choose":["The system copies everything that was lost.","Two of three voters were in that zone.","The rule was only a wish, or was added after they had started."],"right":1,"act":"A third zone, or a small voter without data.","at":"04:39"}

@@ -1,0 +1,355 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cache-aside in Redis | System Design, Visually</title><meta name="description" content="Reading a cache is one line. This is the rest of it. One request builds the answer while the others wait or take the old copy, a delete cannot be undone by a slow reader, and the page still opens when Redis does not."><meta property="og:title" content="Cache-aside in Redis"><meta property="og:description" content="Reading a cache is one line. This is the rest of it. One request builds the answer while the others wait or take the old copy, a delete cannot be undone by a slow reader, and the page still opens when Redis does not."><meta property="og:image" content="https://www.mallikarjunreddy.com/system-design/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="color-scheme" content="light dark"><link rel="preload" as="font" type="font/woff2" href="/system-design/_astro/instrument-sans-latin-wght-normal.BbzFLZTg.woff2" crossorigin><link rel="icon" type="image/svg+xml" href="/system-design/favicon.svg"><script>
+      // Before the first paint, so the page never flashes the wrong theme. ?theme=dark wins for one visit only.
+      document.documentElement.dataset.js = '';
+      try {
+        const q = new URLSearchParams(location.search).get('theme');
+        const t = q === 'dark' || q === 'light' ? q : localStorage.getItem('theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script><style>:root{--word-card: min(21rem, 100vw - 2rem)}a.word,a.word:hover{color:inherit;text-decoration:underline dotted 1.5px var(--slate);text-underline-offset:.26em;cursor:help}a.word:hover,a.word[aria-expanded=true]{color:var(--ink);text-decoration-color:var(--ink)}.word-card[popover]{position:absolute;inset:auto;width:var(--word-card);margin:0;padding:1rem 1.2rem 1.1rem;border:1px solid var(--edge-hi);border-radius:var(--r-panel);background:var(--panel);color:var(--ink);font:400 1rem/1.5 var(--face)}.word-card b{display:block;font:560 1.125rem/1.35 var(--face);letter-spacing:-.018em}.word-card p{margin:.25rem 0 0;color:var(--ink-soft);text-wrap:pretty}.word-card .picture{color:var(--slate)}.word-card a{display:inline-block;margin-top:.6rem}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.DqY6v2Ak.css">
+<style>.crumbs[data-astro-cid-5qhezwrn]{display:flex;margin-bottom:.9rem;flex-wrap:wrap;gap:.1rem 1.2rem;font:480 .95rem/1.5 var(--face);color:var(--slate)}.crumbs[data-astro-cid-5qhezwrn] ol[data-astro-cid-5qhezwrn]{display:flex;flex-wrap:wrap;gap:0;margin:0;padding:0;list-style:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]{display:flex;margin:0;padding:0}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:not(:last-child):after{content:"›";align-self:center;margin:0 .55rem}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{color:var(--ink-soft);text-decoration:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:last-child a[data-astro-cid-5qhezwrn]{color:var(--ink)}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]:hover{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}@media(max-width:40rem){.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{display:inline-block;padding:.3rem 0}}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.BO911idg.css">
+<link rel="stylesheet" href="/system-design/_astro/_slug_.K9liMedN.css"><script type="module" src="/system-design/_astro/page.DzuP52XJ.js"></script></head> <body> <a class="skip" href="#main">Skip to the page</a> <header class="topbar"> <a class="home-mark" href="/system-design/" aria-label="Home"> <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 23h8L22 9h8" fill="none" stroke="currentColor" stroke-width="2.8"></path><circle cx="16" cy="16" r="4.4" fill="var(--paper)" stroke="currentColor" stroke-width="2.8"></circle></svg> <span>System Design</span> </a>  <button class="bar-button for-menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="places">Menu</button> <div class="places" id="places"> <nav aria-label="Main"> <a href="/system-design/start">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a> <details class="more" data-here="true"> <summary>Look up</summary> <div class="more-list"> <div> <p>Look something up</p> <a href="/system-design/concepts"><b>All lessons</b>System design lessons by area, with a filter</a><a href="/system-design/systems"><b>All systems</b>WhatsApp, UPI, Uber and the others, designed in full</a><a href="/system-design/problems"><b>Written designs</b>Design documents, one decision at a time</a><a href="/system-design/tech"><b>Tools</b>Postgres, Redis, Kafka: internals, limits, when to choose which</a><a href="/system-design/recipes" aria-current="true"><b>Code recipes</b>Locks, idempotency, rate limits: code with its test</a><a href="/system-design/words"><b>Glossary</b>Every technical term in one sentence</a><a href="/system-design/map"><b>Concept map</b>What to read before a lesson you want to reach</a> </div><div> <p>Try something out</p> <a href="/system-design/visuals"><b>Simulations</b>Every simulation of the lessons on one page</a><a href="/system-design/lab"><b>System lab</b>Connect servers, caches and queues, and load them</a><a href="/system-design/ai/serve"><b>LLM serving simulator</b>Tune batching and memory while requests arrive</a><a href="/system-design/ai/chips"><b>Chip explorer</b>What a GPU can do for the model you choose</a><a href="/system-design/ai/models"><b>Model explorer</b>GPT-2, Llama, DeepSeek: every layer, drawn to scale</a><a href="/system-design/ai/code"><b>AI code gym</b>Write attention, Adam or BPE in Python, checked here</a><a href="/system-design/dsa/which"><b>Pattern practice</b>Read a problem, name the pattern that solves it</a> </div> </div> </details> </nav> </div> <button class="search-open" id="site-search-open" type="button" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <span>Search</span> <kbd>/</kbd> </button> <dialog class="search" id="site-search" aria-label="Search the whole site"> <div class="search-box"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <input type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="site-search-list" aria-label="What are you looking for?" placeholder="What are you looking for?"> <button type="button">Close</button> </div> <div class="search-list" id="site-search-list" role="listbox" aria-label="Pages"> <p class="search-none search-wait" aria-hidden="true">One moment. The list of pages is on its way.</p> </div> <p class="sr-only" role="status"></p> </dialog> <script>
+  {
+    const sheet = document.getElementById('site-search');
+    const input = sheet.querySelector('input');
+    const show = () => {
+      if (sheet.open) return;
+      sheet.showModal();
+      input.focus(); // in the same breath as the press, or a phone keeps its keyboard down
+      input.select();
+      sheet.dispatchEvent(new Event('opened'));
+    };
+    document.getElementById('site-search-open').addEventListener('click', show);
+    sheet.querySelector('button').addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); }); // the page behind it
+
+    const mac = /Mac/.test(navigator.platform);
+    addEventListener('keydown', (e) => {
+      const typing = e.target.closest?.('textarea, select, [contenteditable], input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"])');
+      // On a Mac, Ctrl K cuts to the end of the line in every text box, so there it is left alone.
+      const k = e.key.toLowerCase() === 'k' && !e.altKey && !e.shiftKey && (e.metaKey || (e.ctrlKey && !(mac && typing)));
+      if (!k && (e.key !== '/' || typing || e.metaKey || e.ctrlKey || e.altKey)) return;
+      e.preventDefault();
+      show();
+    });
+    // Some pages listen for letters on the whole window. What is typed in here is none of their business.
+    sheet.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || (e.ctrlKey && !mac))) { e.preventDefault(); sheet.close(); }
+    });
+  }
+</script> <script type="module" src="/system-design/_astro/Search.astro_astro_type_script_index_0_lang.Dbk7X3jN.js"></script> <button class="icon-button" id="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark"> <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"></path></svg> <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z"></path></svg> </button> </header> <div class="app" id="app" data-wide="true">  <div> <main id="main" tabindex="-1">  <article class="lesson" data-lesson=""> <header class="masthead"> <nav class="crumbs" aria-label="Where you are" data-astro-cid-5qhezwrn> <ol data-astro-cid-5qhezwrn><li data-astro-cid-5qhezwrn><a href="/system-design/recipes" data-astro-cid-5qhezwrn>Code recipes</a></li><li data-astro-cid-5qhezwrn><a href="/system-design/recipes#fast" data-astro-cid-5qhezwrn>Caching, ranking and pagination</a></li></ol>  </nav>  <h1 data-long="1">Cache-aside in Redis</h1> <p class="claim">Cache-aside in Redis with stampede protection and safe invalidation</p> <p class="standfirst">Reading a cache is one line. This is the rest of it. One request builds the answer while the others wait or take the old copy, a delete cannot be undone by a slow reader, and the page still opens when Redis does not.
+</p> <dl class="facts"> <div><dt>Lesson</dt><dd><a href="/system-design/concepts/cache-stampede">Cache stampede</a></dd></div> <div><dt>The tool</dt><dd class="links"><a href="/system-design/tech/redis">Redis</a></dd></div> <div><dt>The test</dt><dd>Checked by reading. Not yet run against a real server</dd></div> </dl> </header> <div class="slot"> <span class="n">1</span> <h2>Use case, and when not to use it</h2> </div>
+<p>At nine, 15,000 employees open the app within a minute, and the home page shows each of them the holiday calendar of the
+company. The <a class="word" href="/system-design/words#query" aria-describedby="w-query">query</a> takes 400 ms. That is 15,000 ÷ 60 = 250 requests a second, and 250 × 0.4 = 100 of these queries
+running at every moment, all with the same answer. It changes perhaps once a week. When it does change, HR reloads the page
+and wants to see the new one.</p>
+<p><strong>You need this when</strong> many people read the same thing, it is slow to work out, and it may be a few minutes old
+if something goes wrong.</p>
+<p><strong>You do not when</strong> an <a class="word" href="/system-design/words#index" aria-describedby="w-index">index</a> makes the query fast enough, because then you have one thing less to keep right. And never for a
+balance or a permission that must be true at this second. Read those from the database.</p>
+<div class="slot"> <span class="n">2</span> <h2>Redis keys and expiry times</h2> </div>
+<div class="table-wrap">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Key</th><th>Type</th><th>Lives for</th><th>What it is</th></tr></thead><tbody><tr><td><code>cache:{holidays:7}</code></td><td>string, <a class="word" href="/system-design/words#json" aria-describedby="w-json">JSON</a></td><td>fresh time + old time</td><td>The answer. Its remaining time also says how old it is</td></tr><tr><td><code>cache:{holidays:7}:lock</code></td><td>string, a random token</td><td>10 seconds</td><td>Who is building it now</td></tr></tbody></table></div>
+<p><strong>There are two times in one.</strong> We keep the answer for 5 minutes in which it is fresh, and one hour more in which it is old
+but can still be shown. No second key and no clock is needed for that. If more than an hour is left, it is fresh.</p>
+<p><strong>The braces</strong> are for <a class="word" href="/system-design/words#redis" aria-describedby="w-redis">Redis</a> Cluster. Only the part inside them decides on which machine a key lives, so the two are always
+together, and one script may touch both.</p>
+<p><strong>Everything that changes the answer belongs into the key</strong>: company, language, filters, and a number that you raise when the
+shape of the JSON changes. If you forget the company, you show one customer the data of another.</p>
+<div class="slot"> <span class="n">3</span> <h2>Implementation</h2> </div>
+<p>Install it with <code>uv add redis</code>. Look at the settings of the <a class="word" href="/system-design/words#client" aria-describedby="w-client">client</a> first, because the defaults are not made for a <a class="word" href="/system-design/words#cache" aria-describedby="w-cache">cache</a>. In
+redis-py 8.2, <code>redis.Redis(host=…)</code> waits up to 5 seconds for an answer, and after an error it tries ten times more. If Redis
+hangs, that is 11 × 5 = 55 seconds for a page that needed 400 ms. <code>from_url</code> does not try again, and still waits the 5 seconds.</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> json</span></span>
+<span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> logging</span></span>
+<span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> os</span></span>
+<span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> random</span></span>
+<span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> secrets</span></span>
+<span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> threading</span></span>
+<span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> time</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> redis</span></span>
+<span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> redis.backoff </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> NoBackoff</span></span>
+<span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> redis.retry </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> Retry</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">r </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> redis.Redis.from_url(</span></span>
+<span class="line"><span style="color:#ADBAC7">    os.environ.get(</span><span style="color:#96D0FF">&quot;REDIS_URL&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;redis://localhost:6379/0&quot;</span><span style="color:#ADBAC7">),</span></span>
+<span class="line"><span style="color:#F69D50">    decode_responses</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">True</span><span style="color:#ADBAC7">,</span></span>
+<span class="line"><span style="color:#F69D50">    socket_connect_timeout</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">,</span></span>
+<span class="line"><span style="color:#F69D50">    socket_timeout</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">,                 </span><span style="color:#768390"># in one data centre, 0.1 is plenty</span></span>
+<span class="line"><span style="color:#F69D50">    retry</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">Retry(NoBackoff(), </span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">),</span></span>
+<span class="line"><span style="color:#F69D50">    max_connections</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">200</span><span style="color:#ADBAC7">,              </span><span style="color:#768390"># more threads than this get an error</span></span>
+<span class="line"><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#6CB6FF">LOCK_MS</span><span style="color:#F47067"> =</span><span style="color:#6CB6FF"> 10_000</span><span style="color:#768390">                      # longer than the slowest build</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#768390"># Save it only if the lock is still mine.</span></span>
+<span class="line"><span style="color:#6CB6FF">STORE</span><span style="color:#F47067"> =</span><span style="color:#ADBAC7"> r.register_script(</span><span style="color:#96D0FF">&quot;&quot;&quot;</span></span>
+<span class="line"><span style="color:#96D0FF">if redis.call(&#39;GET&#39;, KEYS[2]) ~= ARGV[1] then return 0 end</span></span>
+<span class="line"><span style="color:#96D0FF">redis.call(&#39;SET&#39;, KEYS[1], ARGV[2], &#39;PX&#39;, ARGV[3])</span></span>
+<span class="line"><span style="color:#96D0FF">return 1</span></span>
+<span class="line"><span style="color:#96D0FF">&quot;&quot;&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#6CB6FF">GIVE_BACK</span><span style="color:#F47067"> =</span><span style="color:#ADBAC7"> r.register_script(</span><span style="color:#96D0FF">&quot;&quot;&quot;</span></span>
+<span class="line"><span style="color:#96D0FF">if redis.call(&#39;GET&#39;, KEYS[1]) ~= ARGV[1] then return 0 end</span></span>
+<span class="line"><span style="color:#96D0FF">return redis.call(&#39;DEL&#39;, KEYS[1])</span></span>
+<span class="line"><span style="color:#96D0FF">&quot;&quot;&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">class</span><span style="color:#F69D50"> Busy</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">Exception</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;&quot;&quot;Somebody is building it and is not ready. Answer 503.&quot;&quot;&quot;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> names</span><span style="color:#ADBAC7">(key):</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#F47067"> f</span><span style="color:#96D0FF">&quot;cache:</span><span style="color:#F47067">{{{</span><span style="color:#ADBAC7">key</span><span style="color:#F47067">}}}</span><span style="color:#96D0FF">&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#F47067">f</span><span style="color:#96D0FF">&quot;cache:</span><span style="color:#F47067">{{{</span><span style="color:#ADBAC7">key</span><span style="color:#F47067">}}}</span><span style="color:#96D0FF">:lock&quot;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> look</span><span style="color:#ADBAC7">(key, old_ms):</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;&quot;&quot;The text, or None, and whether it is still fresh.&quot;&quot;&quot;</span></span>
+<span class="line"><span style="color:#ADBAC7">    value_key, _ </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> names(key)</span></span>
+<span class="line"><span style="color:#F47067">    with</span><span style="color:#ADBAC7"> r.pipeline() </span><span style="color:#F47067">as</span><span style="color:#ADBAC7"> p:</span></span>
+<span class="line"><span style="color:#ADBAC7">        text, left </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> p.get(value_key).pttl(value_key).execute()</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#ADBAC7"> text, left </span><span style="color:#F47067">&gt;</span><span style="color:#ADBAC7"> old_ms</span></span></code></pre>
+<p>Now the reading. Whoever finds nothing fresh tries to take the <a class="word" href="/system-design/words#lock" aria-describedby="w-lock">lock</a>, and only one gets it. The others take the old copy
+if there is one, and wait a moment if there is none.</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> cached</span><span style="color:#ADBAC7">(key, load, fresh_s</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">300</span><span style="color:#ADBAC7">, old_s</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">3600</span><span style="color:#ADBAC7">, patience_s</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">2</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#ADBAC7">    old_ms </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> int</span><span style="color:#ADBAC7">(old_s </span><span style="color:#F47067">*</span><span style="color:#6CB6FF"> 1000</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    mine </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> secrets.token_hex(</span><span style="color:#6CB6FF">16</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    give_up </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> time.monotonic() </span><span style="color:#F47067">+</span><span style="color:#ADBAC7"> patience_s</span></span>
+<span class="line"><span style="color:#F47067">    while</span><span style="color:#6CB6FF"> True</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">        text, fresh </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> look(key, old_ms)</span></span>
+<span class="line"><span style="color:#F47067">        if</span><span style="color:#ADBAC7"> fresh:</span></span>
+<span class="line"><span style="color:#F47067">            return</span><span style="color:#ADBAC7"> json.loads(text)</span></span>
+<span class="line"><span style="color:#F47067">        if</span><span style="color:#ADBAC7"> r.set(names(key)[</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">], mine, </span><span style="color:#F69D50">nx</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">True</span><span style="color:#ADBAC7">, </span><span style="color:#F69D50">px</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">LOCK_MS</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#F47067">            return</span><span style="color:#ADBAC7"> build(key, mine, load, fresh_s, old_ms)</span></span>
+<span class="line"><span style="color:#F47067">        if</span><span style="color:#ADBAC7"> text </span><span style="color:#F47067">is</span><span style="color:#F47067"> not</span><span style="color:#6CB6FF"> None</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">            return</span><span style="color:#ADBAC7"> json.loads(text)       </span><span style="color:#768390"># old, and nobody waits</span></span>
+<span class="line"><span style="color:#F47067">        if</span><span style="color:#ADBAC7"> time.monotonic() </span><span style="color:#F47067">&gt;</span><span style="color:#ADBAC7"> give_up:</span></span>
+<span class="line"><span style="color:#F47067">            raise</span><span style="color:#ADBAC7"> Busy(key)               </span><span style="color:#768390"># not load(): that is the herd</span></span>
+<span class="line"><span style="color:#ADBAC7">        time.sleep(random.uniform(</span><span style="color:#6CB6FF">0.02</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">0.05</span><span style="color:#ADBAC7">))</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> build</span><span style="color:#ADBAC7">(key, mine, load, fresh_s, old_ms):</span></span>
+<span class="line"><span style="color:#ADBAC7">    value_key, lock_key </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> names(key)</span></span>
+<span class="line"><span style="color:#F47067">    try</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#768390">        # The second look. Perhaps it was built a moment ago.</span></span>
+<span class="line"><span style="color:#ADBAC7">        text, fresh </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> look(key, old_ms)</span></span>
+<span class="line"><span style="color:#F47067">        if</span><span style="color:#ADBAC7"> fresh:</span></span>
+<span class="line"><span style="color:#F47067">            return</span><span style="color:#ADBAC7"> json.loads(text)</span></span>
+<span class="line"><span style="color:#F47067">        try</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">            value </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> load()                </span><span style="color:#768390"># slow. This is your query</span></span>
+<span class="line"><span style="color:#F47067">        except</span><span style="color:#6CB6FF"> Exception</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">            if</span><span style="color:#ADBAC7"> text </span><span style="color:#F47067">is</span><span style="color:#6CB6FF"> None</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">                raise</span></span>
+<span class="line"><span style="color:#ADBAC7">            logging.exception(</span><span style="color:#96D0FF">&quot;kept the old copy of </span><span style="color:#F47067">%s</span><span style="color:#96D0FF">&quot;</span><span style="color:#ADBAC7">, key)</span></span>
+<span class="line"><span style="color:#F47067">            return</span><span style="color:#ADBAC7"> json.loads(text)</span></span>
+<span class="line"><span style="color:#768390">        # A little random, so that keys do not end together.</span></span>
+<span class="line"><span style="color:#ADBAC7">        keep </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> old_ms </span><span style="color:#F47067">+</span><span style="color:#6CB6FF"> int</span><span style="color:#ADBAC7">(fresh_s </span><span style="color:#F47067">*</span><span style="color:#6CB6FF"> 1000</span><span style="color:#F47067"> *</span><span style="color:#ADBAC7"> random.uniform(</span><span style="color:#6CB6FF">0.9</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">1.1</span><span style="color:#ADBAC7">))</span></span>
+<span class="line"><span style="color:#ADBAC7">        STORE(</span><span style="color:#F69D50">keys</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">[value_key, lock_key],</span></span>
+<span class="line"><span style="color:#F69D50">              args</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">[mine, json.dumps(value), keep])</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#ADBAC7"> value</span></span>
+<span class="line"><span style="color:#F47067">    finally</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">        GIVE_BACK(</span><span style="color:#F69D50">keys</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">[lock_key], </span><span style="color:#F69D50">args</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">[mine])</span></span></code></pre>
+<p><strong>The line that people get wrong is the delete, twice.</strong> It must come after the <a class="word" href="/system-design/words#commit" aria-describedby="w-commit">commit</a>. If it comes before, a reader in
+between finds an empty cache, reads the old row, which is still the true one, and saves it again. And it must delete
+the lock as well as the value. Part 4 shows why.</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> forget</span><span style="color:#ADBAC7">(key):</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;&quot;&quot;After the commit, never before. The lock goes too.&quot;&quot;&quot;</span></span>
+<span class="line"><span style="color:#ADBAC7">    r.delete(</span><span style="color:#F47067">*</span><span style="color:#ADBAC7">names(key))</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#768390"># When Redis is gone: four at a time, in this process.</span></span>
+<span class="line"><span style="color:#ADBAC7">direct </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> threading.BoundedSemaphore(</span><span style="color:#6CB6FF">4</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> read</span><span style="color:#ADBAC7">(key, load, </span><span style="color:#F47067">**</span><span style="color:#ADBAC7">times):</span></span>
+<span class="line"><span style="color:#F47067">    try</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#ADBAC7"> cached(key, load, </span><span style="color:#F47067">**</span><span style="color:#ADBAC7">times)</span></span>
+<span class="line"><span style="color:#F47067">    except</span><span style="color:#ADBAC7"> redis.RedisError:</span></span>
+<span class="line"><span style="color:#F47067">        if</span><span style="color:#F47067"> not</span><span style="color:#ADBAC7"> direct.acquire(</span><span style="color:#F69D50">timeout</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">0.5</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#F47067">            raise</span><span style="color:#ADBAC7"> Busy(key) </span><span style="color:#F47067">from</span><span style="color:#6CB6FF"> None</span></span>
+<span class="line"><span style="color:#F47067">        try</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">            return</span><span style="color:#ADBAC7"> load()</span></span>
+<span class="line"><span style="color:#F47067">        finally</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">            direct.release()</span></span></code></pre>
+<p>Count what those four mean for you. With 25 processes, up to 100 queries can run at once on a day without Redis. If your database
+cannot carry that, make the number smaller.</p>
+<p><strong>In Django</strong>, <code>on_commit</code> puts the delete in the right place. If the <a class="word" href="/system-design/words#transaction" aria-describedby="w-transaction">transaction</a> is rolled back, it is never called:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> functools </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> partial</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">with</span><span style="color:#ADBAC7"> transaction.atomic():</span></span>
+<span class="line"><span style="color:#ADBAC7">    holiday.save()</span></span>
+<span class="line"><span style="color:#ADBAC7">    transaction.on_commit(partial(forget, </span><span style="color:#F47067">f</span><span style="color:#96D0FF">&quot;holidays:</span><span style="color:#F47067">{</span><span style="color:#ADBAC7">company_id</span><span style="color:#F47067">}</span><span style="color:#96D0FF">&quot;</span><span style="color:#ADBAC7">))</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> holidays</span><span style="color:#ADBAC7">(company_id):</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#ADBAC7"> read(</span></span>
+<span class="line"><span style="color:#F47067">        f</span><span style="color:#96D0FF">&quot;holidays:</span><span style="color:#F47067">{</span><span style="color:#ADBAC7">company_id</span><span style="color:#F47067">}</span><span style="color:#96D0FF">&quot;</span><span style="color:#ADBAC7">,</span></span>
+<span class="line"><span style="color:#F47067">        lambda</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">list</span><span style="color:#ADBAC7">(</span></span>
+<span class="line"><span style="color:#ADBAC7">            Holiday.objects.filter(</span><span style="color:#F69D50">company_id</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">company_id)</span></span>
+<span class="line"><span style="color:#ADBAC7">            .order_by(</span><span style="color:#96D0FF">&quot;day&quot;</span><span style="color:#ADBAC7">).values(</span><span style="color:#96D0FF">&quot;name&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;day_text&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">        ),</span></span>
+<span class="line"><span style="color:#ADBAC7">    )</span></span></code></pre>
+<p>An empty list is saved like any other answer. That matters, because otherwise a company without holidays asks the database
+every time. JSON knows no dates and no decimals, so turn them into text first.</p>
+<div class="slot"> <span class="n">4</span> <h2>A stale read that overwrites an invalidation</h2> </div>
+<p>Suppose you delete after the commit, as you should, and have no lock. A slow reader can still bring the old value back:</p>
+<figure class="dgm dgm-flow"> <div class="dgm-frame"> <svg viewBox="-6 -6 604 348" style="--w: 604" role="img" aria-label="The shaded part is the danger. The reader holds an old answer in its hand while the delete goes by. Everybody after it reads the old list, until its time is over."> <defs> <marker id="fl-plain" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-plain"></path> </marker><marker id="fl-ok" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-ok"></path> </marker><marker id="fl-bad" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-bad"></path> </marker> </defs> <g class="dgm-band"> <rect x="0" y="132" width="592" height="186"></rect> </g> <g class="dgm-lane dgm-bad"> <line x1="74" y1="32" x2="74" y2="330" class="dgm-lifeline"></line> <rect x="6" y="0" width="136" height="32" rx="12"></rect> <text y="20.5"> <tspan x="74" dy="0">Reader</tspan> </text> </g><g class="dgm-lane dgm-plain"> <line x1="222" y1="32" x2="222" y2="330" class="dgm-lifeline"></line> <rect x="154" y="0" width="136" height="32" rx="12"></rect> <text y="20.5"> <tspan x="222" dy="0">Redis</tspan> </text> </g><g class="dgm-lane dgm-plain"> <line x1="370" y1="32" x2="370" y2="330" class="dgm-lifeline"></line> <rect x="302" y="0" width="136" height="32" rx="12"></rect> <text y="20.5"> <tspan x="370" dy="0">Postgres</tspan> </text> </g><g class="dgm-lane dgm-ok"> <line x1="518" y1="32" x2="518" y2="330" class="dgm-lifeline"></line> <rect x="450" y="0" width="136" height="32" rx="12"></rect> <text y="20.5"> <tspan x="518" dy="0">HR</tspan> </text> </g> <g class="dgm-band"><text x="10" y="149">old answer in hand</text></g> <g class="dgm-step dgm-plain"> <path d="M 74 70 H 208" class="dgm-edge dgm-plain" marker-end="url(#fl-plain)"></path> <text class="dgm-slabel" y="62"> <tspan x="148" dy="0">GET: nothing</tspan> </text>  </g><g class="dgm-step dgm-plain"> <path d="M 74 112 H 356" class="dgm-edge dgm-plain" marker-end="url(#fl-plain)"></path> <text class="dgm-slabel" y="104"> <tspan x="222" dy="0">read the list</tspan> </text>  </g><g class="dgm-step dgm-plain dgm-in"> <path d="M 370 178 H 88" class="dgm-edge dgm-plain dgm-dash" marker-end="url(#fl-plain)"></path> <text class="dgm-slabel" y="170"> <tspan x="222" dy="0">the old list</tspan> </text>  </g><g class="dgm-step dgm-plain dgm-in"> <path d="M 518 220 H 384" class="dgm-edge dgm-plain" marker-end="url(#fl-plain)"></path> <text class="dgm-slabel" y="212"> <tspan x="444" dy="0">save and commit</tspan> </text>  </g><g class="dgm-step dgm-plain dgm-in"> <path d="M 518 262 H 236" class="dgm-edge dgm-plain" marker-end="url(#fl-plain)"></path> <text class="dgm-slabel" y="254"> <tspan x="370" dy="0">DEL</tspan> </text>  </g><g class="dgm-step dgm-bad dgm-in"> <path d="M 74 304 H 208" class="dgm-edge dgm-bad" marker-end="url(#fl-bad)"></path> <text class="dgm-slabel" y="296"> <tspan x="148" dy="0">SET the old list</tspan> </text>  </g> </svg> </div> <figcaption>The shaded part is the danger. The reader holds an old answer in its hand while the delete goes by. Everybody after it reads the old list, until its time is over.</figcaption> <details class="dgm-alt"> <summary>Read this diagram as a list of steps</summary> <ol> <li> <b>Reader to Redis:</b> GET: nothing  </li><li> <b>Reader to Postgres:</b> read the list  </li><li> <b>Postgres to Reader:</b> the old list  </li><li> <b>HR to Postgres:</b> save and commit  </li><li> <b>HR to Redis:</b> DEL  </li><li> <b>Reader to Redis:</b> SET the old list  </li> </ol> </details> </figure>
+<p>In the recipe the reader took the lock before it asked <a class="word" href="/system-design/words#postgres" aria-describedby="w-postgres">Postgres</a>, and <code>forget</code> deletes the lock. So <code>STORE</code> finds that the lock is
+not its own any more, and saves nothing. The reader shows the old list to its own user, whose request began before the change.
+The next one builds the new list.</p>
+<p>Facebook described the same idea for memcached in 2013 and calls the token a <em>lease</em>. For one group of keys that suffered from herds, it
+brought the peak of database queries down from 17,000 to 1,300 a second.</p>
+<p>The herd itself, 64 requests that all find nothing, you can watch in the lesson: <a class="lesson-name" href="/system-design/concepts/cache-stampede">Cache stampede</a>.</p>
+<div class="slot"> <span class="n">5</span> <h2>Concurrency and failure test</h2> </div>
+<p>Three things must hold. A hundred <a class="word" href="/system-design/words#thread" aria-describedby="w-thread">threads</a> and an empty cache mean one query. An old copy means that nobody waits except the one
+who builds. And a late reader cannot undo a delete. Put this at the end of the same file:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">class</span><span style="color:#F69D50"> Table</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;&quot;&quot;Stands for the database: one list, and a slow query.&quot;&quot;&quot;</span></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#6CB6FF"> __init__</span><span style="color:#ADBAC7">(self, holidays, takes</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">0.0</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">.holidays, </span><span style="color:#6CB6FF">self</span><span style="color:#ADBAC7">.takes, </span><span style="color:#6CB6FF">self</span><span style="color:#ADBAC7">.asked </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> holidays, takes, </span><span style="color:#6CB6FF">0</span></span>
+<span class="line"><span style="color:#6CB6FF">        self</span><span style="color:#ADBAC7">.lock </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> threading.Lock()</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> load</span><span style="color:#ADBAC7">(self):</span></span>
+<span class="line"><span style="color:#F47067">        with</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">.lock:</span></span>
+<span class="line"><span style="color:#6CB6FF">            self</span><span style="color:#ADBAC7">.asked </span><span style="color:#F47067">+=</span><span style="color:#6CB6FF"> 1</span></span>
+<span class="line"><span style="color:#ADBAC7">        seen </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> self</span><span style="color:#ADBAC7">.holidays</span></span>
+<span class="line"><span style="color:#ADBAC7">        time.sleep(</span><span style="color:#6CB6FF">self</span><span style="color:#ADBAC7">.takes)</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#ADBAC7"> seen</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> crowd</span><span style="color:#ADBAC7">(ask, n</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">100</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;&quot;&quot;n threads that start together. All their answers.&quot;&quot;&quot;</span></span>
+<span class="line"><span style="color:#ADBAC7">    ready, answers </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> threading.Barrier(n), []</span></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> one</span><span style="color:#ADBAC7">():</span></span>
+<span class="line"><span style="color:#ADBAC7">        ready.wait()</span></span>
+<span class="line"><span style="color:#F47067">        try</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">            answers.append(ask())</span></span>
+<span class="line"><span style="color:#F47067">        except</span><span style="color:#6CB6FF"> Exception</span><span style="color:#F47067"> as</span><span style="color:#ADBAC7"> e:</span></span>
+<span class="line"><span style="color:#ADBAC7">            answers.append(</span><span style="color:#6CB6FF">repr</span><span style="color:#ADBAC7">(e))</span></span>
+<span class="line"><span style="color:#ADBAC7">    threads </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [threading.Thread(</span><span style="color:#F69D50">target</span><span style="color:#F47067">=</span><span style="color:#ADBAC7">one) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> _ </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> range</span><span style="color:#ADBAC7">(n)]</span></span>
+<span class="line"><span style="color:#F47067">    for</span><span style="color:#ADBAC7"> t </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> threads:</span></span>
+<span class="line"><span style="color:#ADBAC7">        t.start()</span></span>
+<span class="line"><span style="color:#F47067">    for</span><span style="color:#ADBAC7"> t </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> threads:</span></span>
+<span class="line"><span style="color:#ADBAC7">        t.join()</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#ADBAC7"> answers</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> one_query_for_all</span><span style="color:#ADBAC7">():</span></span>
+<span class="line"><span style="color:#ADBAC7">    table </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> Table(</span><span style="color:#96D0FF">&quot;list 1&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#F69D50">takes</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">0.5</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    ask </span><span style="color:#F47067">=</span><span style="color:#F47067"> lambda</span><span style="color:#ADBAC7">: read(</span><span style="color:#96D0FF">&quot;t1&quot;</span><span style="color:#ADBAC7">, table.load, </span><span style="color:#F69D50">patience_s</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">10</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">    assert</span><span style="color:#ADBAC7"> crowd(ask) </span><span style="color:#F47067">==</span><span style="color:#ADBAC7"> [</span><span style="color:#96D0FF">&quot;list 1&quot;</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">*</span><span style="color:#6CB6FF"> 100</span></span>
+<span class="line"><span style="color:#F47067">    assert</span><span style="color:#ADBAC7"> table.asked </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 1</span><span style="color:#ADBAC7">, </span><span style="color:#F47067">f</span><span style="color:#96D0FF">&quot;</span><span style="color:#F47067">{</span><span style="color:#ADBAC7">table.asked</span><span style="color:#F47067">}</span><span style="color:#96D0FF"> queries&quot;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> nobody_waits_for_a_refresh</span><span style="color:#ADBAC7">():</span></span>
+<span class="line"><span style="color:#ADBAC7">    table </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> Table(</span><span style="color:#96D0FF">&quot;list 1&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#F69D50">takes</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">2</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    ask </span><span style="color:#F47067">=</span><span style="color:#F47067"> lambda</span><span style="color:#ADBAC7">: read(</span><span style="color:#96D0FF">&quot;t2&quot;</span><span style="color:#ADBAC7">, table.load, </span><span style="color:#F69D50">fresh_s</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">0.5</span><span style="color:#ADBAC7">, </span><span style="color:#F69D50">old_s</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">60</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    ask()</span></span>
+<span class="line"><span style="color:#ADBAC7">    table.holidays </span><span style="color:#F47067">=</span><span style="color:#96D0FF"> &quot;list 2&quot;</span></span>
+<span class="line"><span style="color:#ADBAC7">    time.sleep(</span><span style="color:#6CB6FF">0.7</span><span style="color:#ADBAC7">)                       </span><span style="color:#768390"># now it is old</span></span>
+<span class="line"><span style="color:#ADBAC7">    answers </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> crowd(ask)</span></span>
+<span class="line"><span style="color:#F47067">    assert</span><span style="color:#ADBAC7"> table.asked </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 2</span></span>
+<span class="line"><span style="color:#F47067">    assert</span><span style="color:#ADBAC7"> answers.count(</span><span style="color:#96D0FF">&quot;list 2&quot;</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 1</span><span style="color:#768390">   # the one who built it</span></span>
+<span class="line"><span style="color:#F47067">    assert</span><span style="color:#ADBAC7"> answers.count(</span><span style="color:#96D0FF">&quot;list 1&quot;</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 99</span><span style="color:#768390">  # everybody else</span></span>
+<span class="line"><span style="color:#F47067">    assert</span><span style="color:#ADBAC7"> ask() </span><span style="color:#F47067">==</span><span style="color:#96D0FF"> &quot;list 2&quot;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> a_late_reader_changes_nothing</span><span style="color:#ADBAC7">():</span></span>
+<span class="line"><span style="color:#ADBAC7">    table </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> Table(</span><span style="color:#96D0FF">&quot;old list&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> slow_load</span><span style="color:#ADBAC7">():</span></span>
+<span class="line"><span style="color:#ADBAC7">        seen </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> table.load()</span></span>
+<span class="line"><span style="color:#ADBAC7">        table.holidays </span><span style="color:#F47067">=</span><span style="color:#96D0FF"> &quot;new list&quot;</span><span style="color:#768390">       # HR saves and commits,</span></span>
+<span class="line"><span style="color:#ADBAC7">        forget(</span><span style="color:#96D0FF">&quot;t3&quot;</span><span style="color:#ADBAC7">)                      </span><span style="color:#768390"># and then deletes the key</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#ADBAC7"> seen</span></span>
+<span class="line"><span style="color:#F47067">    assert</span><span style="color:#ADBAC7"> read(</span><span style="color:#96D0FF">&quot;t3&quot;</span><span style="color:#ADBAC7">, slow_load) </span><span style="color:#F47067">==</span><span style="color:#96D0FF"> &quot;old list&quot;</span></span>
+<span class="line"><span style="color:#F47067">    assert</span><span style="color:#ADBAC7"> read(</span><span style="color:#96D0FF">&quot;t3&quot;</span><span style="color:#ADBAC7">, table.load) </span><span style="color:#F47067">==</span><span style="color:#96D0FF"> &quot;new list&quot;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> the_database_is_down</span><span style="color:#ADBAC7">():</span></span>
+<span class="line"><span style="color:#F47067">    def</span><span style="color:#DCBDFB"> broken</span><span style="color:#ADBAC7">():</span></span>
+<span class="line"><span style="color:#F47067">        raise</span><span style="color:#6CB6FF"> ConnectionError</span><span style="color:#ADBAC7">(</span><span style="color:#96D0FF">&quot;no database&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    table </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> Table(</span><span style="color:#96D0FF">&quot;list 1&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    read(</span><span style="color:#96D0FF">&quot;t4&quot;</span><span style="color:#ADBAC7">, table.load, </span><span style="color:#F69D50">fresh_s</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">0.2</span><span style="color:#ADBAC7">, </span><span style="color:#F69D50">old_s</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">60</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    time.sleep(</span><span style="color:#6CB6FF">0.4</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    logging.disable(logging.</span><span style="color:#6CB6FF">ERROR</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">    assert</span><span style="color:#ADBAC7"> read(</span><span style="color:#96D0FF">&quot;t4&quot;</span><span style="color:#ADBAC7">, broken, </span><span style="color:#F69D50">fresh_s</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">0.2</span><span style="color:#ADBAC7">, </span><span style="color:#F69D50">old_s</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">60</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">==</span><span style="color:#96D0FF"> &quot;list 1&quot;</span></span>
+<span class="line"><span style="color:#F47067">    try</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">        read(</span><span style="color:#96D0FF">&quot;t5&quot;</span><span style="color:#ADBAC7">, broken)</span></span>
+<span class="line"><span style="color:#F47067">        raise</span><span style="color:#6CB6FF"> AssertionError</span><span style="color:#ADBAC7">(</span><span style="color:#96D0FF">&quot;an error was saved as an answer&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">    except</span><span style="color:#6CB6FF"> ConnectionError</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">        pass</span></span>
+<span class="line"><span style="color:#F47067">    assert</span><span style="color:#ADBAC7"> r.exists(</span><span style="color:#F47067">*</span><span style="color:#ADBAC7">names(</span><span style="color:#96D0FF">&quot;t5&quot;</span><span style="color:#ADBAC7">)) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 0</span><span style="color:#768390">    # and no lock is left</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">if</span><span style="color:#6CB6FF"> __name__</span><span style="color:#F47067"> ==</span><span style="color:#96D0FF"> &quot;__main__&quot;</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">    for</span><span style="color:#ADBAC7"> n </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> range</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">6</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#ADBAC7">        forget(</span><span style="color:#F47067">f</span><span style="color:#96D0FF">&quot;t</span><span style="color:#F47067">{</span><span style="color:#ADBAC7">n</span><span style="color:#F47067">}</span><span style="color:#96D0FF">&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    one_query_for_all()</span></span>
+<span class="line"><span style="color:#ADBAC7">    nobody_waits_for_a_refresh()</span></span>
+<span class="line"><span style="color:#ADBAC7">    a_late_reader_changes_nothing()</span></span>
+<span class="line"><span style="color:#ADBAC7">    the_database_is_down()</span></span>
+<span class="line"><span style="color:#6CB6FF">    print</span><span style="color:#ADBAC7">(</span><span style="color:#96D0FF">&quot;one query, no waiting, and the old list stays gone&quot;</span><span style="color:#ADBAC7">)</span></span></code></pre>
+<p>Now let <code>forget</code> delete only the value, with <code>r.delete(names(key)[0])</code>. The third test fails, because the late reader still owns
+its lock and saves the old list. Then change <code>nx=True</code> to <code>nx=False</code>, and the first test fails.</p>
+<div class="slot"> <span class="n">6</span> <h2>Failure modes, monitoring and limits</h2> </div>
+<div class="table-wrap">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>What you see</th><th>What it usually is</th><th>What to do</th></tr></thead><tbody><tr><td>Old data after a change, on one kind of page</td><td>A second place writes to the table, such as an import or an admin script, and deletes nothing</td><td>Put the save and <code>forget</code> into one function. For many writers, delete from the changes of the database itself, with <a href="/system-design/tech/debezium">Debezium</a></td></tr><tr><td>Old data after a change, now and then</td><td><code>load</code> reads from a <a class="word" href="/system-design/words#replica" aria-describedby="w-replica">replica</a> that is behind. Or the <a class="word" href="/system-design/words#server" aria-describedby="w-server">server</a> died between the commit and the delete</td><td>Build from the primary. Keep the fresh time so short that you can live with it</td></tr><tr><td><code>Busy</code> errors in the morning</td><td>The build takes longer than <code>patience_s</code>, and there is no old copy yet</td><td>Make the query faster, or fill the key at 8:55 with a job</td></tr><tr><td>Two builds at the same time</td><td>The build takes longer than the lock, so a second one began. The first one saves nothing</td><td>Raise <code>LOCK_MS</code> above your slowest build</td></tr><tr><td>The memory is full, and keys vanish early</td><td>Too many different keys, often because of a search text or a date in the key</td><td>Look at <code>evicted_keys</code> in <code>INFO stats</code>. Cache fewer things, not more memory</td></tr></tbody></table></div>
+<p><strong>Watch two numbers</strong>: the share of hits for each kind of key, and how long <code>load</code> takes. If the share of hits is low, the cache is
+only one more trip for most of your users.</p>
+<p><strong>When to leave it.</strong> One key lives on one machine. A safe figure for a Redis server is 100,000 commands a second, and a read here
+is two of them, <code>GET</code> and <code>PTTL</code>. So one key ends at about 50,000 reads a second, and a value of 100 KB fills the network long before that:
+10,000 reads a second × 100 KB × 8 = 8 Gbit/s. Then also keep the answer in the memory of each process for five seconds. With 200 processes,
+that leaves 200 ÷ 5 = 40 reads a second for Redis, whatever the crowd does. The price is five more seconds of old data, and no
+delete can reach that copy.</p>
+<h3>Sources</h3>
+<div class="sources"><div class="src"><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf">Nishtala and others: Scaling Memcache at Facebook, 2013</a><span class="what">Part 3.2.1 has leases, against both the herd and the late write, and the two numbers above.</span></div><div class="src"><p><a href="https://redis.io/docs/latest/commands/set/">Redis: SET</a> and <a href="https://redis.io/docs/latest/develop/programmability/eval-intro/">Scripting with Lua</a>
+<span class="what"><code>NX</code> with <code>PX</code>, the script that gives a lock back, and why nothing can come between the lines of a script. Read in December 2026.</span></p></div><div class="src"><a href="https://docs.djangoproject.com/en/stable/topics/db/transactions/">Django: Database transactions</a><span class="what">When <code>on_commit</code> runs, and that it does not run after a rollback.</span></div><div class="src"><a href="https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/benchmarks/">Redis benchmark</a><span class="what">Where the commands per second come from. <a href="/system-design/tech/redis">Our page on Redis</a> has the sum.</span></div></div><div class="word-card" popover="manual"><b>Query</b><p id="w-query">A question you ask a database, such as “which orders came in today?”</p><p class="picture">Like asking a librarian for all the books on cooking.</p></div><div class="word-card" popover="manual"><b>Index</b><p id="w-index">An extra sorted list that lets a search jump to the right place instead of reading everything.</p><p class="picture">Like the last pages of a cookbook, where you look up “lentils” and get a page number.</p><a href="/system-design/concepts/what-is-an-index">Lesson: Database index (B+ tree)</a></div><div class="word-card" popover="manual"><b>JSON</b><p id="w-json">A common way to write data as plain text that both people and programs can read.</p><p class="picture">Like a list with a name and a value on each line.</p><a href="/system-design/concepts/binary-schema-encodings">Lesson: Protobuf, Avro and JSON</a></div><div class="word-card" popover="manual"><b>Redis</b><p id="w-redis">A very fast store that works from memory, and can keep a copy on disk.</p><p class="picture">Like the notepad beside the phone.</p></div><div class="word-card" popover="manual"><b>Client</b><p id="w-client">The program that asks for something, such as the app on your phone.</p><p class="picture">Like the customer at a counter.</p><a href="/system-design/concepts/peer-to-peer-vs-client-server">Lesson: Peer-to-peer or client-server</a></div><div class="word-card" popover="manual"><b>Cache</b><p id="w-cache">A small store of copies kept close by, so the same thing is not fetched twice.</p><p class="picture">Like keeping milk in the fridge instead of going to the shop for every cup of tea.</p><a href="/system-design/concepts/multi-tier-caching">Lesson: Multi-tier caching</a></div><div class="word-card" popover="manual"><b>Lock</b><p id="w-lock">A marker that lets one program change something while the others wait.</p><p class="picture">Like the bolt on a toilet door.</p><a href="/system-design/concepts/lock-taxonomy-and-granularity">Lesson: Database locks</a></div><div class="word-card" popover="manual"><b>Commit</b><p id="w-commit">To make a group of changes final, so they stay even after a crash.</p><p class="picture">Like signing a contract.</p><a href="/system-design/concepts/wal-and-fsync">Lesson: Write-ahead log and fsync</a></div><div class="word-card" popover="manual"><b>Transaction</b><p id="w-transaction">A group of changes that all happen together or not at all.</p><p class="picture">Like a bank transfer: the money never leaves one account without reaching the other.</p><a href="/system-design/concepts/acid-vs-base">Lesson: ACID and BASE</a></div><div class="word-card" popover="manual"><b>Postgres</b><p id="w-postgres">A popular free database that keeps data in tables.</p><p class="picture">Like a filing cabinet that checks every form before it goes in.</p></div><div class="word-card" popover="manual"><b>Thread</b><p id="w-thread">One line of work inside a program, which can have many going at once.</p><p class="picture">Like one cook in a kitchen that has several.</p><a href="/system-design/concepts/blocking-vs-async">Lesson: Blocking vs async</a></div><div class="word-card" popover="manual"><b>Replica</b><p id="w-replica">Another copy of the same data or program, on a different machine.</p><p class="picture">Like a second set of house keys kept at a neighbour’s.</p><a href="/system-design/concepts/leader-follower-replication">Lesson: Leader–follower replication</a></div><div class="word-card" popover="manual"><b>Server</b><p id="w-server">A computer, or a program on it, that waits for requests and answers them.</p><p class="picture">Like a waiter: you ask, they bring.</p><a href="/system-design/concepts/peer-to-peer-vs-client-server">Lesson: Peer-to-peer or client-server</a></div> <div class="slot"><h2>Correctness, speed and cost</h2></div> <dl class="facts verdicts"><div><dt>Is it correct?</dt><dd>After a change is committed and its key deleted, nobody can put the old value back. If the delete itself is lost, the old value lives until its time is over. So choose that time as if it will happen.
+</dd></div><div><dt>How long does it take?</dt><dd>One trip to Redis on a hit. On a miss, five trips and your query, and one caller pays for it.</dd></div><div><dt>What does it cost to run?</dt><dd>Nothing new, if you already run Redis. Set <code>maxmemory</code> and an eviction policy, because a cache only grows.</dd></div><div><dt>How does it fail?</dt><dd>Without Redis, a few requests at a time go to the database, and the others get an error at once. The usual trouble is quieter. Somebody adds a second place that writes, and forgets the delete.
+</dd></div></dl>  <nav class="lesson-foot" aria-label="Other recipes"> <a href="/system-design/recipes/saga-orders"><span class="k">Before</span>Saga in Postgres</a> <a href="/system-design/recipes/cursor-pagination"><span class="k">After</span>Cursor pagination</a> </nav> </article> <script type="module" src="/system-design/_astro/_...slug_.astro_astro_type_script_index_0_lang.BeTdoiTC.js"></script>  </main> <footer class="site-foot"> <p>Three free courses for engineers: system design, AI and algorithms. Every number in a simulation is worked out in your browser while you watch.</p> <nav aria-label="Everything on this site"> <div><p>Learn</p><a href="/system-design/start">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a></div><div><p>Look something up</p><a href="/system-design/concepts">All lessons</a><a href="/system-design/systems">All systems</a><a href="/system-design/problems">Written designs</a><a href="/system-design/tech">Tools</a><a href="/system-design/recipes">Code recipes</a><a href="/system-design/words">Glossary</a><a href="/system-design/map">Concept map</a></div><div><p>Try something out</p><a href="/system-design/visuals">Simulations</a><a href="/system-design/lab">System lab</a><a href="/system-design/ai/serve">LLM serving simulator</a><a href="/system-design/ai/chips">Chip explorer</a><a href="/system-design/ai/models">Model explorer</a><a href="/system-design/ai/code">AI code gym</a><a href="/system-design/dsa/which">Pattern practice</a></div> </nav> </footer> </div> </div> <script type="module">const a=document.documentElement,h=document.getElementById("app"),t=document.querySelector(".topbar .more"),n=document.getElementById("menu-toggle"),s=document.getElementById("rail-toggle"),o=e=>e?.getAttribute("aria-expanded")==="true";document.fonts.ready.then(()=>{const e=a.dataset.theme;a.dataset.theme=e??(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),e||delete a.dataset.theme});const l=e=>{n.setAttribute("aria-expanded",String(e)),t.open=e,a.style.overflow=e?"hidden":""},d=e=>{s&&(s.setAttribute("aria-expanded",String(e)),h.dataset.rail=e?"open":"closed",e&&dispatchEvent(new Event("rail-open")))};n.addEventListener("click",()=>{d(!1),l(!o(n))});s?.addEventListener("click",()=>{l(!1),d(!o(s))});document.addEventListener("click",e=>{const r=e.target;t.open&&!o(n)&&!t.contains(r)&&(t.open=!1),o(s)&&!r.closest("#rail, #rail-toggle, .parts-line")&&d(!1)});t.addEventListener("focusout",e=>{!o(n)&&e.relatedTarget&&!t.contains(e.relatedTarget)&&(t.open=!1)});addEventListener("keydown",e=>{e.key==="Escape"&&(o(n)?(l(!1),n.focus()):t.open?(t.open=!1,t.querySelector("summary").focus()):o(s)&&(d(!1),s.focus()))});document.addEventListener("keydown",e=>{const r=e.target.closest?.('[role="tab"]'),i={ArrowRight:1,ArrowLeft:-1}[e.key];if(!r||!i||e.defaultPrevented)return;const c=[...r.closest('[role="tablist"]').querySelectorAll('[role="tab"]')],m=c[(c.indexOf(r)+i+c.length)%c.length];e.preventDefault(),e.stopPropagation(),m.focus(),m.click()});const f=()=>{l(!1),d(!1)};matchMedia("(min-width: 46.01rem)").addEventListener("change",f);addEventListener("pageshow",e=>{e.persisted&&f()});document.getElementById("theme").addEventListener("click",()=>{const e=(a.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";a.dataset.theme=e?"light":"dark";try{localStorage.setItem("theme",a.dataset.theme)}catch{}dispatchEvent(new Event("themechange"))});</script> </body> </html>

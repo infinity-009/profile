@@ -1,1 +1,0 @@
-{"to":"concepts/ci-cd-pipeline","name":"CI/CD pipelines","see":"People press “run again” without reading.","choose":["Two changes that are good alone and bad together.","A script that prints its settings.","Flaky tests, often a fixed wait or a shared database."],"right":2,"act":"Count the reruns, put the worst five aside today, repair them this week.","at":"03:56"}

@@ -1,1 +1,0 @@
-{"to":"concepts/thundering-herd","name":"Thundering herd","see":"A spike at each full hour, or at midnight.","choose":["Jobs with a round time.","Every client draws the same number: one seed, or a value from the shared settings.","All clients connect again and prove who they are."],"right":0,"act":"A minute from a hash, and a limit on jobs that run together.","at":"02:10"}

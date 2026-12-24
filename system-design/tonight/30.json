@@ -1,1 +1,0 @@
-{"to":"concepts/actor-model-and-distributed-actors","name":"Actor model","see":"Memory grows until the process dies.","choose":["One actor for everything.","A mailbox without a limit.","Thousands of actors load their data together."],"right":1,"act":"A limit, and a clear “busy” to the sender.","at":"02:38"}

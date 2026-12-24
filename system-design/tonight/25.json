@@ -1,1 +1,0 @@
-{"to":"concepts/ip-and-nat","name":"IP addresses and NAT","see":"A whole office or a mobile network is blocked.","choose":["A firewall rule exists for only one of them.","You count by address, and hundreds share one.","Backups or images go through it to the cloud’s storage."],"right":1,"act":"Count by account and device, and set the limit by address much higher.","at":"03:22"}

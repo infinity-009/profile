@@ -1,1 +1,0 @@
-{"to":"concepts/backpressure","name":"Backpressure","see":"Memory grows, and then the process is killed.","choose":["Clients try again at once.","A queue without a limit: a thread pool, an async program, a list in memory.","Two parts wait for each other with full queues."],"right":1,"act":"Find it and give it a size.","at":"02:39"}

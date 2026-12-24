@@ -1,1 +1,0 @@
-{"to":"concepts/kubernetes-for-applications","name":"Kubernetes for applications","see":"A few 502 at every release.","choose":["Clients keep one connection open for hours.","The pod ends before everybody has heard of it.","The program ends at once: a missing setting, a wrong address."],"right":1,"act":"Wait in preStop, and a longer grace period.","at":"01:06"}

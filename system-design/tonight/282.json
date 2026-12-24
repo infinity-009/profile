@@ -1,1 +1,0 @@
-{"to":"concepts/alerting-on-symptoms","name":"Alerting on symptoms","see":"People close alarms within seconds.","choose":["The alarm was on failure, and it never started.","A backup makes it slow.","Most of them are for nothing."],"right":2,"act":"Count for a month, delete those on which nobody acted.","at":"02:54"}

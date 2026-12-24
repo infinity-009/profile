@@ -1,1 +1,0 @@
-{"to":"concepts/unique-id-generation","name":"Unique IDs","see":"“integer out of range”, and no more inserts.","choose":["The clock went back.","A 32-bit id has reached 2,147,483,647.","The sequence is behind the data."],"right":1,"act":"New 64-bit column. For today, continue with negative numbers.","at":"04:07"}

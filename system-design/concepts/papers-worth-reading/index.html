@@ -1,0 +1,1251 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Distributed systems papers | System Design, Visually</title><meta name="description" content="Thirty-two papers behind the systems of this course: the question each one answers, its one idea, the figure to look at, and what has changed since. With an order to read them in, and a way to get the point of a paper in 30 minutes.
+"><meta property="og:title" content="Distributed systems papers"><meta property="og:description" content="Thirty-two papers behind the systems of this course: the question each one answers, its one idea, the figure to look at, and what has changed since. With an order to read them in, and a way to get the point of a paper in 30 minutes.
+"><meta property="og:image" content="https://www.mallikarjunreddy.com/system-design/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="color-scheme" content="light dark"><link rel="preload" as="font" type="font/woff2" href="/system-design/_astro/instrument-sans-latin-wght-normal.BbzFLZTg.woff2" crossorigin><link rel="icon" type="image/svg+xml" href="/system-design/favicon.svg"><script>
+      // Before the first paint, so the page never flashes the wrong theme. ?theme=dark wins for one visit only.
+      document.documentElement.dataset.js = '';
+      try {
+        const q = new URLSearchParams(location.search).get('theme');
+        const t = q === 'dark' || q === 'light' ? q : localStorage.getItem('theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script><script>{function lastPages(text, base) {
+let all;
+try { all = JSON.parse(text); } catch { return []; }
+if (!all || typeof all !== 'object' || Array.isArray(all)) return [];
+return Object.entries(all)
+.filter(([course, p]) => ['start', 'ai', 'dsa'].includes(course) && typeof p?.to === 'string' && p.to.startsWith(base + '/') && !p.to.includes('//') && typeof p.name === 'string' && p.name)
+.map(([course, { to, name, step }]) => ({ course, to, name, step: typeof step === 'string' ? step : '' }))
+.reverse();
+}
+function openPage(text, base, { course, to, name, step }) {
+const before = lastPages(text, base).reverse().filter((p) => p.course !== course);
+return JSON.stringify(Object.fromEntries([...before, { course, to, name, step }].map(({ course: c, ...p }) => [c, p])));
+}
+
+const base = '/system-design';
+const kept = () => { try { return localStorage.getItem('sdv.last.v1'); } catch { return null; } };
+try { localStorage.setItem('sdv.last.v1', openPage(kept(), base, { ...{"course":"start","name":"Distributed systems papers","step":"who-is-right"}, to: location.pathname })); } catch { /* storage is blocked */ }
+}</script><style>:root{--word-card: min(21rem, 100vw - 2rem)}a.word,a.word:hover{color:inherit;text-decoration:underline dotted 1.5px var(--slate);text-underline-offset:.26em;cursor:help}a.word:hover,a.word[aria-expanded=true]{color:var(--ink);text-decoration-color:var(--ink)}.word-card[popover]{position:absolute;inset:auto;width:var(--word-card);margin:0;padding:1rem 1.2rem 1.1rem;border:1px solid var(--edge-hi);border-radius:var(--r-panel);background:var(--panel);color:var(--ink);font:400 1rem/1.5 var(--face)}.word-card b{display:block;font:560 1.125rem/1.35 var(--face);letter-spacing:-.018em}.word-card p{margin:.25rem 0 0;color:var(--ink-soft);text-wrap:pretty}.word-card .picture{color:var(--slate)}.word-card a{display:inline-block;margin-top:.6rem}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.DqY6v2Ak.css">
+<style>.crumbs[data-astro-cid-5qhezwrn]{display:flex;margin-bottom:.9rem;flex-wrap:wrap;gap:.1rem 1.2rem;font:480 .95rem/1.5 var(--face);color:var(--slate)}.crumbs[data-astro-cid-5qhezwrn] ol[data-astro-cid-5qhezwrn]{display:flex;flex-wrap:wrap;gap:0;margin:0;padding:0;list-style:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]{display:flex;margin:0;padding:0}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:not(:last-child):after{content:"›";align-self:center;margin:0 .55rem}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{color:var(--ink-soft);text-decoration:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:last-child a[data-astro-cid-5qhezwrn]{color:var(--ink)}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]:hover{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}@media(max-width:40rem){.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{display:inline-block;padding:.3rem 0}}
+.ways{table-layout:fixed;min-width:40rem}.ways :is(th,td){min-width:0;padding:1.1rem 1.6rem 1.2rem 0}.ways tr>:first-child{width:8.2rem;padding-right:1rem}.ways tbody th{color:var(--slate);font:400 1rem/1.5 var(--face)}.ways tbody td{color:var(--ink-soft);font:400 1rem/1.55 var(--face)}.ways tbody tr:first-child td{color:var(--ink)}.ways thead th{padding-bottom:1.3rem;vertical-align:top}.ways thead a{color:var(--ink);font:var(--title-w) 1.35rem/1.15 var(--face);letter-spacing:-.03em;text-decoration:none}.ways thead a:hover{text-decoration:underline;text-decoration-thickness:1px}@media(max-width:46rem){.ways{display:block;min-width:0}.ways thead{display:none}.ways :is(tbody,tr,th,td){display:block}.ways tr>:first-child{width:auto}.ways tbody tr{padding:1.3rem 0 1.2rem;border-top:1px solid var(--edge-hi)}.ways tbody :is(th,td){padding:0;border:0}.ways tbody th{padding-bottom:.2rem;color:var(--ink);font:var(--title-w) 1.25rem/1.25 var(--face);letter-spacing:-.025em}.ways tbody td{margin-top:.7rem}.ways td[data-way]:before{content:attr(data-way);display:block;color:var(--slate)}.ways tbody td:not([data-way]) a{display:block;padding:.35rem 0}}.ways small{display:block;margin-top:.4rem;color:var(--slate);font:400 1rem/1.4 var(--face)}p[data-astro-cid-sjh5edtt]{max-width:37rem;margin:.9rem 0 2rem;color:var(--ink-soft);font-size:1.125rem}
+.inshort{container-type:inline-size;display:grid;gap:1.2rem}.inshort h2{margin:0;font-size:1.3rem;line-height:1.2;letter-spacing:-.025em}.inshort p{margin:0}.is-what{max-width:41rem;margin-top:-.95rem!important;color:var(--ink);font-size:1.125rem;line-height:1.55;text-wrap:pretty}.is-drawing{display:grid;gap:1.5rem;position:relative;padding:1.3rem 1.4rem;border:1px solid var(--edge);border-radius:var(--r-panel);background:var(--map)}.is-drawing figure{display:grid;gap:.7rem;margin:0}.is-drawing figure+figure{padding-top:1.4rem;border-top:1px solid var(--edge)}.is-drawing figcaption{color:var(--ink-soft);font:560 1rem/1.3 var(--face);letter-spacing:-.015em}.is-drawing svg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--face)}.is-drawing svg.is-tall{display:none}.is-line{fill:none;stroke:var(--slate);stroke-width:1.5}.is-head{fill:var(--slate)}.is-drawing text{text-anchor:middle;fill:var(--ink);font-weight:560;letter-spacing:-.012em}.is-drawing .is-says{fill:var(--ink-soft);font-weight:480;letter-spacing:0;stroke:var(--map);stroke-width:6px;stroke-linejoin:round;paint-order:stroke}.is-body{fill:var(--panel);stroke:var(--edge-hi)}.is-sign{fill:none;stroke:var(--ink-soft);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.is-box[data-mark] .is-body{fill:var(--ink);stroke:var(--ink)}.is-box[data-mark] text{fill:var(--paper);font-weight:600}.is-box[data-mark] .is-sign{stroke:var(--paper)}.is-ring{fill:none;stroke:var(--line-cyan);stroke-width:2;opacity:0;transition:opacity .16s}.is-dot{opacity:0;fill:var(--dot-c);offset-rotate:0deg;filter:drop-shadow(0 0 calc(5px * var(--glow) * 2) var(--dot-c))}.is-dot[data-c="0"]{--dot-c: var(--line-cyan)}.is-dot[data-c="1"]{--dot-c: var(--line-violet)}.is-dot[data-c="2"]{--dot-c: var(--line-blue)}.is-below{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:1rem 2.6rem}.is-how{max-width:41rem;margin:0;padding:0;list-style:none;counter-reset:how;gap:0}.is-how li{counter-increment:how;display:grid;grid-template-columns:2.4rem minmax(0,1fr);align-items:baseline;margin:0;padding:.3rem 0;color:var(--ink);font-size:1rem;line-height:1.42;cursor:default}.is-how li:before{content:counter(how);display:grid;place-items:center;width:1.65rem;height:1.65rem;border:1px solid var(--edge-hi);border-radius:50%;color:var(--ink-soft);font:480 .88rem/1 var(--mono);transition:border-color .16s,color .16s}.is-how li:hover:before{border-color:var(--line-cyan);color:var(--ink)}.is-when{display:grid;align-content:start;gap:.8rem;margin:.3rem 0 0;font-size:1rem}.is-when dt{font-weight:560}.is-when dd{margin:.1rem 0 0;color:var(--ink-soft);line-height:1.5}.inshort:has(.is-how li:nth-child(1):hover) [data-steps~="1"] .is-ring,.inshort:has(.is-how li:nth-child(2):hover) [data-steps~="2"] .is-ring,.inshort:has(.is-how li:nth-child(3):hover) [data-steps~="3"] .is-ring,.inshort:has(.is-how li:nth-child(4):hover) [data-steps~="4"] .is-ring,.inshort:has(.is-how li:nth-child(5):hover) [data-steps~="5"] .is-ring{opacity:1}@media(prefers-reduced-motion:no-preference){.inshort[data-live] .is-dot{animation:is-go 1.15s cubic-bezier(.45,.05,.55,.95) var(--at) both}.inshort[data-live] .is-ring{animation-name:var(--rings);animation-duration:2.6s}.inshort[data-live] .is-how li:before{animation:is-now 2.6s var(--at)}}@keyframes is-go{0%{offset-distance:0%;opacity:0}8%,92%{opacity:1}to{offset-distance:100%;opacity:0}}@keyframes is-on{10%,88%{opacity:1}}@keyframes is-now{10%,88%{border-color:var(--line-cyan);background:var(--line-cyan);color:var(--on-line)}}@container (max-width: 36rem){.is-below{grid-template-columns:minmax(0,1fr)}.is-drawing{padding:1.1rem .7rem}.is-drawing svg.is-wide{display:none}.is-drawing svg.is-tall{display:block;max-width:25rem;margin-inline:auto}}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.K9liMedN.css">
+<link rel="stylesheet" href="/system-design/_astro/_slug_.C14TmcZF.css"><script type="module" src="/system-design/_astro/page.DzuP52XJ.js"></script></head> <body> <a class="skip" href="#main">Skip to the page</a> <header class="topbar"> <a class="home-mark" href="/system-design/" aria-label="Home"> <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 23h8L22 9h8" fill="none" stroke="currentColor" stroke-width="2.8"></path><circle cx="16" cy="16" r="4.4" fill="var(--paper)" stroke="currentColor" stroke-width="2.8"></circle></svg> <span>System Design</span> </a> <button class="bar-button for-lessons" id="rail-toggle" type="button" aria-expanded="false" aria-controls="rail">This step</button> <button class="bar-button for-menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="places">Menu</button> <div class="places" id="places"> <nav aria-label="Main"> <a href="/system-design/start" aria-current="true">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a> <details class="more"> <summary>Look up</summary> <div class="more-list"> <div> <p>Look something up</p> <a href="/system-design/concepts"><b>All lessons</b>System design lessons by area, with a filter</a><a href="/system-design/systems"><b>All systems</b>WhatsApp, UPI, Uber and the others, designed in full</a><a href="/system-design/problems"><b>Written designs</b>Design documents, one decision at a time</a><a href="/system-design/tech"><b>Tools</b>Postgres, Redis, Kafka: internals, limits, when to choose which</a><a href="/system-design/recipes"><b>Code recipes</b>Locks, idempotency, rate limits: code with its test</a><a href="/system-design/words"><b>Glossary</b>Every technical term in one sentence</a><a href="/system-design/map"><b>Concept map</b>What to read before a lesson you want to reach</a> </div><div> <p>Try something out</p> <a href="/system-design/visuals"><b>Simulations</b>Every simulation of the lessons on one page</a><a href="/system-design/lab"><b>System lab</b>Connect servers, caches and queues, and load them</a><a href="/system-design/ai/serve"><b>LLM serving simulator</b>Tune batching and memory while requests arrive</a><a href="/system-design/ai/chips"><b>Chip explorer</b>What a GPU can do for the model you choose</a><a href="/system-design/ai/models"><b>Model explorer</b>GPT-2, Llama, DeepSeek: every layer, drawn to scale</a><a href="/system-design/ai/code"><b>AI code gym</b>Write attention, Adam or BPE in Python, checked here</a><a href="/system-design/dsa/which"><b>Pattern practice</b>Read a problem, name the pattern that solves it</a> </div> </div> </details> </nav> </div> <button class="search-open" id="site-search-open" type="button" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <span>Search</span> <kbd>/</kbd> </button> <dialog class="search" id="site-search" aria-label="Search the whole site"> <div class="search-box"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <input type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="site-search-list" aria-label="What are you looking for?" placeholder="What are you looking for?"> <button type="button">Close</button> </div> <div class="search-list" id="site-search-list" role="listbox" aria-label="Pages"> <p class="search-none search-wait" aria-hidden="true">One moment. The list of pages is on its way.</p> </div> <p class="sr-only" role="status"></p> </dialog> <script>
+  {
+    const sheet = document.getElementById('site-search');
+    const input = sheet.querySelector('input');
+    const show = () => {
+      if (sheet.open) return;
+      sheet.showModal();
+      input.focus(); // in the same breath as the press, or a phone keeps its keyboard down
+      input.select();
+      sheet.dispatchEvent(new Event('opened'));
+    };
+    document.getElementById('site-search-open').addEventListener('click', show);
+    sheet.querySelector('button').addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); }); // the page behind it
+
+    const mac = /Mac/.test(navigator.platform);
+    addEventListener('keydown', (e) => {
+      const typing = e.target.closest?.('textarea, select, [contenteditable], input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"])');
+      // On a Mac, Ctrl K cuts to the end of the line in every text box, so there it is left alone.
+      const k = e.key.toLowerCase() === 'k' && !e.altKey && !e.shiftKey && (e.metaKey || (e.ctrlKey && !(mac && typing)));
+      if (!k && (e.key !== '/' || typing || e.metaKey || e.ctrlKey || e.altKey)) return;
+      e.preventDefault();
+      show();
+    });
+    // Some pages listen for letters on the whole window. What is typed in here is none of their business.
+    sheet.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || (e.ctrlKey && !mac))) { e.preventDefault(); sheet.close(); }
+    });
+  }
+</script> <script type="module" src="/system-design/_astro/Search.astro_astro_type_script_index_0_lang.Dbk7X3jN.js"></script> <button class="icon-button" id="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark"> <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"></path></svg> <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z"></path></svg> </button> </header> <div class="app" id="app"> <aside class="rail" id="rail"><nav class="rail-step" aria-label="The lessons of this step"><p><small>Every area in depth, step 20 of 45</small><a href="/system-design/start#who-is-right">Consensus and coordination services</a></p><ol><li><a href="/system-design/concepts/safety-vs-liveness">Safety and liveness</a></li><li><a href="/system-design/concepts/etcd-and-zookeeper">Using etcd and ZooKeeper</a></li><li class="rail-more">More on this</li><li><a href="/system-design/concepts/system-models-taxonomy">System models</a></li><li><a href="/system-design/concepts/paxos-and-why-raft-won">Paxos and why Raft won</a></li><li><a href="/system-design/concepts/zab-viewstamped-replication">Zab and Viewstamped Replication</a></li><li><a href="/system-design/concepts/byzantine-faults">Byzantine faults</a></li><li><a href="/system-design/concepts/barriers-and-semaphores">Barriers and semaphores</a></li><li><a href="/system-design/concepts/papers-worth-reading" aria-current="page">Distributed systems papers</a><ol class="rail-parts" data-parts-list><li><a href="#part-1"><span>1</span>The problem</a></li><li><a href="#part-2"><span>2</span>Try it</a></li><li><a href="#part-3"><span>3</span>The idea</a></li><li><a href="#part-4"><span>4</span>How it works</a></li><li><a href="#part-5"><span>5</span>The numbers</a></li><li><a href="#part-6"><span>6</span>When to use what</a></li><li><a href="#part-7"><span>7</span>In real life</a></li><li><a href="#part-8"><span>8</span>Do it yourself</a></li><li><a href="#part-9"><span>9</span>When it breaks</a></li><li><a href="#asked"><span></span>Interview questions</a></li></ol></li><li><a href="/system-design/systems/job-scheduler">Design it: job scheduler</a></li><li class="rail-on"><a href="/system-design/start#what-to-keep-near"><small>Next step</small>Caching strategies</a></li></ol></nav></aside> <div> <main id="main" tabindex="-1">  <div class="read-page"> <article class="read"> <header class="masthead"> <nav class="crumbs" aria-label="Where you are" data-astro-cid-5qhezwrn> <ol data-astro-cid-5qhezwrn><li data-astro-cid-5qhezwrn><a href="/system-design/start" data-astro-cid-5qhezwrn>System design</a></li><li data-astro-cid-5qhezwrn><a href="/system-design/start#deeper" data-astro-cid-5qhezwrn>Every area in depth</a></li><li data-astro-cid-5qhezwrn><a href="/system-design/start#who-is-right" data-astro-cid-5qhezwrn>Step 20: Consensus and coordination services</a></li></ol>  </nav>  <h1>Distributed systems papers</h1> <p class="surprise">Distributed systems papers: 32 to read, in order, with the idea and figure of each</p> <p class="why-now">  
+About 39 minutes, and it builds on <a href="/system-design/concepts/raft">Raft</a> and <a href="/system-design/concepts/consistency-models-lattice">Consistency models</a>.
+</p> </header> <section class="inshort" aria-labelledby="in-short"> <h2 id="in-short">In short</h2> <p class="is-what">A systems paper is an argument: one question, one idea, and measurements that support it. Read for these three, in passes, and it gives you in half an hour what no manual has: the reason for a design, and the conditions under which it is right.</p> <div class="is-drawing"> <figure role="img" aria-label="The question (answered by), then The idea (shown by), then One figure, One number (checked against), then What changed since">  <svg class="is-wide" viewBox="-6 -6 752 159" aria-hidden="true">  <path class="is-line" d="M103.3 73.3L186.6 73.3"></path> <path class="is-head" d="M193.6 73.3l-7 -4.5v9z"></path> <path class="is-line" d="M287.9 73.3L340.1 73.3C357.1 73.3 357.1 33.1 374.1 33.1L377.1 33.1M287.9 73.3L340.1 73.3C357.1 73.3 357.1 113.4 374.1 113.4L377.1 113.4"></path> <path class="is-head" d="M384.1 33.1l-7 -4.5v9z"></path><path class="is-head" d="M384.1 113.4l-7 -4.5v9z"></path> <path class="is-line" d="M481.4 33.1L484.4 33.1C501.4 33.1 501.4 73.3 518.4 73.3L584.7 73.3M481.4 113.4L484.4 113.4C501.4 113.4 501.4 73.3 518.4 73.3L584.7 73.3"></path> <path class="is-head" d="M591.7 73.3l-7 -4.5v9z"></path> <circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M103.3 73.3L186.6 73.3'); --at: 0.30s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M287.9 73.3L340.1 73.3C357.1 73.3 357.1 33.1 374.1 33.1L377.1 33.1'); --at: 1.57s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M481.4 33.1L484.4 33.1C501.4 33.1 501.4 73.3 518.4 73.3L584.7 73.3'); --at: 2.84s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M103.3 73.3L186.6 73.3'); --at: 2.00s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M287.9 73.3L340.1 73.3C357.1 73.3 357.1 113.4 374.1 113.4L377.1 113.4'); --at: 3.27s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M481.4 113.4L484.4 113.4C501.4 113.4 501.4 73.3 518.4 73.3L584.7 73.3'); --at: 4.54s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M103.3 73.3L186.6 73.3'); --at: 3.70s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M287.9 73.3L340.1 73.3C357.1 73.3 357.1 33.1 374.1 33.1L377.1 33.1'); --at: 4.97s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M481.4 33.1L484.4 33.1C501.4 33.1 501.4 73.3 518.4 73.3L584.7 73.3'); --at: 6.24s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M103.3 73.3L186.6 73.3'); --at: 5.40s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M287.9 73.3L340.1 73.3C357.1 73.3 357.1 113.4 374.1 113.4L377.1 113.4'); --at: 6.67s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M481.4 113.4L484.4 113.4C501.4 113.4 501.4 73.3 518.4 73.3L584.7 73.3'); --at: 7.94s"></circle> <text class="is-says" font-size="14"><tspan x="145.4" y="47.2">answered</tspan><tspan x="145.4" y="64.3">by</tspan></text><text class="is-says" font-size="14"><tspan x="315.5" y="47.2">shown</tspan><tspan x="315.5" y="64.3">by</tspan></text><text class="is-says" font-size="14"><tspan x="552.6" y="47.2">checked</tspan><tspan x="552.6" y="64.3">against</tspan></text> <g class="is-box" data-steps="1"> <rect class="is-ring" x="-4" y="36.129999999999995" width="111.3" height="74.25999999999999" rx="13" style="animation-delay: 0.0s; --rings: is-on"></rect> <rect class="is-body" x="0" y="40.129999999999995" width="103.3" height="66.25999999999999" rx="9"></rect>  <text font-size="16.50"><tspan x="51.7" y="68.8">The</tspan><tspan x="51.7" y="88.9">question</tspan></text> </g><g class="is-box" data-mark>  <rect class="is-body" x="194.56666666666666" y="39.25999999999999" width="93.3" height="68" rx="9"></rect>  <text font-size="16.50"><tspan x="241.2" y="78.9">The idea</tspan></text> </g><g class="is-box" data-steps="2 3 4"> <rect class="is-ring" x="381.1333333333333" y="-4" width="104.3" height="74.25999999999999" rx="13" style="animation-delay: 2.6s, 5.2s, 7.8s; --rings: is-on, is-on, is-on"></rect> <rect class="is-body" x="385.1333333333333" y="0" width="96.3" height="66.25999999999999" rx="9"></rect>  <text font-size="16.50"><tspan x="433.3" y="28.7">One</tspan><tspan x="433.3" y="48.8">figure</tspan></text> </g><g class="is-box" data-steps="2 3 4"> <rect class="is-ring" x="381.1333333333333" y="76.25999999999999" width="104.3" height="74.25999999999999" rx="13" style="animation-delay: 2.6s, 5.2s, 7.8s; --rings: is-on, is-on, is-on"></rect> <rect class="is-body" x="385.1333333333333" y="80.25999999999999" width="96.3" height="66.25999999999999" rx="9"></rect>  <text font-size="16.50"><tspan x="433.3" y="108.9">One</tspan><tspan x="433.3" y="129.0">number</tspan></text> </g><g class="is-box" data-steps="5"> <rect class="is-ring" x="588.7" y="36.129999999999995" width="155.3" height="74.25999999999999" rx="13" style="animation-delay: 10.4s; --rings: is-on"></rect> <rect class="is-body" x="592.7" y="40.129999999999995" width="147.3" height="66.25999999999999" rx="9"></rect>  <text font-size="16.50"><tspan x="666.4" y="68.8">What changed</tspan><tspan x="666.4" y="88.9">since</tspan></text> </g> </svg><svg class="is-tall" viewBox="-6 -6 342 428" aria-hidden="true">  <path class="is-line" d="M165 48L165 98"></path> <path class="is-head" d="M165 105l-4.5 -7h9z"></path> <path class="is-line" d="M165 164L165 197C165 214 80.5 214 80.5 231L80.5 234M165 164L165 197C165 214 249.5 214 249.5 231L249.5 234"></path> <path class="is-head" d="M80.5 241l-4.5 -7h9z"></path><path class="is-head" d="M249.5 241l-4.5 -7h9z"></path> <path class="is-line" d="M80.5 290L80.5 293C80.5 310 165 310 165 327L165 360M249.5 290L249.5 293C249.5 310 165 310 165 327L165 360"></path> <path class="is-head" d="M165 367l-4.5 -7h9z"></path> <circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 48L165 98'); --at: 0.30s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 164L165 197C165 214 80.5 214 80.5 231L80.5 234'); --at: 1.57s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M80.5 290L80.5 293C80.5 310 165 310 165 327L165 360'); --at: 2.84s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M165 48L165 98'); --at: 2.00s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M165 164L165 197C165 214 249.5 214 249.5 231L249.5 234'); --at: 3.27s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M249.5 290L249.5 293C249.5 310 165 310 165 327L165 360'); --at: 4.54s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M165 48L165 98'); --at: 3.70s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M165 164L165 197C165 214 80.5 214 80.5 231L80.5 234'); --at: 4.97s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M80.5 290L80.5 293C80.5 310 165 310 165 327L165 360'); --at: 6.24s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 48L165 98'); --at: 5.40s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 164L165 197C165 214 249.5 214 249.5 231L249.5 234'); --at: 6.67s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M249.5 290L249.5 293C249.5 310 165 310 165 327L165 360'); --at: 7.94s"></circle> <text class="is-says" font-size="14"><tspan x="165" y="78.3">answered by</tspan></text><text class="is-says" font-size="14"><tspan x="165" y="190.8">shown by</tspan></text><text class="is-says" font-size="14"><tspan x="165" y="348.8">checked against</tspan></text> <g class="is-box" data-steps="1"> <rect class="is-ring" x="46" y="-4" width="238" height="56" rx="13" style="animation-delay: 0.0s; --rings: is-on"></rect> <rect class="is-body" x="50" y="0" width="230" height="48" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="29.3">The question</tspan></text> </g><g class="is-box" data-mark>  <rect class="is-body" x="50" y="106" width="230" height="58" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="140.3">The idea</tspan></text> </g><g class="is-box" data-steps="2 3 4"> <rect class="is-ring" x="-4" y="238" width="169" height="56" rx="13" style="animation-delay: 2.6s, 5.2s, 7.8s; --rings: is-on, is-on, is-on"></rect> <rect class="is-body" x="0" y="242" width="161" height="48" rx="9"></rect>  <text font-size="15.50"><tspan x="80.5" y="271.3">One figure</tspan></text> </g><g class="is-box" data-steps="2 3 4"> <rect class="is-ring" x="165" y="238" width="169" height="56" rx="13" style="animation-delay: 2.6s, 5.2s, 7.8s; --rings: is-on, is-on, is-on"></rect> <rect class="is-body" x="169" y="242" width="161" height="48" rx="9"></rect>  <text font-size="15.50"><tspan x="249.5" y="271.3">One number</tspan></text> </g><g class="is-box" data-steps="5"> <rect class="is-ring" x="46" y="364" width="238" height="56" rx="13" style="animation-delay: 10.4s; --rings: is-on"></rect> <rect class="is-body" x="50" y="368" width="230" height="48" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="397.3">What changed since</tspan></text> </g> </svg> </figure> </div> <div class="is-below"> <ol class="is-how"><li style="--at: 0.0s"><span>Choose a paper for a question that you have now, and look up what it builds on.</span></li><li style="--at: 2.6s"><span>Skim title, abstract, headings, figures and conclusion for five minutes. Then decide to go on or to stop.</span></li><li style="--at: 5.2s"><span>Follow the main mechanism for fifteen minutes, with a pencil. Skip proofs and related work.</span></li><li style="--at: 7.8s"><span>Check one number in the evaluation: what was compared, and with which load.</span></li><li style="--at: 10.4s"><span>Write a note of six lines, and look up what has changed since.</span></li></ol> <dl class="is-when"> <div><dt>Use it when</dt><dd>You must choose, defend or repair a design, and want its reason and its limits at first hand.</dd></div> <div><dt>Leave it when</dt><dd>You need a setting, a limit or an API of today. The manual has it, and the paper is out of date.</dd></div> </dl> </div> </section>  <section class="part" id="part-1"><div class="slot"><span class="n">1</span><h2>The problem</h2><span class="said">Starting with the original Paxos paper</span></div><div class="lesson part-body">
+<p>You want to understand <a class="word" href="/system-design/words#consensus" aria-describedby="w-consensus">consensus</a>, and every list says: read <em>The Part-Time Parliament</em>, the paper that introduced <a class="word" href="/system-design/words#paxos" aria-describedby="w-paxos">Paxos</a>. It is told as the lost history of a parliament on a Greek
+island, and you have to find out yourself which part of it is your <a class="word" href="/system-design/words#cluster" aria-describedby="w-cluster">cluster</a>. You close it on page five of 37, and with it the plan to read papers.</p>
+<p>You are in good company. The authors of <a class="word" href="/system-design/words#raft" aria-describedby="w-raft">Raft</a> wrote that they needed simpler explanations and a design of their own before they could follow it, and that this took them almost a year. Lamport submitted the paper in 1990. The referees wanted the Greek story out. It was printed in 1998.</p>
+<p class="crux"><strong>It was the wrong paper to begin with, and page one was the wrong place to begin.</strong> Both can be repaired: with an order, and with a way to read.</p>
+</div></section><section class="part" id="part-2"><div class="slot"><span class="n">2</span><h2>Try it</h2><span class="said">Reading by year, or backwards from a goal</span></div><div class="lesson part-body">
+<p>The obvious plan is history: start in 1978 and go on until you arrive. An engineer who wants to know how FoundationDB works, a database that keeps strict <a class="word" href="/system-design/words#transaction" aria-describedby="w-transaction">transactions</a> over many machines, then has 25 papers in front of it on our map. Green papers are those that yours builds on, directly or through another. Orange ones are older and not needed for it.</p>
+<figure class="rig breakout"> <papers-worth-reading-rig><div class="panel st-panel"><svg class="st" viewBox="0 0 678 284" role="img" aria-label="A map of 32 papers by year. The way to FoundationDB has 26 papers and takes 13 hours."><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="38" y="12.4" font-size="12.5">before 2000</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="124" y="12.4" font-size="12.5">2002–04</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="210" y="12.4" font-size="12.5">2006–07</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="296" y="12.4" font-size="12.5">2010–11</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="382" y="12.4" font-size="12.5">2012–13</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="468" y="12.4" font-size="12.5">2014–15</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="554" y="12.4" font-size="12.5">2017–21</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="640" y="12.4" font-size="12.5">2022–25</text><path fill="none" stroke="var(--edge-hi)" stroke-width="1.5" stroke-linecap="round" d="M124 112L 124 136M120.9 130.4L124 136L127.1 130.4"></path><path fill="none" stroke="var(--edge-hi)" stroke-width="1.5" stroke-linecap="round" d="M162 97L 170 125M165.5 120.4L170 125L171.4 118.8"></path><path fill="none" stroke="var(--edge-hi)" stroke-width="1.5" stroke-linecap="round" d="M124 112L 124 192M120.9 186.4L124 192L127.1 186.4"></path><path fill="none" stroke="var(--edge-hi)" stroke-width="1.5" stroke-linecap="round" d="M248 125L 256 125M250.4 128.1L256 125L250.4 121.9"></path><path fill="none" stroke="var(--edge-hi)" stroke-width="1.5" stroke-linecap="round" d="M162 153L 256 125M251.5 129.5L256 125L249.7 123.7"></path><path fill="none" stroke="var(--edge-hi)" stroke-width="1.5" stroke-linecap="round" d="M248 125L 342 97M337.5 101.5L342 97L335.7 95.7"></path><path fill="none" stroke="var(--edge-hi)" stroke-width="1.5" stroke-linecap="round" d="M76 181L 342 97M337.6 101.6L342 97L335.7 95.8"></path><path fill="none" stroke="var(--edge-hi)" stroke-width="1.5" stroke-linecap="round" d="M420 209L 514 41M513.9 47.4L514 41L508.6 44.4"></path><path fill="none" stroke="var(--edge-hi)" stroke-width="1.5" stroke-linecap="round" d="M162 209L 514 41M510.3 46.2L514 41L507.6 40.7"></path><path fill="none" stroke="var(--edge-hi)" stroke-width="1.5" stroke-linecap="round" d="M334 125L 514 209M507.6 209.4L514 209L510.2 203.8"></path><path fill="none" stroke="var(--edge-hi)" stroke-width="1.5" stroke-linecap="round" d="M420 97L 514 209M508 206.7L514 209L512.7 202.7"></path><path fill="none" stroke="var(--edge-hi)" stroke-width="1.5" stroke-linecap="round" d="M554 56L 554 192M550.9 186.4L554 192L557.1 186.4"></path><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="344" y="194" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="382" y="213.3" font-size="12">Tail</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="0" y="110" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="38" y="129.3" font-size="12">Ends</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="86" y="82" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="124" y="101.3" font-size="12">GFS</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="86" y="138" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="124" y="157.3" font-size="12">MapReduce</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="172" y="110" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="210" y="129.3" font-size="12">Bigtable</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="86" y="194" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="124" y="213.3" font-size="12">Chain</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="0" y="54" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="38" y="73.3" font-size="12">Clocks</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="0" y="166" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="38" y="185.3" font-size="12">Linear.</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="430" y="54" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="468" y="73.3" font-size="12">Raft</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="258" y="54" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="296" y="73.3" font-size="12">ZooKeeper</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="516" y="138" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="554" y="157.3" font-size="12">Delos</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="86" y="26" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="124" y="45.3" font-size="12">SWIM</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="172" y="166" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="210" y="185.3" font-size="12">Dynamo</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="516" y="82" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="554" y="101.3" font-size="12">CRDTs</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="258" y="110" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="296" y="129.3" font-size="12">Percolator</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="344" y="82" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="382" y="101.3" font-size="12">Spanner</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="344" y="138" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="382" y="157.3" font-size="12">Calvin</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="430" y="110" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="468" y="129.3" font-size="12">Avoidance</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--teal)" x="516" y="26" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="554" y="45.3" font-size="12">Aurora</text><rect fill="var(--panel)" stroke="var(--edge)" x="602" y="26" width="76" height="30" rx="7"></rect><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="640" y="45.3" font-size="12">DynamoDB</text><rect fill="color-mix(in oklab, var(--teal) 16%, var(--panel))" stroke="var(--ink)" stroke-width="2" x="516" y="194" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="554" y="213.3" font-size="12">Foundation</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="258" y="166" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="296" y="185.3" font-size="12">Dapper</text><rect fill="var(--panel)" stroke="var(--edge)" x="602" y="82" width="76" height="30" rx="7"></rect><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="640" y="101.3" font-size="12">Metastab.</text><rect fill="var(--panel)" stroke="var(--edge)" x="516" y="250" width="76" height="30" rx="7"></rect><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="554" y="269.3" font-size="12">ShardStore</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="258" y="222" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="296" y="241.3" font-size="12">Kafka</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="430" y="166" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="468" y="185.3" font-size="12">Dataflow</text><rect fill="var(--panel)" stroke="var(--edge)" x="602" y="138" width="76" height="30" rx="7"></rect><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="640" y="157.3" font-size="12">Orca</text><rect fill="var(--panel)" stroke="var(--edge)" x="602" y="194" width="76" height="30" rx="7"></rect><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="640" y="213.3" font-size="12">vLLM</text><rect fill="var(--panel)" stroke="var(--edge)" x="602" y="250" width="76" height="30" rx="7"></rect><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="640" y="269.3" font-size="12">Mooncake</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="0" y="222" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="38" y="241.3" font-size="12">PBFT</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="86" y="250" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="124" y="269.3" font-size="12">SUNDR</text><rect fill="color-mix(in oklab, var(--amber) 16%, var(--panel))" stroke="var(--amber)" x="430" y="222" width="76" height="30" rx="7"></rect><text fill="var(--ink)" font-weight="560" text-anchor="middle" x="468" y="241.3" font-size="12">FaRM</text></svg><div class="controls"><label data-c="goal"><span>I want to understand</span><select><option value="tail">Tail at Scale, 2013</option><option value="ends">End-to-end, 1984</option><option value="gfs">GFS, 2003</option><option value="mapreduce">MapReduce, 2004</option><option value="bigtable">Bigtable, 2006</option><option value="chain">Chain, 2004</option><option value="clocks">Clocks, 1978</option><option value="linear">Linearizability, 1990</option><option value="raft">Raft, 2014</option><option value="zookeeper">ZooKeeper, 2010</option><option value="delos">Delos, 2020</option><option value="swim">SWIM, 2002</option><option value="dynamo">Dynamo, 2007</option><option value="crdts">CRDTs, 2018</option><option value="percolator">Percolator, 2010</option><option value="spanner">Spanner, 2012</option><option value="calvin">Calvin, 2012</option><option value="avoid">Avoidance, 2014</option><option value="aurora">Aurora, 2017</option><option value="dynamodb">DynamoDB, 2022</option><option value="foundationdb" selected>FoundationDB, 2021</option><option value="dapper">Dapper, 2010</option><option value="metastable">Metastable, 2022</option><option value="shardstore">ShardStore, 2021</option><option value="kafka">Kafka, 2011</option><option value="dataflow">Dataflow, 2015</option><option value="orca">Orca, 2022</option><option value="vllm">vLLM, 2023</option><option value="mooncake">Mooncake, 2025</option><option value="pbft">PBFT, 1999</option><option value="sundr">SUNDR, 2004</option><option value="farm">FaRM, 2015</option></select></label><div class="toggles" role="group" data-c="look"><button type="button" data-v="before" aria-pressed="true">What to read first</button><button type="button" data-v="after" aria-pressed="false">What came out of it</button></div><div class="toggles" role="group" data-c="way"><button type="button" data-v="old" aria-pressed="true">Everything older</button><button type="button" data-v="need" aria-pressed="false">All it builds on</button><button type="button" data-v="near" aria-pressed="false">One step back</button></div><button type="button" data-c="next">Read the first one</button></div><div class="readouts"><div class="ro"><span class="k">To read</span><span class="v">26</span></div><div class="ro" data-level="warn"><span class="k">At 30 minutes each</span><span class="v">13 hours</span></div><div class="ro" data-level="warn"><span class="k">It does not build on</span><span class="v">16</span></div><div class="ro" data-level="ok"><span class="k">Left out</span><span class="v">0</span></div></div><p class="verdict">Year by year you read <b>26</b> papers in <b>13 hours</b>. Of those before FoundationDB, only the 9 green ones lead there. Press <b>All it builds on</b>.</p></div></papers-worth-reading-rig> <figcaption>Choose under <b>I want to understand</b> what you need at work. <b>Everything older</b> is reading by year. <b>All it builds on</b> follows the arrows back from your paper. <b>One step back</b> trusts that you know the rest. Then press <b>Read the first one</b>, and go on: under the picture stands what each paper takes from the one before.</figcaption> </figure>
+<p>By year it is 26 papers and 13 hours, FoundationDB included. Only nine of the 25 before it lead there. Read just those, and it is ten papers in five hours. If you know the ideas behind it from the lessons here, take one step back: <em>Percolator</em>, <em>Spanner</em> and <em>Aurora</em>, and two hours in
+all.</p>
+<p><strong>What an arrow means.</strong> The later paper has the earlier one in its list of references, which we checked, and it uses the idea or answers it. Most papers cite far more than we draw, so the choice of what counts is ours. No arrow does not mean “not related”.</p>
+</div></section><section class="part" id="part-3"><div class="slot"><span class="n">3</span><h2>The idea</h2><span class="said">A paper is a question, an idea and evidence</span></div><div class="lesson part-body">
+<p>A paper is one argument in a fixed form: <em>here is a question, the known answers fail for this reason, here is one idea, and here are measurements that it works.</em> Sections stand in the order in which the authors
+must defend themselves, and not in the order in which you understand.</p>
+<p>So read it like a pull request from a stranger. You look at the description, then at the one file that matters, then at the tests. Only if you are about to merge it do you read every line.</p>
+<div class="keep"><p><strong>Look for three things: the question, the one idea, and the figure or number that carries it. When you have them, you may stop.</strong></p></div>
+</div></section><section class="part" id="part-4"><div class="slot"><span class="n">4</span><h2>How it works</h2><span class="said">How to read a paper in 30 minutes</span></div><div class="lesson part-body">
+<p>Every systems paper has the same skeleton, and each part of it has a place where you find it.</p>
+<figure class="dgm dgm-concept"> <div class="dgm-frame"> <svg viewBox="-3 -6 642 203" style="--w: 642" role="img" aria-label="Read the arrows as sentences. The amber box is what you came for, and the two on the right decide whether you may use it."> <defs> <marker id="dgqoldideafigcla-plain" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-plain"></path> </marker><marker id="dgqoldideafigcla-ok" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-ok"></path> </marker><marker id="dgqoldideafigcla-warn" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-warn"></path> </marker><marker id="dgqoldideafigcla-bad" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" orient="auto"> <path d="M 0 0 L 12 6 L 0 12 z" class="dgm-head dgm-bad"></path> </marker> </defs> <path d="M 126 30.5 L 126 15.5 L 135 6.5 L 265 6.5 L 274 15.5 L 274 16.5" class="dgm-edge dgm-plain" marker-end="url(#dgqoldideafigcla-plain)"></path><path d="M 82 142.5 L 82 95.5" class="dgm-edge dgm-plain" marker-end="url(#dgqoldideafigcla-plain)"></path><path d="M 318 142.5 L 318 95.5" class="dgm-edge dgm-plain" marker-end="url(#dgqoldideafigcla-plain)"></path><path d="M 362 30.5 L 362 15.5 L 371 6.5 L 501 6.5 L 510 15.5 L 510 16.5" class="dgm-edge dgm-plain" marker-end="url(#dgqoldideafigcla-plain)"></path><path d="M 554 142.5 L 554 95.5" class="dgm-edge dgm-plain" marker-end="url(#dgqoldideafigcla-plain)"></path> <a class="dgm-node dgm-plain"> <rect x="0" y="30.5" width="164" height="51" rx="12"></rect> <text x="82" y="53"> <tspan x="82" dy="0">Question</tspan> </text> <text class="dgm-note" x="82" y="68">abstract, section 1</text> </a><a class="dgm-node dgm-plain"> <rect x="0" y="142.5" width="164" height="51" rx="12"></rect> <text x="82" y="165"> <tspan x="82" dy="0">Known answers</tspan> </text> <text class="dgm-note" x="82" y="180">section 1, related work</text> </a><a class="dgm-node dgm-plain dgm-key"> <rect x="236" y="30.5" width="164" height="51" rx="12"></rect> <text x="318" y="53"> <tspan x="318" dy="0">One idea</tspan> </text> <text class="dgm-note" x="318" y="68">the design section</text> </a><a class="dgm-node dgm-plain"> <rect x="236" y="142.5" width="164" height="51" rx="12"></rect> <text x="318" y="165"> <tspan x="318" dy="0">Key figure</tspan> </text> <text class="dgm-note" x="318" y="180">often figure 1 or 2</text> </a><a class="dgm-node dgm-plain"> <rect x="472" y="30.5" width="164" height="51" rx="12"></rect> <text x="554" y="53"> <tspan x="554" dy="0">Claim with a number</tspan> </text> <text class="dgm-note" x="554" y="68">abstract, evaluation</text> </a><a class="dgm-node dgm-plain"> <rect x="472" y="142.5" width="164" height="51" rx="12"></rect> <text x="554" y="165"> <tspan x="554" dy="0">Assumptions</tspan> </text> <text class="dgm-note" x="554" y="180">system model, set-up</text> </a>  <g class="dgm-elabel"> <rect x="151.81875" y="-2.5" width="96.36250000000001" height="18"></rect> <text x="200" y="11">is answered by</text> </g><g class="dgm-elabel"> <rect x="44.55" y="110" width="74.9" height="18"></rect> <text x="82" y="123.5">leave open</text> </g><g class="dgm-elabel"> <rect x="294" y="110" width="48" height="18"></rect> <text x="318" y="123.5">shows</text> </g><g class="dgm-elabel"> <rect x="407.2375" y="-2.5" width="57.525000000000006" height="18"></rect> <text x="436" y="11">leads to</text> </g><g class="dgm-elabel"> <rect x="535.05625" y="110" width="37.8875" height="18"></rect> <text x="554" y="123.5">limit</text> </g> </svg> </div> <figcaption>Read the arrows as sentences. The amber box is what you came for, and the two on the right decide whether you may use it.</figcaption>  <details class="dgm-alt"> <summary>Read this diagram as sentences</summary> <ul> <li> <b>Question</b> is answered by <b>One idea</b> </li><li> <b>Known answers</b> leave open <b>Question</b> </li><li> <b>Key figure</b> shows <b>One idea</b> </li><li> <b>One idea</b> leads to <b>Claim with a number</b> </li><li> <b>Assumptions</b> limit <b>Claim with a number</b> </li> </ul> </details> </figure>
+<p>The passes come from a two-page paper that is worth reading before all others, S. Keshav’s <em>How to Read a Paper</em>. Its three passes take five to ten minutes, up to an hour, and an hour or two more, or many for a beginner. An engineer who has to decide something, and does not have to review the
+work, can stop much earlier. This is the version for half an hour:</p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Minutes</th><th>What you read</th><th>What you must be able to say afterwards</th><th>When to stop</th></tr></thead><tbody><tr><td><strong>0 to 5</strong></td><td>title, abstract, last paragraph of the introduction, all headings, all figures with their captions, conclusion</td><td>what kind of paper it is, its question, its claim</td><td>it answers another question than yours</td></tr><tr><td><strong>5 to 20</strong></td><td>the design section, up to the point where the normal case is clear. Draw the main figure yourself</td><td>the idea in two sentences, and one request walked through it</td><td>you cannot draw it after 15 minutes. Then a paper before it is missing: look at the map</td></tr><tr><td><strong>20 to 25</strong></td><td>the set-up of the evaluation, and <em>one</em> table or graph</td><td>compared with what, under which load, and how much better</td><td>never. This is the part that people skip</td></tr><tr><td><strong>25 to 30</strong></td><td>nothing. You write</td><td>the note of six lines</td><td></td></tr></tbody></table></div>
+<p><strong>What to skip the first time:</strong> proofs, related work, optimisations, and the second half of the evaluation. Mark a place that you do not understand and go on. Often the next figure explains it.</p>
+<p><strong>The note has six lines.</strong> <em>Question. Idea. Figure</em> (with its number, so that you find it again). <em>One number</em>, with its load. <em>Price</em>: what they gave up. <em>Since then</em>: who has changed or refuted it. The last line is not in the paper. Look for newer papers that cite this one, and at the manual of a product that uses the idea.</p>
+<p><strong>The second reading is a different kind of work.</strong> Take it only for a paper that you build on. Now you ask of each choice: what if they had not done it? The strongest form is to rebuild the core in 50 lines and to see whether the paper’s numbers come out.
+Part 8 does that with Raft.</p>
+<p>What do these numbers look like when somebody checks them?</p>
+</div></section><section class="part" id="part-5"><div class="slot"><span class="n">5</span><h2>The numbers</h2><span class="said">Reading time, and how to check a benchmark</span></div><div class="lesson part-body">
+<p><strong>The whole list is 32 papers, so 16 hours at half an hour each.</strong> One a week is most of a year. The first eight of the list in part 7 are four hours, and later papers stand on seven of them.</p>
+<p><strong>Four checks take a minute each</strong>, and they change what you would write into a design document.</p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>The paper says</th><th>The sum</th><th>What you learn</th></tr></thead><tbody><tr><td><em>Tail at Scale</em>: ask 100 <a class="word" href="/system-design/words#server" aria-describedby="w-server">servers</a>, each slow for 1 request in 100, and 63% of users wait</td><td>1 − 0.99¹⁰⁰ = 0.634</td><td>The claim is plain probability and holds for you too. With 2,000 servers and 1 in 10,000 it is still 18%</td></tr><tr><td><em><a class="word" href="/system-design/words#mapreduce" aria-describedby="w-mapreduce">MapReduce</a></em>: 44% longer without backup tasks</td><td>1,283 s ÷ 891 s = 1.44</td><td>Correct, for one sort with 1,700 machines. The last five tasks alone took 300 seconds more. With 20 tasks you will hardly see it</td></tr><tr><td><em>Dynamo</em>: 99.94% of reads saw one version, 0.00057% two, 0.00047% three, 0.00009% four</td><td>the four add up to 99.941%, not to 100%</td><td>0.06% are missing, so a digit or a unit is wrong in print. Quote the 99.94%, and leave the small ones alone</td></tr><tr><td><em>PBFT</em>: 3% slower than NFS, 26% slower than itself without copies</td><td>1.26 ÷ 1.03 = 1.22</td><td>The NFS they compared with was itself 22% slower than their bare server. The 3% belongs to a baseline that writes to disk</td></tr></tbody></table></div>
+<p><strong>So a percentage in an abstract is half a sentence.</strong> The other half is the baseline. In three of the five phases of the PBFT test, 21 to 40% of the operations must be safe before the answer. NFS makes them safe on disk, and their system by copying, which was faster. If your service already copies in memory, that gain is not there for you.</p>
+<p><strong>Also look at the year of the hardware.</strong> The machines in the MapReduce paper had 4 GB of memory and a network of 1 gigabit. An argument of the form “the network is the narrow place” has to be done again with your numbers (<a class="lesson-name" href="/system-design/concepts/latency-numbers">Latency numbers</a>). An argument of the form “with 100 servers somebody
+is always slow” does not.</p>
+</div></section><section class="part" id="part-6"><div class="slot"><span class="n">6</span><h2>When to use what</h2><span class="said">Paper, manual, blog or incident report</span></div><div class="lesson part-body">
+<p>Each kind of source is good for one kind of question, and bad for another.</p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Source</th><th>Ask it</th><th>Do not ask it</th><th>How it ages</th></tr></thead><tbody><tr><td><strong>Paper</strong></td><td>Why is it built like this? Under which assumptions? What did they try before?</td><td>which limits and defaults hold today</td><td>the idea hardly, the numbers within a few years</td></tr><tr><td><strong>Manual</strong></td><td>What does it promise, and with which setting?</td><td>why, and what it is bad at</td><td>with each version</td></tr><tr><td><strong>Company’s blog</strong></td><td>How did it go with our kind of load?</td><td>whether it was the best choice. Nobody writes that it was not</td><td>in a year or two</td></tr><tr><td><strong>Incident report</strong></td><td>How does it fail?</td><td>how often</td><td>hardly</td></tr><tr><td><strong>Test report, such as Jepsen’s</strong></td><td>Does it keep its promise in a network cut?</td><td>speed</td><td>with the version it tested</td></tr><tr><td><strong>Book or lesson</strong></td><td>How do the ideas fit together?</td><td>the newest thing</td><td>slowly</td></tr></tbody></table></div>
+<p><strong>Which paper, for which work?</strong> Begin with the row that you have on the table this month.</p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>You are building</th><th>Read, in this order</th><th>And you may leave</th></tr></thead><tbody><tr><td>a page or a payslip that asks 40 services</td><td>Tail at Scale, Dapper, <a class="word" href="/system-design/words#metastable-failure" aria-describedby="w-metastable-failure">Metastable</a></td><td>all of consensus</td></tr><tr><td>something with “exactly once” in the requirements, such as salary payments</td><td>End-to-end, then Raft’s section 8 on <a class="word" href="/system-design/words#client" aria-describedby="w-client">client</a> ids</td><td>Spanner</td></tr><tr><td>an app that works offline</td><td>Clocks, Dynamo, <a class="word" href="/system-design/words#crdt" aria-describedby="w-crdt">CRDTs</a>, Avoidance</td><td>PBFT</td></tr><tr><td>a choice between <a class="word" href="/system-design/words#postgres" aria-describedby="w-postgres">PostgreSQL</a> and a distributed database</td><td>Bigtable, Spanner, Aurora, FoundationDB</td><td>Orca</td></tr><tr><td>events between teams</td><td><a class="word" href="/system-design/words#kafka" aria-describedby="w-kafka">Kafka</a>, Dataflow</td><td>Chain</td></tr><tr><td>your own model <a class="word" href="/system-design/words#server" aria-describedby="w-server">servers</a></td><td>Orca, <a class="word" href="/system-design/words#vllm" aria-describedby="w-vllm">vLLM</a>, Mooncake</td><td>everything older</td></tr><tr><td>an interview for a senior role in three weeks</td><td>Tail at Scale, GFS, Dynamo, Raft, Spanner, Kafka</td><td>the rest</td></tr></tbody></table></div>
+<p><strong>The danger is not the time.</strong> A paper is written to convince, by people who built the thing. After a good one you want to build it. The cure is the line <em>Price</em> in your note, and one look at what the authors do today.</p>
+<p><strong>Back to the engineer of part 1.</strong> Then: five of 37 pages of the hardest paper, and nothing to show for it. Now, for the same goal: <em>Clocks</em>, <em><a class="word" href="/system-design/words#linearizable" aria-describedby="w-linearizable">Linearizability</a></em>, <em>Raft</em>, 30 minutes each. After 90 minutes they can say why the terms of Raft are a clock, what clients are promised, and why the
+<a class="word" href="/system-design/words#timeout" aria-describedby="w-timeout">timeouts</a> are random. <em>The Part-Time Parliament</em> can come then, or never.</p>
+</div></section><section class="part" id="part-7"><div class="slot"><span class="n">7</span><h2>In real life</h2><span class="said">32 papers in reading order</span></div><div class="lesson part-body">
+<p>No paper stands here before one that it builds on. Under each are the figure to look at, what has changed or what to mind, and <em>Here</em>: our lessons and a system that use the idea. We opened the full text of all 32 and checked in it the figures and numbers that we name, but did not read every page of each.</p>
+<h3 id="latency-storage-and-batch-jobs">Latency, storage and batch jobs</h3>
+
+<p class="real"><strong>The Tail at Scale</strong> asks why a page is slow when each server behind it is fast 99 times in 100. The answer: if you ask many at once, you nearly always meet a slow one. So do not try to remove slowness. Send a second copy of a late request to another server, and cancel the loser. <a href="https://www.barroso.org/publications/TheTailAtScale.pdf">Dean and Barroso, 2013</a>, 7 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Table 1. A single server answers within 10 ms in 99% of cases, but all servers together need 140 ms. Waiting for the last 5% makes half of that.</td></tr><tr><td>Since then</td><td>Second requests have become a setting in common <a class="word" href="/system-design/words#rpc" aria-describedby="w-rpc">RPC</a> libraries. The warning stays: on a system that is already full they make it worse.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/tail-at-scale">Tail latency &amp; fan-out</a>, <a class="lesson-name" href="/system-design/concepts/hedged-requests">Hedged requests</a>, <a href="/system-design/systems/web-search/">web search</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>End-to-End Arguments in System Design</strong> asks in which layer a guarantee belongs. A file can be damaged in the disk, in memory or on the wire. A perfect network removes one of these, so the program at the end must compare a <a class="word" href="/system-design/words#checksum" aria-describedby="w-checksum">checksum</a> anyway. Lower layers may help with speed, and never with certainty. <a href="https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf">Saltzer, Reed and Clark, 1984</a>, 10 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>The list of threats to a “careful file transfer” near the beginning. There is no figure, and none is missing.</td></tr><tr><td>Since then</td><td>Nothing had to be taken back. Read “network” as every layer under your code: <a class="word" href="/system-design/words#queue" aria-describedby="w-queue">queue</a>, <a class="word" href="/system-design/words#proxy" aria-describedby="w-proxy">proxy</a>, driver, retry library.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/end-to-end-argument">The end-to-end argument</a>, <a class="lesson-name" href="/system-design/concepts/checksums-and-integrity">Checksums and data integrity</a>, <a class="lesson-name" href="/system-design/concepts/idempotency">Idempotency</a>, <a href="/system-design/systems/instant-payments/">instant payments</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>The Google File System</strong> asks how to keep huge files on cheap machines, of which some are always broken. One master holds only names and places, in memory. The data itself flows between clients and storage machines, in pieces of 64 MB with three copies. <a href="https://static.googleusercontent.com/media/research.google.com/en//archive/gfs-sosp2003.pdf">Ghemawat, Gobioff and Leung, 2003</a>, 15 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 2: the orders go one way, and the data goes another. Then table 1, where the authors admit that copies may differ after some writes.</td></tr><tr><td>Since then</td><td>The single list of names became too small. The successor, Colossus, keeps it in Bigtable. The split between “where is it” and “here it is” is in every large store.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/distributed-file-systems">Distributed file systems</a>, <a class="lesson-name" href="/system-design/concepts/object-storage-durability">Object storage and durability</a>, <a href="/system-design/systems/object-store/">object storage</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>MapReduce</strong> asks how people who know nothing about distributed systems can use two thousand machines. They write two functions without <a class="word" href="/system-design/words#side-effect" aria-describedby="w-side-effect">side effects</a>, and the library does the rest. Because a piece can always be computed again, a dead machine and a slow one get the same answer: run it somewhere else. <a href="https://static.googleusercontent.com/media/research.google.com/en//archive/mapreduce-osdi04.pdf">Dean and Ghemawat, 2004</a>, 13 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 3, three runs of one sort: normal in 891 seconds, without second copies of late tasks in 1,283, and with 200 of 1,746 workers killed in 933.</td></tr><tr><td>Since then</td><td>Engines run whole graphs of steps, and keep more in memory. Google moved its web <a class="word" href="/system-design/words#index" aria-describedby="w-index">index</a> away from it (see <em>Percolator</em>).</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/mapreduce-and-its-legacy">MapReduce</a>, <a class="lesson-name" href="/system-design/concepts/shuffle-the-batch-primitive">Shuffle in batch jobs</a>, <a class="lesson-name" href="/system-design/concepts/dataflow-engines">Dataflow engines (Spark)</a>, <a href="/system-design/systems/analytics-warehouse/">analytics warehouse</a>.</td></tr></tbody></table>
+<h3 id="tables-and-replication">Tables and replication</h3>
+
+<p class="real"><strong>Bigtable</strong> asks how to offer small rows on top of a file system that only likes large files. A write goes to a <a class="word" href="/system-design/words#log" aria-describedby="w-log">log</a> and to a sorted table in memory. Full tables become files that never change, and are merged later. The sorted rows are cut into ranges, and each range has one server. <a href="https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf">Chang and others, 2006</a>, 14 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 5, the whole <a class="word" href="/system-design/words#write-path" aria-describedby="w-write-path">write path</a> in one small drawing, and read section 9, the lessons. They postponed transactions over several rows until somebody really needed them.</td></tr><tr><td>Since then</td><td>The write path lives on in every <a class="word" href="/system-design/words#lsm-tree" aria-describedby="w-lsm-tree">LSM</a> store. The missing transactions became the reason for <em>Percolator</em> and <em>Spanner</em>.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/btree-vs-lsm">B-tree vs LSM tree</a>, <a class="lesson-name" href="/system-design/concepts/bloom-filters">Bloom filter</a>, <a class="lesson-name" href="/system-design/concepts/range-vs-hash-partitioning">Range vs hash partitioning</a>, <a href="/system-design/systems/key-value-store/">key-value store</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>Chain <a class="word" href="/system-design/words#replication" aria-describedby="w-replication">Replication</a></strong> asks how copies can be fast <em>and</em> never contradict each other. Put them in a row. Writes enter at the head and walk to the tail, reads ask only the tail. What the tail shows has reached all of them. <a href="https://www.usenix.org/legacy/events/osdi04/tech/full_papers/renesse/renesse_html/">Van Renesse and Schneider, 2004</a>, as a web page.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 4: the chain is never slower than a primary with backups, whatever the share of writes. Then section 3 for what happens when head, middle or tail dies.</td></tr><tr><td>Since then</td><td>The variant CRAQ lets every machine in the chain answer reads. What stays is the need for somebody outside who decides which machines are in the chain.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/chain-replication">Chain replication</a>, <a class="lesson-name" href="/system-design/concepts/leader-follower-replication">Leader–follower replication</a>.</td></tr></tbody></table>
+<h3 id="ordering-and-consensus">Ordering and consensus</h3>
+
+<p class="real"><strong>Time, Clocks, and the Ordering of Events</strong> asks what “before” means if no two clocks agree. Only this: earlier in the same process, or sent before it was received. A counter that travels with the messages gives every event a number that respects this. <a href="https://lamport.azurewebsites.net/pubs/time-clocks.pdf">Lamport, 1978</a>, 8 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 1, and find two events of which neither is before the other. That is the discovery. Then read how one order of commands gives all machines one state.</td></tr><tr><td>Since then</td><td>Vector clocks, which also <em>detect</em> that two things happened side by side, and hybrid clocks in databases. Lamport writes that most readers miss the state machine in it.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/logical-clocks">Logical clocks</a>, <a class="lesson-name" href="/system-design/concepts/clock-skew">Clock skew</a>, <a class="lesson-name" href="/system-design/concepts/total-order-broadcast">Total order broadcast</a>, <a href="/system-design/systems/shared-docs/">shared documents</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>Linearizability</strong> asks when an object that many use at once still counts as correct. Each operation must look as if it happened at one moment between its call and its answer. If each object keeps that by itself, the whole system does. <a href="https://cs.brown.edu/~mph/HerlihyW90/p463-herlihy.pdf">Herlihy and Wing, 1990</a>, 30 pages, of which you need sections 1 to 3.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figures 1 and 2: short histories of a queue and a register. Cover the captions, and decide for each whether it is allowed.</td></tr><tr><td>Since then</td><td>The word has moved from memory in one machine to whole databases, and programs check recorded histories for it.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/consistency-models-lattice">Consistency models</a>, <a class="lesson-name" href="/system-design/concepts/formal-methods-and-dst">Formal methods and simulation</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>Raft</strong> asks how to agree on one log so that an engineer can understand and build it. A <a class="word" href="/system-design/words#leader" aria-describedby="w-leader">leader</a> is elected for a numbered term, and everything flows from the leader outwards. Who is missing entries cannot become leader. <a href="https://raft.github.io/raft.pdf">Ongaro and Ousterhout, 2014</a>, 18 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 7 for how different logs can become, and figure 8 for the one rule that everybody gets wrong. Figure 2 is for the day on which you build it.</td></tr><tr><td>Since then</td><td>Additions for operation, such as pre-vote, and a correction to the simple way of changing members. <a class="word" href="/system-design/words#etcd" aria-describedby="w-etcd">etcd</a> runs on it, and Kafka keeps its own <a class="word" href="/system-design/words#metadata" aria-describedby="w-metadata">metadata</a> in it.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/raft">Raft</a>, <a class="lesson-name" href="/system-design/concepts/paxos-and-why-raft-won">Paxos and why Raft won</a>, <a class="lesson-name" href="/system-design/concepts/many-consensus-groups">Multi-Raft</a>, <a href="/system-design/systems/global-sql/">global SQL database</a>.</td></tr></tbody></table>
+
+<p class="real"><strong><a class="word" href="/system-design/words#zookeeper" aria-describedby="w-zookeeper">ZooKeeper</a></strong> asks which small service lets others build <a class="word" href="/system-design/words#lock" aria-describedby="w-lock">locks</a>, elections and lists of members. It offers no locks. It offers small files that vanish with their owner, a number for each, and a message when something changes. Writes are ordered for all, and reads come from the nearest copy and may be old. <a href="https://www.usenix.org/legacy/event/atc10/tech/full_papers/Hunt.pdf">Hunt and others, 2010</a>, 14 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Table 1. From 3 to 13 servers, reads rise from 87,000 to 460,000 a second, and writes fall from 21,000 to 8,000. Then section 2.4, a lock in a few lines.</td></tr><tr><td>Since then</td><td>Many systems have taken etcd, or a consensus group of their own as Kafka did, to have one service less to run.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/etcd-and-zookeeper">Using etcd and ZooKeeper</a>, <a class="lesson-name" href="/system-design/concepts/leader-election">Leader election</a>, <a class="lesson-name" href="/system-design/concepts/fencing-tokens">Fencing tokens</a>, <a href="/system-design/systems/job-scheduler/">job scheduler</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>Virtual Consensus in Delos</strong> asks how to replace the consensus <a class="word" href="/system-design/words#protocol" aria-describedby="w-protocol">protocol</a> under a running database. Make the log a chain of logs. To change the protocol, seal the current piece and hang on a new one, which may be of another kind. A seal is easier than consensus. <a href="https://files.usenix.org/s3fs-public/cdn/osdi20-balakrishnan.pdf">Balakrishnan and others, 2020</a>, 17 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 3 for the seal, and figure 8 for the evening on which it happened in <a class="word" href="/system-design/words#production" aria-describedby="w-production">production</a>, with ten times less <a class="word" href="/system-design/words#latency" aria-describedby="w-latency">latency</a> afterwards.</td></tr><tr><td>What it teaches</td><td>They went live after 8 months on top of ZooKeeper, and built the fast part later, behind the same interface.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/total-order-broadcast">Total order broadcast</a>, <a class="lesson-name" href="/system-design/concepts/migration-strategies-dual-write-shadow-read">Dual write and shadow read</a>.</td></tr></tbody></table>
+<h3 id="gossip-leaderless-stores-and-crdts">Gossip, leaderless stores and CRDTs</h3>
+
+<p class="real"><strong>SWIM</strong> asks how thousands of machines know who is alive, without everybody asking everybody. Each asks one random other in each round. If no answer comes, a few helpers ask too, because the fault may lie on my own line. News rides on these same messages. The load on each machine stays the same, however large the group is. <a href="https://www.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf">Das, Gupta and Motivala, 2002</a>, 10 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 1, one round with the detour through the helpers.</td></tr><tr><td>Since then</td><td>The addition Lifeguard lets a machine that is itself slow wait longer before it accuses others.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/gossip-protocols-and-membership">Gossip and membership</a>, <a class="lesson-name" href="/system-design/concepts/failure-detection">Failure detection</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>Dynamo</strong> asks how a shopping cart can accept a change even while machines and networks fail. Any copy may take the write. A read asks several, and if it finds two versions that do not follow from each other, the application merges them. <a href="https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf">DeCandia and others, 2007</a>, 16 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Table 1: one row for each problem, with the technique and what it gains. It is the best one-page summary of such a store. The usual setting was 3 copies, 2 for a read, 2 for a write.</td></tr><tr><td>Since then</td><td>Amazon itself chose otherwise. <a class="word" href="/system-design/words#dynamodb" aria-describedby="w-dynamodb">DynamoDB</a> has a leader in each group of copies. <a class="word" href="/system-design/words#cassandra" aria-describedby="w-cassandra">Cassandra</a> kept the design without one.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/leaderless-replication">Leaderless replication</a>, <a class="lesson-name" href="/system-design/concepts/quorums">Quorums</a>, <a class="lesson-name" href="/system-design/concepts/consistent-hashing">Consistent hashing</a>, <a href="/system-design/systems/online-store/">online store</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>Conflict-free Replicated Data Types</strong> asks which data can be changed everywhere at once and still end up the same. Those whose merge does not care about order or repetition: a set that grows, a counter for each machine, a list with ids that never change. We link the <a href="https://arxiv.org/abs/1805.06358">overview by Preguiça, Baquero and Shapiro, 2018</a>, 20 pages. The idea was published in 2011, by a group with the same authors among them, and that text refused our reader.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 2: the final state is one that no order of the operations explains. All copies agree, and it is still not what a single machine would have done.</td></tr><tr><td>What to keep in mind</td><td>Equal is not the same as correct. No such type can promise “never below zero” without asking somebody.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/crdts-and-operational-transform">CRDTs and operational transform</a>, <a class="lesson-name" href="/system-design/concepts/offline-first-and-sync-engines">Offline-first and sync</a>, <a href="/system-design/systems/shared-docs/">shared documents</a>.</td></tr></tbody></table>
+<h3 id="distributed-transactions">Distributed transactions</h3>
+
+<p class="real"><strong>Percolator</strong> asks how to change a few pages of a huge index without computing all of it again. It adds transactions to Bigtable, in the client. Locks stand in columns beside the data, and one of them is the <em>primary</em>: when it turns into a <a class="word" href="/system-design/words#commit" aria-describedby="w-commit">commit</a> record, the transaction counts. <a href="https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/36726.pdf">Peng and Dabek, 2010</a>, 14 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 4, seven dollars from Bob to Joe, cell by cell. Then figure 8 for the price: a write reaches 23% of the speed of plain Bigtable.</td></tr><tr><td>Since then</td><td>TiDB has built its transactions on this design, in a database for daily use.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/distributed-sql">Distributed SQL</a>, <a class="lesson-name" href="/system-design/concepts/incremental-view-maintenance">Incremental view maintenance</a>, <a href="/system-design/systems/web-search/">web search</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>Spanner</strong> asks how rows on several continents can have one order that fits real time. Its clock does not say “it is noon”. It says “between these two times”. A transaction takes a timestamp and waits until this moment is over everywhere, and only then reports success. <a href="https://static.googleusercontent.com/media/research.google.com/en//archive/spanner-osdi2012.pdf">Corbett and others, 2012</a>, 14 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Section 4.1.2, half a page, and figure 6 with the measured error of the clocks. In normal operation it moves between 1 and 7 ms.</td></tr><tr><td>Since then</td><td>Others keep a similar promise with ordinary clocks, and let a read start again when it meets a doubtful value.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/clock-skew">Clock skew</a>, <a class="lesson-name" href="/system-design/concepts/distributed-sql">Distributed SQL</a>, <a class="lesson-name" href="/system-design/concepts/cap-and-pacelc">CAP and PACELC</a>, <a href="/system-design/systems/global-sql/">global SQL database</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>Calvin</strong> asks what happens if the order is fixed <em>before</em> the work begins. All machines get the same list of transactions and carry it out in the same order. Then nobody has to vote at the end, and a dead machine catches up from the list. <a href="https://www.cs.umd.edu/~abadi/papers/calvin-sigmod12.pdf">Thomson and others, 2012</a>, 12 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 1 for the layer in front that makes the order, and figure 4: half a million transactions a second, on rented machines.</td></tr><tr><td>What it costs</td><td>The whole transaction must be known at the start. “Read, think in the application, then write” does not fit.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/2pl-ssi-deterministic-execution">Serializable, with 2PL and SSI</a>, <a class="lesson-name" href="/system-design/concepts/determinism-as-design-tool">Determinism</a>, <a href="/system-design/systems/stock-exchange/">stock exchange</a>.</td></tr></tbody></table>
+
+<p class="real"><strong><a class="word" href="/system-design/words#coordination" aria-describedby="w-coordination">Coordination</a> Avoidance in Database Systems</strong> asks when transactions need no talk between machines at all. Take one rule of your business. If two changes each keep it, and the merged result always keeps it too, both may run apart. If not, somebody has to ask. <a href="https://www.vldb.org/pvldb/vol8/p185-bailis.pdf">Bailis and others, 2014</a>, 12 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Table 2, which goes through the usual <a class="word" href="/system-design/words#sql" aria-describedby="w-sql">SQL</a> rules one by one. Print it. “Unique” with a value that people choose needs a talk, and a <a class="word" href="/system-design/words#foreign-key" aria-describedby="w-foreign-key">foreign key</a> on insert does not.</td></tr><tr><td>The number</td><td>Ten of the twelve rules of the TPC-C test need none. The prototype reached 12.7 million orders a second on 200 servers, 25 times the result before it.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/coordination-avoidance">Coordination avoidance</a>, <a class="lesson-name" href="/system-design/concepts/holding-limited-stock">Inventory holds</a>, <a href="/system-design/systems/online-store/">online store</a>.</td></tr></tbody></table>
+<h3 id="cloud-databases">Cloud databases</h3>
+
+<p class="real"><strong>Amazon Aurora</strong> asks what slows down a normal database when its disk is a network. The answer: it writes the same change many times. So send only the log, and let the storage make the pages from it. Six copies in three zones, four for a write, so a whole zone may be gone. <a href="https://pages.cs.wisc.edu/~yxy/cs764-f20/papers/aurora-sigmod-17.pdf">Verbitski and others, 2017</a>, 12 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 2 beside figure 3, before and after. In table 1 the inputs and outputs for each transaction fall from 7.4 to 0.95.</td></tr><tr><td>What to notice</td><td>Pieces of 10 GB are repaired in about 10 seconds. That short time, and not only the six copies, makes the data safe.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/shared-nothing-vs-shared-disk">Shared-nothing vs shared-disk</a>, <a class="lesson-name" href="/system-design/concepts/cost-of-replication-factor">Cost of the replication factor</a>, <a class="lesson-name" href="/system-design/concepts/multi-az-multi-region">Multi-AZ vs multi-region</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>Amazon DynamoDB</strong> asks how a database for hundreds of thousands of customers stays equally fast every day. The surprise is the subject: not storage, but shares. How much may each table use, on which machine, and what if all of it falls on one <a class="word" href="/system-design/words#partition" aria-describedby="w-partition">partition</a>? <a href="https://www.usenix.org/system/files/atc22-elhemali.pdf">Elhemali and others, 2022</a>, 13 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Section 4, ten years of decisions about limits, each with what was wrong with the one before. Then figure 5, where more load does not mean more latency.</td></tr><tr><td>The number</td><td>89.2 million requests a second at the peak of one shopping event, with answers in single-digit milliseconds. Each group of copies has a leader, chosen with Multi-Paxos.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/query-first-data-modelling">Query-first data modelling</a>, <a class="lesson-name" href="/system-design/concepts/hot-partitions">Hot partitions and hot keys</a>, <a class="lesson-name" href="/system-design/concepts/quotas-and-fair-sharing">Quotas and fair sharing</a>, <a href="/system-design/systems/key-value-store/">key-value store</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>FoundationDB</strong> asks whether strict transactions, scale and few bugs go together. It cuts the database into parts: one gives out version numbers, some check for conflicts, some keep the log, others the data. And its authors built the simulator before the database. <a href="https://www.foundationdb.org/files/fdb-paper.pdf">Zhou and others, 2021</a>, 14 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 1 for the parts, then read section 4 on testing, even if you never use the product. A whole cluster with its failures runs in one process, and each run can be repeated exactly.</td></tr><tr><td>What it costs</td><td>A transaction may last five seconds and change 10 MB. That is a decision, and not a defect.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/formal-methods-and-dst">Formal methods and simulation</a>, <a class="lesson-name" href="/system-design/concepts/optimistic-vs-pessimistic-concurrency">Optimistic and pessimistic locking</a>, <a href="/system-design/systems/object-store/">object storage</a>.</td></tr></tbody></table>
+<h3 id="tracing-metastable-failures-and-testing">Tracing, metastable failures and testing</h3>
+
+<p class="real"><strong>Dapper</strong> asks where the time went when one search touches hundreds of machines. Give each request a number, pass it along in the common library, and record a start and an end for each piece of work. Keep only a few of them. <a href="https://static.googleusercontent.com/media/research.google.com/en//archive/papers/dapper-2010-1.pdf">Sigelman and others, 2010</a>, 14 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 2, a tree of spans that you know from every tool today, and table 2. If every request is traced, a search takes 16% longer. With one in 1,024 nothing can be measured.</td></tr><tr><td>Since then</td><td>The ideas have become a common standard, OpenTelemetry. The question which ones to keep is still open: a random choice misses the rare slow one.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/distributed-tracing">Distributed tracing</a>, <a class="lesson-name" href="/system-design/concepts/structured-logging-and-sampling">Structured logging and sampling</a>, <a href="/system-design/systems/monitoring/">monitoring</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>Metastable Failures in the Wild</strong> asks why a system stays down when the cause is long gone. Because it keeps itself down: a short push makes requests late, late requests are repeated, and the repeats are now the load. <a href="https://www.usenix.org/system/files/osdi22-huang-lexiang.pdf">Huang and others, 2022</a>, 19 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Table 1, 22 failures at 11 organisations with trigger, loop and cure. More than half are held up by retries.</td></tr><tr><td>Read before it</td><td>The short paper that named the thing: <a href="https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf">Bronson and others, 2021</a>.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/metastable-failure">Metastable failure</a>, <a class="lesson-name" href="/system-design/concepts/retry-budgets-and-amplification">Retry budgets and amplification</a>, <a class="lesson-name" href="/system-design/concepts/load-shedding">Load shedding</a>, <a href="/system-design/systems/connected-devices/">IoT device platform</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>Lightweight Formal Methods for <a class="word" href="/system-design/words#s3" aria-describedby="w-s3">S3</a></strong> asks how a team that ships all the time can still prove something. Write a tiny model of the store, a few hundred lines that are obviously right, in the language of the store itself. Then let random operations, crashes and <a class="word" href="/system-design/words#thread" aria-describedby="w-thread">thread</a> orders run against both, and compare. <a href="https://www.amazon.science/publications/using-lightweight-formal-methods-to-validate-a-key-value-storage-node-in-amazon-s3">Bornholt and others, 2021</a>, 15 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 5, the list of 16 faults that never reached production. Read it as a list of what your tests do not find.</td></tr><tr><td>What to take</td><td>The model and its tests are part of the code, and ordinary engineers keep them up to date.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/formal-methods-and-dst">Formal methods and simulation</a>, <a class="lesson-name" href="/system-design/concepts/testing-strategy">Testing strategy</a>, <a href="/system-design/systems/object-store/">object storage</a>.</td></tr></tbody></table>
+<h3 id="logs-and-stream-processing">Logs and stream processing</h3>
+
+<p class="real"><strong>Kafka</strong> asks how to move all events of a company once, for the slow night job and for the live page. Keep them in files that only grow. A message has no id, only a place. The reader remembers its own place, so the server remembers nothing about readers, and a reader can go back. <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2017/09/Kafka.pdf">Kreps, Narkhede and Rao, 2011</a>, 7 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Section 3.1, the small decisions that make a disk fast.</td></tr><tr><td>Since then</td><td>It has become another system. The paper has <em>no copies</em>: if a <a class="word" href="/system-design/words#broker" aria-describedby="w-broker">broker</a>’s disk dies, the messages are lost, and replication is future work. ZooKeeper, which it leans on, is gone.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/append-only-log-mechanics">Append-only logs (Kafka)</a>, <a class="lesson-name" href="/system-design/concepts/queue-vs-log">Queue vs. log</a>, <a class="lesson-name" href="/system-design/concepts/consumer-groups-and-rebalancing">Consumer groups and rebalancing</a>, <a href="/system-design/systems/message-queue/">message log</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>The Dataflow Model</strong> asks when a sum over endless data is finished. Never, so stop asking. Say four things instead: <em>what</em> is computed, <em>where</em> in the time of the events, <em>when</em> a result goes out, and <em>how</em> a later one corrects it. <a href="https://www.vldb.org/pvldb/vol8/p1792-Akidau.pdf">Akidau and others, 2015</a>, 12 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figures 5 to 14: always the same few numbers, each time with another answer to the four questions. It is the best series of figures on this list.</td></tr><tr><td>Since then</td><td>The words windows, watermarks and triggers have become common in <a class="word" href="/system-design/words#stream" aria-describedby="w-stream">stream</a> engines.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/stream-windows-and-watermarks">Stream windows &amp; watermarks</a>, <a class="lesson-name" href="/system-design/concepts/batch-vs-stream-lambda-vs-kappa">Batch or stream, lambda, kappa</a>, <a href="/system-design/systems/ad-clicks/">ad click aggregator</a>.</td></tr></tbody></table>
+<h3 id="serving-large-language-models">Serving large language models</h3>
+
+<p class="real"><strong>Orca</strong> asks why a graphics card waits although people are waiting too. Answers have different lengths, and a <a class="word" href="/system-design/words#batch" aria-describedby="w-batch">batch</a> used to run until its longest was finished. So plan again after <em>each word</em>: who is done leaves, and who waits comes in. <a href="https://www.usenix.org/system/files/osdi22-yu.pdf">Yu and others, 2022</a>, 19 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 3, where a finished request keeps its seat. It explains the problem in one glance.</td></tr><tr><td>The number</td><td>36.9 times the <a class="word" href="/system-design/words#throughput" aria-describedby="w-throughput">throughput</a> at equal latency, for one large model against one older system. Take the idea, and measure your own factor.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/continuous-in-flight-batching">Continuous batching</a>, <a href="/system-design/systems/ai-chat/">AI assistant</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>PagedAttention, the vLLM paper,</strong> asks where the memory of the card goes. For each conversation, the older systems reserved room for the longest answer possible. This one hands it out in small blocks with a table of addresses, as an operating system does with memory. <a href="https://arxiv.org/abs/2309.06180">Kwon and others, 2023</a>, 16 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 2: in the systems before, only 20 to 38% of this memory held anything useful. Then figure 6 for the table.</td></tr><tr><td>Since then</td><td>The default size of a block has grown from 16 to 64 tokens, and shared beginnings of prompts are found automatically.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/kv-cache">KV cache</a>, <a class="lesson-name" href="/system-design/concepts/gpu-memory-arithmetic">GPU memory</a>, <a href="/system-design/systems/model-serving/">model serving platform</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>Mooncake</strong> asks why every machine reads the same long prompt again. The notes that a model makes while reading can be kept, in the ordinary memory and on the disks of the whole cluster. Reading and writing answers go to different machines, and the notes travel. <a href="https://www.usenix.org/system/files/fast25-qin.pdf">Qin and others, 2025</a>, 17 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 2 for the parts, and figure 12 for how long the notes travel.</td></tr><tr><td>Mind the range</td><td>59 to 498% more requests within the time limits. It depends on the limit and on how much the prompts repeat. The same text gives 107 and 115% for the live service.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/prefill-decode-disaggregation">Prefill/decode disaggregation</a>, <a class="lesson-name" href="/system-design/concepts/prompt-caching-as-architecture">Prompt caching</a>, <a href="/system-design/systems/ai-chat/">AI assistant</a>.</td></tr></tbody></table>
+<h3 id="untrusted-machines-and-rdma">Untrusted machines, and RDMA</h3>
+
+<p class="real"><strong>Practical Byzantine Fault Tolerance</strong> asks how machines agree when some of them lie. With 3f + 1 machines, f may do anything. Everybody tells everybody what they have heard, twice, and any two groups of 2f + 1 share at least one honest machine. <a href="https://www.usenix.org/legacy/events/osdi99/full_papers/castro/castro_html/castro.html">Castro and Liskov, 1999</a>, 14 pages, also as a web page.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 1, the messages in the normal case. Count the arrows: that is why the groups stay small.</td></tr><tr><td>Since then</td><td>HotStuff and others send the votes through the leader, so that messages grow with the number of machines and not with its square.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/byzantine-faults">Byzantine faults</a>, <a class="lesson-name" href="/system-design/concepts/system-models-taxonomy">System models</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>SUNDR</strong> asks what is left if you cannot trust the server at all. It can still show two users two different histories. But if each user signs what they have seen, the two histories can never be joined again without being noticed. <a href="https://www.usenix.org/legacy/event/osdi04/tech/full_papers/li_j/li_j.pdf">Li and others, 2004</a>, 16 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 4, the moment of the fork.</td></tr><tr><td>Since then</td><td>The same thought protects <a class="word" href="/system-design/words#certificate" aria-describedby="w-certificate">certificates</a> and software packages, in public logs with witnesses.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/transparency-logs">Transparency logs</a>, <a class="lesson-name" href="/system-design/concepts/audit-logging-tamper-evidence">Audit logs</a>, <a href="/system-design/systems/e-signature/">e-signature</a>.</td></tr></tbody></table>
+
+<p class="real"><strong>FaRM</strong> asks whether distributed transactions are slow by nature. Not inside one building with the right <a class="word" href="/system-design/words#nic" aria-describedby="w-nic">network card</a>. One machine reads and writes the memory of another directly, and batteries save the memory when the power fails. <a href="https://www.microsoft.com/en-us/research/publication/no-compromises-distributed-transactions-with-consistency-availability-and-performance/">Dragojević and others, 2015</a>, 17 pages.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Look at</td><td>Figure 4, the commit with its few messages. It needs f + 1 copies, where a majority protocol needs 2f + 1.</td></tr><tr><td>Mind the set-up</td><td>140 million transactions a second on 90 machines, with all data in memory and a network that supports it. Read it to learn which of your “laws” are only properties of your hardware.</td></tr><tr><td>Here</td><td><a class="lesson-name" href="/system-design/concepts/distributed-sql">Distributed SQL</a>, <a href="/system-design/systems/global-sql/">global SQL database</a>.</td></tr></tbody></table>
+</div></section><section class="part" id="part-8"><div class="slot"><span class="n">8</span><h2>Do it yourself</h2><span class="said">The Raft paper in 30 minutes, then as a simulation</span></div><div class="lesson part-body">
+<p>The question we bring along: <em>our etcd cluster loses its leader now and then. Why are its timeouts random?</em> Open <a href="https://raft.github.io/raft.pdf">the paper</a> and a clock.</p>
+<figure class="draw" data-kind="layout"> <div class="dw-frame" role="img" aria-label="Pages: Problem, 1–3; Core, 4–8; Proof, 8–10; Members, snapshots, 10–12; Study, 13–14; Test, 15; The rest."> <svg class="dw-wide" viewBox="-3 -3 690 155" style="--w: 690" aria-hidden="true">   <rect class="dw-box" x="0" y="26.1" width="114" height="55.6" rx="5"></rect><rect class="dw-box" data-tone="lit" x="114" y="26.1" width="171" height="55.6" rx="5"></rect><rect class="dw-box" data-tone="free" x="285" y="26.1" width="57" height="55.6" rx="5"></rect><rect class="dw-box" data-tone="free" x="342" y="26.1" width="114" height="55.6" rx="5"></rect><rect class="dw-box" data-tone="free" x="456" y="26.1" width="76" height="55.6" rx="5"></rect><rect class="dw-box" data-tone="lit" x="532" y="26.1" width="38" height="55.6" rx="5"></rect><rect class="dw-box" data-tone="free" x="570" y="26.1" width="114" height="55.6" rx="5"></rect> <path class="dw-line dw-hair" d="M399 83.8V92.8L399 104.8V108.8"></path><path class="dw-line dw-hair" d="M551 83.8V92.8L551 104.8V108.8"></path>    <text class="dw-name dw-start" data-tone="soft" data-on="line" font-size="14.5"> <tspan x="0" y="14.1">Pages</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="57" y="49.2">Problem</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="57" y="68.8">1–3</tspan> </text><text class="dw-name" data-on="lit" font-size="14.5"> <tspan x="199.5" y="49.2">Core</tspan> </text><text data-tone="soft" data-on="lit" font-size="14"> <tspan x="199.5" y="68.8">4–8</tspan> </text><text class="dw-name" data-tone="soft" data-on="free" font-size="14.5"> <tspan x="313.5" y="49.2">Proof</tspan> </text><text data-tone="soft" data-on="free" font-size="14"> <tspan x="313.5" y="68.8">8–10</tspan> </text><text class="dw-name" data-tone="soft" data-on="free" font-size="14.5"> <tspan x="494" y="49.2">Study</tspan> </text><text data-tone="soft" data-on="free" font-size="14"> <tspan x="494" y="68.8">13–14</tspan> </text><text class="dw-name" data-tone="soft" data-on="free" font-size="14.5"> <tspan x="627" y="58.9">The rest</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="399" y="126.9">Members, snapshots</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="399" y="144.5">10–12</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="551" y="126.9">Test</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="551" y="144.5">15</tspan> </text> </svg><svg class="dw-tall" viewBox="-3 -3 336 336" style="--w: 336" aria-hidden="true">   <rect class="dw-box" x="0" y="26.1" width="72" height="50.6" rx="5"></rect><rect class="dw-box" data-tone="lit" x="0" y="76.8" width="72" height="76" rx="5"></rect><rect class="dw-box" data-tone="free" x="0" y="152.7" width="72" height="25.3" rx="5"></rect><rect class="dw-box" data-tone="free" x="0" y="178.1" width="72" height="50.6" rx="5"></rect><rect class="dw-box" data-tone="free" x="0" y="228.7" width="72" height="33.8" rx="5"></rect><rect class="dw-box" data-tone="lit" x="0" y="262.5" width="72" height="16.9" rx="5"></rect><rect class="dw-box" data-tone="free" x="0" y="279.4" width="72" height="50.6" rx="5"></rect> <path class="dw-line dw-hair" d="M72 51.4h7L93 35.1h5"></path><path class="dw-line dw-hair" d="M72 114.8h7L93 82.8h5"></path><path class="dw-line dw-hair" d="M72 165.4h7L93 130.4h5"></path><path class="dw-line dw-hair" d="M72 203.4h7L93 178h5"></path><path class="dw-line dw-hair" d="M72 245.6h7L93 225.6h5"></path><path class="dw-line dw-hair" d="M72 271h7L93 273.3h5"></path><path class="dw-line dw-hair" d="M72 304.7h7L93 320.9h5"></path>    <text class="dw-name dw-start" data-tone="soft" data-on="line" font-size="14.5"> <tspan x="0" y="14.1">Pages</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="104" y="40.2">Problem</tspan> </text><text class="dw-start" data-tone="soft" font-size="14"> <tspan x="104" y="57.9">1–3</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="104" y="87.9">Core</tspan> </text><text class="dw-start" data-tone="soft" font-size="14"> <tspan x="104" y="105.5">4–8</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="104" y="135.5">Proof</tspan> </text><text class="dw-start" data-tone="soft" font-size="14"> <tspan x="104" y="153.1">8–10</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="104" y="183.1">Members, snapshots</tspan> </text><text class="dw-start" data-tone="soft" font-size="14"> <tspan x="104" y="200.7">10–12</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="104" y="230.7">Study</tspan> </text><text class="dw-start" data-tone="soft" font-size="14"> <tspan x="104" y="248.4">13–14</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="104" y="278.4">Test</tspan> </text><text class="dw-start" data-tone="soft" font-size="14"> <tspan x="104" y="296.0">15</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="104" y="326.0">The rest</tspan> </text> </svg> </div> <figcaption>The 18 pages of the Raft paper, to scale. <b>Half an hour is enough for the lit parts</b>, and what is left out is not needed for this question.</figcaption> </figure> <script type="module">if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const t=new IntersectionObserver(e=>e.forEach(r=>{r.isIntersecting&&(r.target.dataset.live="",t.unobserve(r.target))}),{threshold:.5});document.querySelectorAll(".dw-frame:has(.dw-trip)").forEach(e=>t.observe(e))}</script> 
+<p><strong>Minutes 0 to 5, skim.</strong> The abstract says what kind of paper it is: a new algorithm that does the same as Paxos and is easier to understand. So it makes two claims, and you expect two kinds of evidence, a test with people and a measurement. The headings show that section 5 is the
+algorithm. Among the figures, number 4 has the three states, number 5 the terms, and number 16 is about elections. That is our question, so we go on.</p>
+<p><strong>Minutes 5 to 12, the elections.</strong> Read 5.1 and 5.2 with figures 4 and 5. Draw it: a <a class="word" href="/system-design/words#follower" aria-describedby="w-follower">follower</a> hears nothing, becomes a candidate, raises the term and asks for votes. Each machine has one vote in each term. Then ask: what if two wake up together? The votes split, nobody has a majority, and all wait again. The random
+timeouts are there so that one wakes up first.</p>
+<p><strong>Minutes 12 to 20, the log.</strong> Read 5.3 with figure 6, then look at figure 7 and ask of each log: could this machine become leader? Section 5.4.1 has the answer. If you still have two minutes, look at figure 8. If not, mark it.</p>
+<p><strong>Minutes 20 to 25, one number.</strong> Section 9.3 and figure 16. They stopped the leader of five servers again and again, 1,000 times for most settings. Without randomness it took more than 10 seconds to find a new leader. With timeouts between 150 and 155 ms the <a class="word" href="/system-design/words#median" aria-describedby="w-median">median</a> was 287 ms. With 50 ms of randomness the worst of 1,000 was 513 ms.
+The set-up says that one round to all servers and back took about 15 ms.</p>
+<p><strong>Minutes 25 to 30, the note.</strong> Six lines, and a seventh for what did not convince you.</p>
+<div class="table-wrap">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Raft</th><th>Ongaro and Ousterhout, 2014</th></tr></thead><tbody><tr><td>Question</td><td>How do servers keep one log, in a way that people can build?</td></tr><tr><td>Idea</td><td>One leader for each term. All entries flow from it, and only a server with a complete log can be elected</td></tr><tr><td>Figure</td><td>7 (logs that differ), 16 (time without a leader)</td></tr><tr><td>Number</td><td>5 servers, timeouts of 150 to 155 ms: median 287 ms without a leader. Without randomness over 10 s</td></tr><tr><td>Price</td><td>Every write goes through one machine, and a majority must live</td></tr><tr><td>Since then</td><td>Pre-vote, and the correction of 2015 for changing members. For etcd, its page on tuning</td></tr><tr><td>Doubt</td><td>The study: 43 students, 25.7 against 20.8 points of 60. Better, and still under half</td></tr></tbody></table></div>
+<p>“Understandable” in a title is a comparison: the average Raft answer still got only 43% of the points.</p>
+<h3 id="reproducing-the-election-experiment">Reproducing the election experiment</h3>
+<p>The paper says that 5 ms of randomness helps a lot and 50 ms more. How much is enough for <em>your</em> network? A small model of an election answers that. The one thing that the paper does not state is how long a single request travels, so it is a parameter here.</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> random</span></span>
+<span class="line"><span style="color:#F47067">import</span><span style="color:#ADBAC7"> statistics</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> downtime</span><span style="color:#ADBAC7">(spread, trip, rng, base</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">150</span><span style="color:#ADBAC7">, servers</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">5</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;&quot;&quot;Milliseconds from the death of the leader to a new leader.&quot;&quot;&quot;</span></span>
+<span class="line"><span style="color:#ADBAC7">    crash </span><span style="color:#F47067">=</span><span style="color:#F47067"> -</span><span style="color:#ADBAC7">rng.uniform(</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">, base </span><span style="color:#F47067">/</span><span style="color:#6CB6FF"> 2</span><span style="color:#ADBAC7">)        </span><span style="color:#768390"># last heartbeat, before 0</span></span>
+<span class="line"><span style="color:#ADBAC7">    wake </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [crash </span><span style="color:#F47067">+</span><span style="color:#ADBAC7"> base </span><span style="color:#F47067">+</span><span style="color:#ADBAC7"> rng.uniform(</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">, spread)</span></span>
+<span class="line"><span style="color:#F47067">            for</span><span style="color:#ADBAC7"> _ </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> range</span><span style="color:#ADBAC7">(servers </span><span style="color:#F47067">-</span><span style="color:#6CB6FF"> 1</span><span style="color:#ADBAC7">)]</span></span>
+<span class="line"><span style="color:#F47067">    while</span><span style="color:#6CB6FF"> True</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">        first </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> min</span><span style="color:#ADBAC7">(wake)</span></span>
+<span class="line"><span style="color:#768390">        # Who wakes before the first request arrives is a rival.</span></span>
+<span class="line"><span style="color:#ADBAC7">        rivals </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [t </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> t </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> wake </span><span style="color:#F47067">if</span><span style="color:#ADBAC7"> t </span><span style="color:#F47067">&lt;</span><span style="color:#ADBAC7"> first </span><span style="color:#F47067">+</span><span style="color:#ADBAC7"> trip]</span></span>
+<span class="line"><span style="color:#ADBAC7">        votes </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">*</span><span style="color:#6CB6FF"> len</span><span style="color:#ADBAC7">(rivals)            </span><span style="color:#768390"># each votes for itself</span></span>
+<span class="line"><span style="color:#F47067">        for</span><span style="color:#ADBAC7"> _ </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> range</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">len</span><span style="color:#ADBAC7">(wake) </span><span style="color:#F47067">-</span><span style="color:#6CB6FF"> len</span><span style="color:#ADBAC7">(rivals)):</span></span>
+<span class="line"><span style="color:#ADBAC7">            seen </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [t </span><span style="color:#F47067">+</span><span style="color:#ADBAC7"> trip </span><span style="color:#F47067">*</span><span style="color:#ADBAC7"> rng.uniform(</span><span style="color:#6CB6FF">0.5</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">1.5</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> t </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> rivals]</span></span>
+<span class="line"><span style="color:#ADBAC7">            votes[seen.index(</span><span style="color:#6CB6FF">min</span><span style="color:#ADBAC7">(seen))] </span><span style="color:#F47067">+=</span><span style="color:#6CB6FF"> 1</span></span>
+<span class="line"><span style="color:#F47067">        if</span><span style="color:#6CB6FF"> max</span><span style="color:#ADBAC7">(votes) </span><span style="color:#F47067">&gt;</span><span style="color:#ADBAC7"> servers </span><span style="color:#F47067">//</span><span style="color:#6CB6FF"> 2</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">            return</span><span style="color:#ADBAC7"> rivals[votes.index(</span><span style="color:#6CB6FF">max</span><span style="color:#ADBAC7">(votes))] </span><span style="color:#F47067">+</span><span style="color:#6CB6FF"> 2</span><span style="color:#F47067"> *</span><span style="color:#ADBAC7"> trip</span></span>
+<span class="line"><span style="color:#ADBAC7">        wake </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [t </span><span style="color:#F47067">+</span><span style="color:#ADBAC7"> base </span><span style="color:#F47067">+</span><span style="color:#ADBAC7"> rng.uniform(</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">, spread) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> t </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> wake]</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> trial</span><span style="color:#ADBAC7">(spread, trip):</span></span>
+<span class="line"><span style="color:#ADBAC7">    rng </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> random.Random(</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">    runs </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> sorted</span><span style="color:#ADBAC7">(downtime(spread, trip, rng) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> _ </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> range</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">1000</span><span style="color:#ADBAC7">))</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#ADBAC7"> statistics.median(runs), runs[</span><span style="color:#F47067">-</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">]</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6CB6FF">print</span><span style="color:#ADBAC7">(</span><span style="color:#96D0FF">&quot;random part   median   worst   (one request travels 2 ms)&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">for</span><span style="color:#ADBAC7"> spread </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> (</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">5</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">25</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">50</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">150</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#ADBAC7">    median, worst </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> trial(spread, </span><span style="color:#F69D50">trip</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">2</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#6CB6FF">    print</span><span style="color:#ADBAC7">(</span><span style="color:#F47067">f</span><span style="color:#96D0FF">&quot;</span><span style="color:#F47067">{</span><span style="color:#ADBAC7">spread</span><span style="color:#F47067">:8}</span><span style="color:#96D0FF"> ms </span><span style="color:#F47067">{</span><span style="color:#ADBAC7">median</span><span style="color:#F47067">:8.0f}</span><span style="color:#F47067"> {</span><span style="color:#ADBAC7">worst</span><span style="color:#F47067">:7.0f}</span><span style="color:#96D0FF">&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">near, _ </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> trial(</span><span style="color:#6CB6FF">5</span><span style="color:#ADBAC7">, </span><span style="color:#F69D50">trip</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">2</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">far, _ </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> trial(</span><span style="color:#6CB6FF">5</span><span style="color:#ADBAC7">, </span><span style="color:#F69D50">trip</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">7.5</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#6CB6FF">print</span><span style="color:#ADBAC7">(</span><span style="color:#F47067">f</span><span style="color:#96D0FF">&quot;5 ms of randomness: </span><span style="color:#F47067">{</span><span style="color:#ADBAC7">near</span><span style="color:#F47067">:.0f}</span><span style="color:#96D0FF"> ms if a request takes 2 ms,&quot;</span></span>
+<span class="line"><span style="color:#F47067">      f</span><span style="color:#96D0FF">&quot; </span><span style="color:#F47067">{</span><span style="color:#ADBAC7">far</span><span style="color:#F47067">:.0f}</span><span style="color:#96D0FF"> ms if it takes 7.5 ms&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> trial(</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">2</span><span style="color:#ADBAC7">)[</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">&gt;</span><span style="color:#6CB6FF"> 5</span><span style="color:#F47067"> *</span><span style="color:#ADBAC7"> near             </span><span style="color:#768390"># nearly no randomness: bad</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> trial(</span><span style="color:#6CB6FF">50</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">2</span><span style="color:#ADBAC7">)[</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">&lt;</span><span style="color:#ADBAC7"> near                </span><span style="color:#768390"># more of it helps</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> far </span><span style="color:#F47067">&gt;</span><span style="color:#6CB6FF"> 3</span><span style="color:#F47067"> *</span><span style="color:#ADBAC7"> near                        </span><span style="color:#768390"># the network decides</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#768390"># Two more numbers from papers, checked in one line each.</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> round</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">1</span><span style="color:#F47067"> -</span><span style="color:#6CB6FF"> 0.99</span><span style="color:#F47067"> **</span><span style="color:#6CB6FF"> 100</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">2</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 0.63</span><span style="color:#768390">     # Tail at Scale</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> round</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">1283</span><span style="color:#F47067"> /</span><span style="color:#6CB6FF"> 891</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">2</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 1.44</span><span style="color:#768390">          # MapReduce</span></span></code></pre>
+<p>It prints this. The last column is from the paper.</p>
+<div class="table-wrap">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Random part</th><th>Median in the model</th><th>Worst of 1,000</th><th>The paper</th></tr></thead><tbody><tr><td>1 ms</td><td>2,960 ms</td><td>15,481 ms</td><td>with none at all, over 10 s</td></tr><tr><td>5 ms</td><td>254 ms</td><td>1,356 ms</td><td>median 287 ms</td></tr><tr><td>25 ms</td><td>128 ms</td><td>455 ms</td><td></td></tr><tr><td>50 ms</td><td>126 ms</td><td>646 ms</td><td>worst 513 ms</td></tr><tr><td>150 ms</td><td>145 ms</td><td>448 ms</td><td></td></tr></tbody></table></div>
+<p>We chose the 2 ms because the median for 5 ms then comes close to the paper. So this is no proof, but the shape is the same. With 7.5 ms, half of their <a class="word" href="/system-design/words#round-trip" aria-describedby="w-round-trip">round trip</a>, the median jumps to 1,784 ms. In their test the answers also waited for a disk, and their logs had different lengths. Our model has neither.</p>
+<p><strong>What the 30 lines taught that the text did not say.</strong> What counts is the random part compared with the time that a request travels, and not compared with the timeout. So for our etcd cluster over three regions the answer is clear: if requests take 40 ms, timeouts must differ by several hundred. Now the
+advice in the manual to raise the election timeout has a reason (<a class="lesson-name" href="/system-design/concepts/raft">Raft</a>).</p>
+<p><strong>How to check a reading.</strong> Close the paper, draw its main figure from memory, and tell a colleague in two minutes what is lost without the idea. Where you stop is the place to read again.</p>
+</div></section><section class="part" id="part-9"><div class="slot"><span class="n">9</span><h2>When it breaks</h2><span class="said">Common mistakes when reading papers</span></div><div class="lesson part-body">
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>What you notice</th><th>What it usually is</th><th>What to do</th></tr></thead><tbody><tr><td>You stop at page five, again and again</td><td>you read from the first line to the last, or a paper before it is missing</td><td>skim first. Then look at the map, and go one step back</td></tr><tr><td>You can repeat the abstract, and cannot draw anything</td><td>you never got beyond the first pass</td><td>15 minutes with the main figure and a pencil</td></tr><tr><td>In a review somebody says that Google no longer does this</td><td>the line <em>Since</em> is missing in your note</td><td>look for a newer paper of the same company, before you quote</td></tr><tr><td>Your copy of the design reaches a tenth of the numbers</td><td>another load, other hardware, a weak baseline</td><td>read the set-up of the evaluation, and rebuild <em>their</em> test first</td></tr><tr><td>Your implementation of the paper loses data in rare cases</td><td>papers leave out disks that lie, restarts, upgrades, changes of members</td><td>look for errata, the dissertation and test reports. Take a library if there is one</td></tr><tr><td>A number in your document cannot be found in the paper</td><td>it came from a blog about the paper</td><td>open the table, and quote it with its number and its load</td></tr><tr><td>The folder “to read” grows, and the notes do not</td><td>collecting feels like reading</td><td>keep three, delete the rest. The good ones come back</td></tr><tr><td>The reading group dies in week three</td><td>everybody was to read everything</td><td>one person presents 15 minutes, all look at one figure, and one asks what has changed</td></tr></tbody></table></div>
+<p><strong>What to watch.</strong> Count notes and not downloads. If fewer than half of the papers that you open end in a note, they are too hard or not about your work: go back to the first four. And if a decision in your team rests on one paper alone, find a second source before it is final.</p>
+<div class="sources"><ul>
+<li>All 32 papers are linked in part 7. We opened the text of each in December 2026 and checked in it the figures and numbers that stand here, without reading every page. Of PBFT we opened sections 3, 4 and 7. For conflict-free data types we used the overview of 2018, and not the first paper of 2011.</li>
+<li>S. Keshav, <a href="https://www.read.seas.harvard.edu/cs161/2019/pdf/keshav16how.pdf"><em>How to Read a Paper</em></a>, version of 2016, 2 pages: the three passes.</li>
+<li>Leslie Lamport, <a href="https://lamport.azurewebsites.net/pubs/pubs.html"><em>My Writings</em></a>: how <em>The Part-Time Parliament</em> came to be printed eight years late, and what readers miss in <em>Time, Clocks</em>. The 37 pages are from its entry in the references of the Raft paper: pages 133 to 169.</li>
+<li>Castro and Liskov, <a href="https://www.usenix.org/legacy/events/osdi99/full_papers/castro/castro_html/node7.html">section 7 of the PBFT paper</a>: the 3% and the 26%, and why.</li>
+<li>What has changed since then is taken from our lessons and their sources: Colossus in <a class="lesson-name" href="/system-design/concepts/distributed-file-systems">Distributed file systems</a>, KRaft and the correction of 2015 in <a class="lesson-name" href="/system-design/concepts/raft">Raft</a>, the 500 ms in <a class="lesson-name" href="/system-design/concepts/clock-skew">Clock skew</a>, the block of 64 tokens in <a class="lesson-name" href="/system-design/concepts/kv-cache">KV cache</a>.</li>
+<li>The papers often name each other. That Colossus follows GFS stands in the Spanner paper, and how little DynamoDB took over from Dynamo stands in the DynamoDB paper.</li>
+</ul></div><div class="word-card" popover="manual"><b>Consensus</b><p id="w-consensus">Getting a group of machines to agree on one answer even when some of them fail.</p><p class="picture">Like friends settling on a restaurant while two of them are not answering.</p><a href="/system-design/concepts/raft">Lesson: Raft</a></div><div class="word-card" popover="manual"><b>Paxos</b><p id="w-paxos">An older set of rules for getting machines to agree, famous for being hard to follow.</p><p class="picture">Like a vote by post, where some letters never arrive.</p><a href="/system-design/concepts/paxos-and-why-raft-won">Lesson: Paxos and why Raft won</a></div><div class="word-card" popover="manual"><b>Cluster</b><p id="w-cluster">A group of machines that work together and look like one from outside.</p><p class="picture">Like a taxi company: many cars, one phone number.</p></div><div class="word-card" popover="manual"><b>Raft</b><p id="w-raft">A well-known set of rules that lets a group of machines agree on the order of changes.</p><p class="picture">Like a class that elects a speaker, and elects another when the first one is ill.</p><a href="/system-design/concepts/raft">Lesson: Raft</a></div><div class="word-card" popover="manual"><b>Transaction</b><p id="w-transaction">A group of changes that all happen together or not at all.</p><p class="picture">Like a bank transfer: the money never leaves one account without reaching the other.</p><a href="/system-design/concepts/acid-vs-base">Lesson: ACID and BASE</a></div><div class="word-card" popover="manual"><b>Server</b><p id="w-server">A computer, or a program on it, that waits for requests and answers them.</p><p class="picture">Like a waiter: you ask, they bring.</p><a href="/system-design/concepts/peer-to-peer-vs-client-server">Lesson: Peer-to-peer or client-server</a></div><div class="word-card" popover="manual"><b>MapReduce</b><p id="w-mapreduce">Splitting a huge task across many machines, then putting their partial answers together.</p><p class="picture">Like counting the votes in every town first, and adding up the towns afterwards.</p><a href="/system-design/concepts/mapreduce-and-its-legacy">Lesson: MapReduce</a></div><div class="word-card" popover="manual"><b>Metastable failure</b><p id="w-metastable-failure">A breakdown that keeps itself going after the thing that started it is gone.</p><p class="picture">Like a traffic jam that lasts for hours after the accident is cleared.</p><a href="/system-design/concepts/metastable-failure">Lesson: Metastable failure</a></div><div class="word-card" popover="manual"><b>Client</b><p id="w-client">The program that asks for something, such as the app on your phone.</p><p class="picture">Like the customer at a counter.</p><a href="/system-design/concepts/peer-to-peer-vs-client-server">Lesson: Peer-to-peer or client-server</a></div><div class="word-card" popover="manual"><b>CRDT</b><p id="w-crdt">Data built so that separate copies can be changed on their own and still merge without a clash.</p><p class="picture">Like a shared shopping list that keeps everything anyone added.</p><a href="/system-design/concepts/crdts-and-operational-transform">Lesson: CRDTs and operational transform</a></div><div class="word-card" popover="manual"><b>Postgres</b><p id="w-postgres">A popular free database that keeps data in tables.</p><p class="picture">Like a filing cabinet that checks every form before it goes in.</p></div><div class="word-card" popover="manual"><b>Kafka</b><p id="w-kafka">A popular system that keeps messages in order and lets many programs read them at their own pace.</p><p class="picture">Like a diary that many people read, each with a bookmark of their own.</p></div><div class="word-card" popover="manual"><b>vLLM</b><p id="w-vllm">A free program that runs AI models for many people at once.</p><p class="picture">Like one kitchen that cooks for a hundred tables at once.</p></div><div class="word-card" popover="manual"><b>Linearizable</b><p id="w-linearizable">The strictest promise: the system acts as if there were one copy and one thing happened at a time.</p><p class="picture">Like a single sheet of paper that goes from hand to hand.</p><a href="/system-design/concepts/consistency-models-lattice">Lesson: Consistency models</a></div><div class="word-card" popover="manual"><b>Timeout</b><p id="w-timeout">The longest you are willing to wait before giving up.</p><p class="picture">Like hanging up after ten rings.</p><a href="/system-design/concepts/timeouts-how-to-pick-one">Lesson: Timeouts</a></div><div class="word-card" popover="manual"><b>RPC</b><p id="w-rpc">Running a function on another machine as if it were on your own.</p><p class="picture">Like asking a colleague in another city to do a sum, as if they sat beside you.</p><a href="/system-design/concepts/grpc-and-protobuf">Lesson: gRPC</a></div><div class="word-card" popover="manual"><b>Checksum</b><p id="w-checksum">A short number sent with data, used to check that nothing changed on the way.</p><p class="picture">Like writing on the last page of a letter how many pages there are.</p><a href="/system-design/concepts/checksums-and-integrity">Lesson: Checksums and data integrity</a></div><div class="word-card" popover="manual"><b>Queue</b><p id="w-queue">A line of work waiting for something to be free to do it.</p><p class="picture">Like people waiting at a ticket counter.</p><a href="/system-design/concepts/queueing">Lesson: Queueing and utilisation</a></div><div class="word-card" popover="manual"><b>Proxy</b><p id="w-proxy">A go-between that passes messages along for someone else.</p><p class="picture">Like an assistant who answers your phone and puts through the right calls.</p><a href="/system-design/concepts/proxies-forward-vs-reverse">Lesson: Forward and reverse proxy</a></div><div class="word-card" popover="manual"><b>Side effect</b><p id="w-side-effect">Something a program does to the outside world, such as sending an email or charging a card.</p><p class="picture">Like a bell that rings in the street when you press a button indoors.</p><a href="/system-design/concepts/idempotency">Lesson: Idempotency</a></div><div class="word-card" popover="manual"><b>Index</b><p id="w-index">An extra sorted list that lets a search jump to the right place instead of reading everything.</p><p class="picture">Like the last pages of a cookbook, where you look up “lentils” and get a page number.</p><a href="/system-design/concepts/what-is-an-index">Lesson: Database index (B+ tree)</a></div><div class="word-card" popover="manual"><b>Log</b><p id="w-log">A list of what happened, in order, with new lines only ever added at the end.</p><p class="picture">Like a ship’s logbook.</p><a href="/system-design/concepts/queue-vs-log">Lesson: Queue vs. log</a></div><div class="word-card" popover="manual"><b>Write path</b><p id="w-write-path">Everything that happens between sending a change and having it safely stored.</p><p class="picture">Like the way of a letter from your hand into the archive.</p><a href="/system-design/concepts/write-path-read-path">Lesson: Write path and read path</a></div><div class="word-card" popover="manual"><b>LSM tree</b><p id="w-lsm-tree">A way to store data that writes fast by collecting changes first and tidying up later.</p><p class="picture">Like dropping post in a tray all day and filing it in the evening.</p><a href="/system-design/concepts/btree-vs-lsm">Lesson: B-tree vs LSM tree</a></div><div class="word-card" popover="manual"><b>Replication</b><p id="w-replication">Keeping the same data on several machines, so losing one loses nothing.</p><p class="picture">Like three people who all take notes in the same meeting.</p><a href="/system-design/concepts/leader-follower-replication">Lesson: Leader–follower replication</a></div><div class="word-card" popover="manual"><b>Leader</b><p id="w-leader">The one machine in a group that takes the changes and passes them on to the rest.</p><p class="picture">Like the one person holding the pen at the whiteboard.</p><a href="/system-design/concepts/leader-follower-replication">Lesson: Leader–follower replication</a></div><div class="word-card" popover="manual"><b>etcd</b><p id="w-etcd">A small, very reliable store for shared settings and for agreeing who is in charge.</p><p class="picture">Like a small safe for the few papers that everything depends on.</p></div><div class="word-card" popover="manual"><b>Metadata</b><p id="w-metadata">Facts about a file or a message, such as its size, owner and date, but not what is in it.</p><p class="picture">Like the label on a jar, which does not tell you how the jam tastes.</p></div><div class="word-card" popover="manual"><b>ZooKeeper</b><p id="w-zookeeper">A small, very reliable store that other systems use to agree on things such as who is in charge.</p><p class="picture">Like the notice board that every department trusts.</p></div><div class="word-card" popover="manual"><b>Lock</b><p id="w-lock">A marker that lets one program change something while the others wait.</p><p class="picture">Like the bolt on a toilet door.</p><a href="/system-design/concepts/lock-taxonomy-and-granularity">Lesson: Database locks</a></div><div class="word-card" popover="manual"><b>Protocol</b><p id="w-protocol">The agreed rules two machines follow when they talk to each other.</p><p class="picture">Like saying “over” at the end of a radio message.</p><a href="/system-design/concepts/network-layers">Lesson: Network layers</a></div><div class="word-card" popover="manual"><b>Production</b><p id="w-production">The live system that real people use, as opposed to a practice copy.</p><p class="picture">Like opening night, compared with a rehearsal.</p></div><div class="word-card" popover="manual"><b>Latency</b><p id="w-latency">How long you wait for one answer.</p><p class="picture">Like the time between ordering a coffee and holding it.</p><a href="/system-design/concepts/throughput-vs-latency">Lesson: Throughput vs latency</a></div><div class="word-card" popover="manual"><b>DynamoDB</b><p id="w-dynamodb">Amazon’s database for very large apps, where you fetch items by their ID.</p><p class="picture">Like a cloakroom with as many hooks as you need.</p></div><div class="word-card" popover="manual"><b>Cassandra</b><p id="w-cassandra">A database spread over many machines, with no single one in charge.</p><p class="picture">Like a choir that sings without a conductor.</p></div><div class="word-card" popover="manual"><b>Commit</b><p id="w-commit">To make a group of changes final, so they stay even after a crash.</p><p class="picture">Like signing a contract.</p><a href="/system-design/concepts/wal-and-fsync">Lesson: Write-ahead log and fsync</a></div><div class="word-card" popover="manual"><b>Coordination</b><p id="w-coordination">Machines checking with each other before they act, which costs time.</p><p class="picture">Like picking a restaurant with ten friends.</p><a href="/system-design/concepts/coordination-avoidance">Lesson: Coordination avoidance</a></div><div class="word-card" popover="manual"><b>SQL</b><p id="w-sql">The language most databases use for questions and changes.</p><p class="picture">Like ordering a meal: you say what you want, and not how to cook it.</p><a href="/system-design/concepts/sql-vs-nosql">Lesson: SQL vs NoSQL</a></div><div class="word-card" popover="manual"><b>Foreign key</b><p id="w-foreign-key">A value that refers to a row in another table, such as the customer number on an order.</p><p class="picture">Like the table number on a restaurant bill.</p><a href="/system-design/concepts/normalization-and-normal-forms">Lesson: Normalization and normal forms</a></div><div class="word-card" popover="manual"><b>Partition</b><p id="w-partition">One slice of the data or the work, handled apart from the other slices.</p><p class="picture">Like the lanes of a running track.</p><a href="/system-design/concepts/range-vs-hash-partitioning">Lesson: Range vs hash partitioning</a></div><div class="word-card" popover="manual"><b>S3</b><p id="w-s3">Amazon’s online file store, which keeps huge numbers of files cheaply.</p><p class="picture">Like a warehouse where you rent only as much space as you use.</p><a href="/system-design/concepts/object-storage-durability">Lesson: Object storage and durability</a></div><div class="word-card" popover="manual"><b>Thread</b><p id="w-thread">One line of work inside a program, which can have many going at once.</p><p class="picture">Like one cook in a kitchen that has several.</p><a href="/system-design/concepts/blocking-vs-async">Lesson: Blocking vs async</a></div><div class="word-card" popover="manual"><b>Broker</b><p id="w-broker">The program in the middle that takes in messages and hands them on.</p><p class="picture">Like a post office.</p><a href="/system-design/concepts/broker-vs-brokerless">Lesson: Broker vs. brokerless</a></div><div class="word-card" popover="manual"><b>Stream</b><p id="w-stream">Data that keeps arriving, piece by piece, with no end.</p><p class="picture">Like a river, compared with a bucket of water.</p><a href="/system-design/concepts/batch-vs-stream-lambda-vs-kappa">Lesson: Batch or stream, lambda, kappa</a></div><div class="word-card" popover="manual"><b>Batch</b><p id="w-batch">A group of items handled together in one go.</p><p class="picture">Like baking twenty loaves at once instead of one at a time.</p><a href="/system-design/concepts/throughput-vs-latency">Lesson: Throughput vs latency</a></div><div class="word-card" popover="manual"><b>Throughput</b><p id="w-throughput">How much work gets finished each second.</p><p class="picture">Like counting the cars that pass a toll gate in an hour, not how fast each one drives.</p><a href="/system-design/concepts/throughput-vs-latency">Lesson: Throughput vs latency</a></div><div class="word-card" popover="manual"><b>Certificate</b><p id="w-certificate">A signed file that proves a website or machine is who it says it is.</p><p class="picture">Like an ID card from an office everyone trusts.</p><a href="/system-design/concepts/certificates-and-revocation">Lesson: Certificates and revocation</a></div><div class="word-card" popover="manual"><b>NIC</b><p id="w-nic">The part of a computer that plugs it into the network.</p><p class="picture">Like the plug in the wall where the phone line comes in.</p><a href="/system-design/concepts/single-machine-ceiling">Lesson: The limits of one machine</a></div><div class="word-card" popover="manual"><b>Follower</b><p id="w-follower">A machine that copies everything the one in charge does, ready to step in.</p><p class="picture">Like a co-pilot who sees every move and could take over.</p><a href="/system-design/concepts/leader-follower-replication">Lesson: Leader–follower replication</a></div><div class="word-card" popover="manual"><b>Median</b><p id="w-median">The middle value when everything is lined up from smallest to largest.</p><p class="picture">Like the height of the person in the middle of a line sorted by height.</p><a href="/system-design/concepts/percentiles">Lesson: Percentiles (p50, p95, p99)</a></div><div class="word-card" popover="manual"><b>Round trip</b><p id="w-round-trip">A message going out and its reply coming back.</p><p class="picture">Like posting a letter and waiting for the answer.</p><a href="/system-design/concepts/connection-setup-cost">Lesson: Connection setup cost</a></div>  </div></section> <section id="asked" class="after"> <section class="asked"> <div class="slot"><h2>Interview questions</h2></div> <p class="asked-lede">Say your answer aloud before you open it. Talking is half of the job.</p> <ol> <li> <p class="asked-who">Everybody is asked this</p> <details> <summary><span>Which idea of the MapReduce paper is still in use, and which is not?</span></summary> <div class="asked-a"> <p>The first idea lives in every batch engine: write functions without side effects, cut the input into pieces, and if a machine dies or is slow, run its piece again. In the paper a sort finished in 933 seconds although 200 of 1,746 workers were killed. Without failures it took 891. That is 5%.</p><p>What has gone is the rigid shape, one map and one reduce with all results on disk in between. Newer engines run a whole graph of steps. And Google itself moved its web index from batches to Percolator, because a changed page should not wait for the next full run.</p> <p class="asked-then"><b>Then they ask:</b> <span>Why does running a piece twice do no harm in MapReduce, and when would it?</span></p> </div> </details> </li><li>  <details> <summary><span>What does Lamport’s paper on clocks give you that a wall clock cannot?</span></summary> <div class="asked-a"> <p>It gives an order that never contradicts cause and effect. Each machine counts, sends its number along with every message, and the receiver jumps past it. If one event could have caused another, it has the smaller number, however wrong the wall clocks are.</p><p>The limit is that it does not work backwards. A smaller number does not prove that one caused the other, and for that I need vector clocks. The second half of the idea is the one that people miss: if all machines process the same commands in the same order, they have the same state. That is the replicated state machine under Raft.</p> <p class="asked-then"><b>Then they ask:</b> <span>Where in Raft do you find such a clock?</span></p> </div> </details> </li><li> <p class="asked-who">The harder one</p> <details> <summary><span>You find a benchmark in a paper that supports your design. What do you check before you quote it?</span></summary> <div class="asked-a"> <p>Four things. What is it compared with, and is that a good version of the other system? Which load: size of the data, share of reads, conflicts? Which hardware and network? And is it a mean, or a high percentile with failures?</p><p>My example is PBFT. Its abstract says 3% slower than NFS. The same paper says 26% slower than its own server without replication. Both are true. NFS wrote to disk before each answer, and the new system replaced that by copies in memory. So if my server has no slow disk to replace, my price is nearer to 26%.</p> <p class="asked-then"><b>Then they ask:</b> <span>Which number would you put into your design document?</span></p> </div> </details> </li><li>  <details> <summary><span>What does the Dynamo paper give up, and who still builds like that?</span></summary> <div class="asked-a"> <p>It gives up one agreed value. A write is accepted if two of three copies take it, even in a network cut with stand-in machines. So two versions can exist, and the application has to merge them. For a shopping cart that was right: a refused “add to cart” costs a sale. In the paper 99.94% of the reads saw exactly one version.</p><p>Cassandra still builds without a leader. DynamoDB, in spite of its name, does not: each partition has a leader chosen with Multi-Paxos. I say that aloud in an interview, because the two are mixed up all the time.</p> <p class="asked-then"><b>Then they ask:</b> <span>How would you merge two versions of a leave request?</span></p> </div> </details> </li><li> <p class="asked-who">For a senior job</p> <details> <summary><span>Why does Spanner need special clocks, and CockroachDB not?</span></summary> <div class="asked-a"> <p>Both want this: if a transaction ends before another starts, it gets the smaller timestamp. Spanner knows how wrong its clocks can be, a few milliseconds, because of GPS and atomic clocks. Before it reports a commit, it waits until that time has passed for certain.</p><p>CockroachDB runs on ordinary NTP and assumes at most 500 ms of error. Waiting that long for each write is impossible, so it moves the price to the reader. If a read meets a value in the uncertain stretch, it starts again with a later timestamp. So the promise is a little weaker, and a node whose clock is too far off has to stop itself. It is the same problem with the bill sent to somebody else.</p> <p class="asked-then"><b>Then they ask:</b> <span>Which of the two do you want for a report that reads a million rows?</span></p> </div> </details> </li> </ol><details class="asked-more"><summary>2 more questions</summary><ol> <li> <p class="asked-who">The harder one</p> <details> <summary><span>What does the Raft paper leave out that a production system needs?</span></summary> <div class="asked-a"> <p>The paper has the core, and also membership changes, snapshots and correct reads. It is short on what operators meet later. A machine that was cut off returns with a high term and throws out a healthy leader. Pre-vote prevents that, and it is in the dissertation. The simpler way to change members, one at a time, had a mistake that was corrected in 2015.</p><p>It also assumes that what was written to disk can be read again. And one group does not scale: a large database runs thousands of groups, with problems of their own. So I would take a tested library, and use the paper to understand its logs and settings.</p> <p class="asked-then"><b>Then they ask:</b> <span>Which of these has caused a real outage?</span></p> </div> </details> </li><li> <p class="asked-who">For a senior job</p> <details> <summary><span>When is a paper from 1978 a better source than last year’s blog post?</span></summary> <div class="asked-a"> <p>When my question is about what is possible, and not about a product. An impossibility, an ordering, a definition such as linearizable: those do not age, and the original says exactly under which assumptions it holds. A blog post often drops the assumption, and that is the part I need.</p><p>For everything with a number in it I turn round. The GFS paper from 2003 defends a single master, and Google has moved on since. For limits, prices and defaults I take the manual, for “how did it fail” an incident report. And before I quote an old paper, I look for one that cites it and disagrees.</p> <p class="asked-then"><b>Then they ask:</b> <span>Name an old design decision that was right then and is wrong now.</span></p> </div> </details> </li> </ol></details> </section> </section>  <section class="remember" aria-labelledby="remember"> <h2 id="remember">What to remember</h2> <ol><li>A systems paper is one question, one idea and one piece of evidence. If you cannot name the three, read the abstract, the figures and the conclusion again, and nothing else.</li><li>Read backwards from a goal. Everything older than the FoundationDB paper is 13 hours on our map, what it builds on is 5.</li><li>In 30 minutes: 5 to skim and decide, 15 for the mechanism, 5 for one number, 5 for a note.</li><li>A benchmark compares two things. PBFT was 3% slower than NFS, and 26% slower than itself without replication.</li><li>A paper gives the reason, and its numbers are old. Names stay when designs change: DynamoDB is not Dynamo.</li></ol> </section> <section class="where-next" aria-label="Where to go next"> <div class="onward"> <h2>Cache writing strategies</h2> <p>Cache-aside, write-through, write-behind and other caching strategies</p> <p class="onward-go"> <a class="main-button" href="/system-design/concepts/cache-writing-strategies">Next: Cache writing strategies</a>  </p> </div>  </section> </article>  <nav class="parts-line" aria-label="The parts of this lesson"> <ol data-parts-list> <li><a href="#part-1"><span class="n">1</span><span class="name">The problem</span></a></li><li><a href="#part-2"><span class="n">2</span><span class="name">Try it</span></a></li><li><a href="#part-3"><span class="n">3</span><span class="name">The idea</span></a></li><li><a href="#part-4"><span class="n">4</span><span class="name">How it works</span></a></li><li><a href="#part-5"><span class="n">5</span><span class="name">The numbers</span></a></li><li><a href="#part-6"><span class="n">6</span><span class="name">When to use what</span></a></li><li><a href="#part-7"><span class="n">7</span><span class="name">In real life</span></a></li><li><a href="#part-8"><span class="n">8</span><span class="name">Do it yourself</span></a></li><li><a href="#part-9"><span class="n">9</span><span class="name">When it breaks</span></a></li> <li><a href="#asked"><span class="n">10</span><span class="name">Interview questions</span></a></li> </ol> </nav> </div> <script type="module" src="/system-design/_astro/_...slug_.astro_astro_type_script_index_0_lang.C-WGQ_Ao.js"></script>  </main> <footer class="site-foot"> <p>Three free courses for engineers: system design, AI and algorithms. Every number in a simulation is worked out in your browser while you watch.</p> <nav aria-label="Everything on this site"> <div><p>Learn</p><a href="/system-design/start">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a></div><div><p>Look something up</p><a href="/system-design/concepts">All lessons</a><a href="/system-design/systems">All systems</a><a href="/system-design/problems">Written designs</a><a href="/system-design/tech">Tools</a><a href="/system-design/recipes">Code recipes</a><a href="/system-design/words">Glossary</a><a href="/system-design/map">Concept map</a></div><div><p>Try something out</p><a href="/system-design/visuals">Simulations</a><a href="/system-design/lab">System lab</a><a href="/system-design/ai/serve">LLM serving simulator</a><a href="/system-design/ai/chips">Chip explorer</a><a href="/system-design/ai/models">Model explorer</a><a href="/system-design/ai/code">AI code gym</a><a href="/system-design/dsa/which">Pattern practice</a></div> </nav> </footer> </div> </div> <script type="module">const a=document.documentElement,h=document.getElementById("app"),t=document.querySelector(".topbar .more"),n=document.getElementById("menu-toggle"),s=document.getElementById("rail-toggle"),o=e=>e?.getAttribute("aria-expanded")==="true";document.fonts.ready.then(()=>{const e=a.dataset.theme;a.dataset.theme=e??(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),e||delete a.dataset.theme});const l=e=>{n.setAttribute("aria-expanded",String(e)),t.open=e,a.style.overflow=e?"hidden":""},d=e=>{s&&(s.setAttribute("aria-expanded",String(e)),h.dataset.rail=e?"open":"closed",e&&dispatchEvent(new Event("rail-open")))};n.addEventListener("click",()=>{d(!1),l(!o(n))});s?.addEventListener("click",()=>{l(!1),d(!o(s))});document.addEventListener("click",e=>{const r=e.target;t.open&&!o(n)&&!t.contains(r)&&(t.open=!1),o(s)&&!r.closest("#rail, #rail-toggle, .parts-line")&&d(!1)});t.addEventListener("focusout",e=>{!o(n)&&e.relatedTarget&&!t.contains(e.relatedTarget)&&(t.open=!1)});addEventListener("keydown",e=>{e.key==="Escape"&&(o(n)?(l(!1),n.focus()):t.open?(t.open=!1,t.querySelector("summary").focus()):o(s)&&(d(!1),s.focus()))});document.addEventListener("keydown",e=>{const r=e.target.closest?.('[role="tab"]'),i={ArrowRight:1,ArrowLeft:-1}[e.key];if(!r||!i||e.defaultPrevented)return;const c=[...r.closest('[role="tablist"]').querySelectorAll('[role="tab"]')],m=c[(c.indexOf(r)+i+c.length)%c.length];e.preventDefault(),e.stopPropagation(),m.focus(),m.click()});const f=()=>{l(!1),d(!1)};matchMedia("(min-width: 46.01rem)").addEventListener("change",f);addEventListener("pageshow",e=>{e.persisted&&f()});document.getElementById("theme").addEventListener("click",()=>{const e=(a.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";a.dataset.theme=e?"light":"dark";try{localStorage.setItem("theme",a.dataset.theme)}catch{}dispatchEvent(new Event("themechange"))});</script> </body> </html>

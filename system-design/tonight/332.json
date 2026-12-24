@@ -1,1 +1,0 @@
-{"to":"concepts/failure-detection","name":"Failure detection","see":"Many machines “die” in the same second.","choose":["The watcher or a switch is the problem.","The limit is shorter than the pauses of your machines.","A dead connection in the pool, and no timeout."],"right":0,"act":"Look from a second place, and brake automatic replacement.","at":"04:09"}

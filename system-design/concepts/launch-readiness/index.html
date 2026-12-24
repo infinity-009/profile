@@ -1,0 +1,741 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Launch readiness review | System Design, Visually</title><meta name="description" content="A readiness review goes through a new service before it meets its users, and asks for a proof behind every answer. You will learn the six questions, how to try a service with real traffic that nobody sees, how to open it in steps with a limit that stops it, and which findings you insist on when the date is fixed."><meta property="og:title" content="Launch readiness review"><meta property="og:description" content="A readiness review goes through a new service before it meets its users, and asks for a proof behind every answer. You will learn the six questions, how to try a service with real traffic that nobody sees, how to open it in steps with a limit that stops it, and which findings you insist on when the date is fixed."><meta property="og:image" content="https://www.mallikarjunreddy.com/system-design/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="color-scheme" content="light dark"><link rel="preload" as="font" type="font/woff2" href="/system-design/_astro/instrument-sans-latin-wght-normal.BbzFLZTg.woff2" crossorigin><link rel="icon" type="image/svg+xml" href="/system-design/favicon.svg"><script>
+      // Before the first paint, so the page never flashes the wrong theme. ?theme=dark wins for one visit only.
+      document.documentElement.dataset.js = '';
+      try {
+        const q = new URLSearchParams(location.search).get('theme');
+        const t = q === 'dark' || q === 'light' ? q : localStorage.getItem('theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script><script>{function lastPages(text, base) {
+let all;
+try { all = JSON.parse(text); } catch { return []; }
+if (!all || typeof all !== 'object' || Array.isArray(all)) return [];
+return Object.entries(all)
+.filter(([course, p]) => ['start', 'ai', 'dsa'].includes(course) && typeof p?.to === 'string' && p.to.startsWith(base + '/') && !p.to.includes('//') && typeof p.name === 'string' && p.name)
+.map(([course, { to, name, step }]) => ({ course, to, name, step: typeof step === 'string' ? step : '' }))
+.reverse();
+}
+function openPage(text, base, { course, to, name, step }) {
+const before = lastPages(text, base).reverse().filter((p) => p.course !== course);
+return JSON.stringify(Object.fromEntries([...before, { course, to, name, step }].map(({ course: c, ...p }) => [c, p])));
+}
+
+const base = '/system-design';
+const kept = () => { try { return localStorage.getItem('sdv.last.v1'); } catch { return null; } };
+try { localStorage.setItem('sdv.last.v1', openPage(kept(), base, { ...{"course":"start","name":"Launch readiness review","step":"phone-at-night"}, to: location.pathname })); } catch { /* storage is blocked */ }
+}</script><style>:root{--word-card: min(21rem, 100vw - 2rem)}a.word,a.word:hover{color:inherit;text-decoration:underline dotted 1.5px var(--slate);text-underline-offset:.26em;cursor:help}a.word:hover,a.word[aria-expanded=true]{color:var(--ink);text-decoration-color:var(--ink)}.word-card[popover]{position:absolute;inset:auto;width:var(--word-card);margin:0;padding:1rem 1.2rem 1.1rem;border:1px solid var(--edge-hi);border-radius:var(--r-panel);background:var(--panel);color:var(--ink);font:400 1rem/1.5 var(--face)}.word-card b{display:block;font:560 1.125rem/1.35 var(--face);letter-spacing:-.018em}.word-card p{margin:.25rem 0 0;color:var(--ink-soft);text-wrap:pretty}.word-card .picture{color:var(--slate)}.word-card a{display:inline-block;margin-top:.6rem}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.DqY6v2Ak.css">
+<style>.crumbs[data-astro-cid-5qhezwrn]{display:flex;margin-bottom:.9rem;flex-wrap:wrap;gap:.1rem 1.2rem;font:480 .95rem/1.5 var(--face);color:var(--slate)}.crumbs[data-astro-cid-5qhezwrn] ol[data-astro-cid-5qhezwrn]{display:flex;flex-wrap:wrap;gap:0;margin:0;padding:0;list-style:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]{display:flex;margin:0;padding:0}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:not(:last-child):after{content:"›";align-self:center;margin:0 .55rem}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{color:var(--ink-soft);text-decoration:none}.crumbs[data-astro-cid-5qhezwrn] li[data-astro-cid-5qhezwrn]:last-child a[data-astro-cid-5qhezwrn]{color:var(--ink)}.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]:hover{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}@media(max-width:40rem){.crumbs[data-astro-cid-5qhezwrn] a[data-astro-cid-5qhezwrn]{display:inline-block;padding:.3rem 0}}
+.ways{table-layout:fixed;min-width:40rem}.ways :is(th,td){min-width:0;padding:1.1rem 1.6rem 1.2rem 0}.ways tr>:first-child{width:8.2rem;padding-right:1rem}.ways tbody th{color:var(--slate);font:400 1rem/1.5 var(--face)}.ways tbody td{color:var(--ink-soft);font:400 1rem/1.55 var(--face)}.ways tbody tr:first-child td{color:var(--ink)}.ways thead th{padding-bottom:1.3rem;vertical-align:top}.ways thead a{color:var(--ink);font:var(--title-w) 1.35rem/1.15 var(--face);letter-spacing:-.03em;text-decoration:none}.ways thead a:hover{text-decoration:underline;text-decoration-thickness:1px}@media(max-width:46rem){.ways{display:block;min-width:0}.ways thead{display:none}.ways :is(tbody,tr,th,td){display:block}.ways tr>:first-child{width:auto}.ways tbody tr{padding:1.3rem 0 1.2rem;border-top:1px solid var(--edge-hi)}.ways tbody :is(th,td){padding:0;border:0}.ways tbody th{padding-bottom:.2rem;color:var(--ink);font:var(--title-w) 1.25rem/1.25 var(--face);letter-spacing:-.025em}.ways tbody td{margin-top:.7rem}.ways td[data-way]:before{content:attr(data-way);display:block;color:var(--slate)}.ways tbody td:not([data-way]) a{display:block;padding:.35rem 0}}.ways small{display:block;margin-top:.4rem;color:var(--slate);font:400 1rem/1.4 var(--face)}p[data-astro-cid-sjh5edtt]{max-width:37rem;margin:.9rem 0 2rem;color:var(--ink-soft);font-size:1.125rem}
+.inshort{container-type:inline-size;display:grid;gap:1.2rem}.inshort h2{margin:0;font-size:1.3rem;line-height:1.2;letter-spacing:-.025em}.inshort p{margin:0}.is-what{max-width:41rem;margin-top:-.95rem!important;color:var(--ink);font-size:1.125rem;line-height:1.55;text-wrap:pretty}.is-drawing{display:grid;gap:1.5rem;position:relative;padding:1.3rem 1.4rem;border:1px solid var(--edge);border-radius:var(--r-panel);background:var(--map)}.is-drawing figure{display:grid;gap:.7rem;margin:0}.is-drawing figure+figure{padding-top:1.4rem;border-top:1px solid var(--edge)}.is-drawing figcaption{color:var(--ink-soft);font:560 1rem/1.3 var(--face);letter-spacing:-.015em}.is-drawing svg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--face)}.is-drawing svg.is-tall{display:none}.is-line{fill:none;stroke:var(--slate);stroke-width:1.5}.is-head{fill:var(--slate)}.is-drawing text{text-anchor:middle;fill:var(--ink);font-weight:560;letter-spacing:-.012em}.is-drawing .is-says{fill:var(--ink-soft);font-weight:480;letter-spacing:0;stroke:var(--map);stroke-width:6px;stroke-linejoin:round;paint-order:stroke}.is-body{fill:var(--panel);stroke:var(--edge-hi)}.is-sign{fill:none;stroke:var(--ink-soft);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.is-box[data-mark] .is-body{fill:var(--ink);stroke:var(--ink)}.is-box[data-mark] text{fill:var(--paper);font-weight:600}.is-box[data-mark] .is-sign{stroke:var(--paper)}.is-ring{fill:none;stroke:var(--line-cyan);stroke-width:2;opacity:0;transition:opacity .16s}.is-dot{opacity:0;fill:var(--dot-c);offset-rotate:0deg;filter:drop-shadow(0 0 calc(5px * var(--glow) * 2) var(--dot-c))}.is-dot[data-c="0"]{--dot-c: var(--line-cyan)}.is-dot[data-c="1"]{--dot-c: var(--line-violet)}.is-dot[data-c="2"]{--dot-c: var(--line-blue)}.is-below{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:1rem 2.6rem}.is-how{max-width:41rem;margin:0;padding:0;list-style:none;counter-reset:how;gap:0}.is-how li{counter-increment:how;display:grid;grid-template-columns:2.4rem minmax(0,1fr);align-items:baseline;margin:0;padding:.3rem 0;color:var(--ink);font-size:1rem;line-height:1.42;cursor:default}.is-how li:before{content:counter(how);display:grid;place-items:center;width:1.65rem;height:1.65rem;border:1px solid var(--edge-hi);border-radius:50%;color:var(--ink-soft);font:480 .88rem/1 var(--mono);transition:border-color .16s,color .16s}.is-how li:hover:before{border-color:var(--line-cyan);color:var(--ink)}.is-when{display:grid;align-content:start;gap:.8rem;margin:.3rem 0 0;font-size:1rem}.is-when dt{font-weight:560}.is-when dd{margin:.1rem 0 0;color:var(--ink-soft);line-height:1.5}.inshort:has(.is-how li:nth-child(1):hover) [data-steps~="1"] .is-ring,.inshort:has(.is-how li:nth-child(2):hover) [data-steps~="2"] .is-ring,.inshort:has(.is-how li:nth-child(3):hover) [data-steps~="3"] .is-ring,.inshort:has(.is-how li:nth-child(4):hover) [data-steps~="4"] .is-ring,.inshort:has(.is-how li:nth-child(5):hover) [data-steps~="5"] .is-ring{opacity:1}@media(prefers-reduced-motion:no-preference){.inshort[data-live] .is-dot{animation:is-go 1.15s cubic-bezier(.45,.05,.55,.95) var(--at) both}.inshort[data-live] .is-ring{animation-name:var(--rings);animation-duration:2.6s}.inshort[data-live] .is-how li:before{animation:is-now 2.6s var(--at)}}@keyframes is-go{0%{offset-distance:0%;opacity:0}8%,92%{opacity:1}to{offset-distance:100%;opacity:0}}@keyframes is-on{10%,88%{opacity:1}}@keyframes is-now{10%,88%{border-color:var(--line-cyan);background:var(--line-cyan);color:var(--on-line)}}@container (max-width: 36rem){.is-below{grid-template-columns:minmax(0,1fr)}.is-drawing{padding:1.1rem .7rem}.is-drawing svg.is-wide{display:none}.is-drawing svg.is-tall{display:block;max-width:25rem;margin-inline:auto}}
+</style>
+<link rel="stylesheet" href="/system-design/_astro/_slug_.K9liMedN.css">
+<link rel="stylesheet" href="/system-design/_astro/_slug_.C14TmcZF.css"><script type="module" src="/system-design/_astro/page.DzuP52XJ.js"></script></head> <body> <a class="skip" href="#main">Skip to the page</a> <header class="topbar"> <a class="home-mark" href="/system-design/" aria-label="Home"> <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 23h8L22 9h8" fill="none" stroke="currentColor" stroke-width="2.8"></path><circle cx="16" cy="16" r="4.4" fill="var(--paper)" stroke="currentColor" stroke-width="2.8"></circle></svg> <span>System Design</span> </a> <button class="bar-button for-lessons" id="rail-toggle" type="button" aria-expanded="false" aria-controls="rail">This step</button> <button class="bar-button for-menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="places">Menu</button> <div class="places" id="places"> <nav aria-label="Main"> <a href="/system-design/start" aria-current="true">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a> <details class="more"> <summary>Look up</summary> <div class="more-list"> <div> <p>Look something up</p> <a href="/system-design/concepts"><b>All lessons</b>System design lessons by area, with a filter</a><a href="/system-design/systems"><b>All systems</b>WhatsApp, UPI, Uber and the others, designed in full</a><a href="/system-design/problems"><b>Written designs</b>Design documents, one decision at a time</a><a href="/system-design/tech"><b>Tools</b>Postgres, Redis, Kafka: internals, limits, when to choose which</a><a href="/system-design/recipes"><b>Code recipes</b>Locks, idempotency, rate limits: code with its test</a><a href="/system-design/words"><b>Glossary</b>Every technical term in one sentence</a><a href="/system-design/map"><b>Concept map</b>What to read before a lesson you want to reach</a> </div><div> <p>Try something out</p> <a href="/system-design/visuals"><b>Simulations</b>Every simulation of the lessons on one page</a><a href="/system-design/lab"><b>System lab</b>Connect servers, caches and queues, and load them</a><a href="/system-design/ai/serve"><b>LLM serving simulator</b>Tune batching and memory while requests arrive</a><a href="/system-design/ai/chips"><b>Chip explorer</b>What a GPU can do for the model you choose</a><a href="/system-design/ai/models"><b>Model explorer</b>GPT-2, Llama, DeepSeek: every layer, drawn to scale</a><a href="/system-design/ai/code"><b>AI code gym</b>Write attention, Adam or BPE in Python, checked here</a><a href="/system-design/dsa/which"><b>Pattern practice</b>Read a problem, name the pattern that solves it</a> </div> </div> </details> </nav> </div> <button class="search-open" id="site-search-open" type="button" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <span>Search</span> <kbd>/</kbd> </button> <dialog class="search" id="site-search" aria-label="Search the whole site"> <div class="search-box"> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg> <input type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="site-search-list" aria-label="What are you looking for?" placeholder="What are you looking for?"> <button type="button">Close</button> </div> <div class="search-list" id="site-search-list" role="listbox" aria-label="Pages"> <p class="search-none search-wait" aria-hidden="true">One moment. The list of pages is on its way.</p> </div> <p class="sr-only" role="status"></p> </dialog> <script>
+  {
+    const sheet = document.getElementById('site-search');
+    const input = sheet.querySelector('input');
+    const show = () => {
+      if (sheet.open) return;
+      sheet.showModal();
+      input.focus(); // in the same breath as the press, or a phone keeps its keyboard down
+      input.select();
+      sheet.dispatchEvent(new Event('opened'));
+    };
+    document.getElementById('site-search-open').addEventListener('click', show);
+    sheet.querySelector('button').addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); }); // the page behind it
+
+    const mac = /Mac/.test(navigator.platform);
+    addEventListener('keydown', (e) => {
+      const typing = e.target.closest?.('textarea, select, [contenteditable], input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"])');
+      // On a Mac, Ctrl K cuts to the end of the line in every text box, so there it is left alone.
+      const k = e.key.toLowerCase() === 'k' && !e.altKey && !e.shiftKey && (e.metaKey || (e.ctrlKey && !(mac && typing)));
+      if (!k && (e.key !== '/' || typing || e.metaKey || e.ctrlKey || e.altKey)) return;
+      e.preventDefault();
+      show();
+    });
+    // Some pages listen for letters on the whole window. What is typed in here is none of their business.
+    sheet.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || (e.ctrlKey && !mac))) { e.preventDefault(); sheet.close(); }
+    });
+  }
+</script> <script type="module" src="/system-design/_astro/Search.astro_astro_type_script_index_0_lang.Dbk7X3jN.js"></script> <button class="icon-button" id="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark"> <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"></path></svg> <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z"></path></svg> </button> </header> <div class="app" id="app"> <aside class="rail" id="rail"><nav class="rail-step" aria-label="The lessons of this step"><p><small>Every area in depth, step 30 of 45</small><a href="/system-design/start#phone-at-night">Alerting and incident response</a></p><ol><li><a href="/system-design/concepts/alerting-on-symptoms">Alerting on symptoms</a></li><li><a href="/system-design/concepts/runbooks-and-oncall">Runbooks, on-call, and escalation</a></li><li><a href="/system-design/concepts/the-database-is-slow">Debugging a slow database</a></li><li><a href="/system-design/concepts/incident-command-and-postmortems">Incident command, postmortems</a></li><li><a href="/system-design/concepts/trust-but-verify">Continuous data reconciliation</a></li><li><a href="/system-design/concepts/launch-readiness" aria-current="page">Launch readiness review</a><ol class="rail-parts" data-parts-list><li><a href="#part-1"><span>1</span>The problem</a></li><li><a href="#part-2"><span>2</span>Try it</a></li><li><a href="#part-3"><span>3</span>The idea</a></li><li><a href="#part-4"><span>4</span>How it works</a></li><li><a href="#part-5"><span>5</span>The numbers</a></li><li><a href="#part-6"><span>6</span>When to use what</a></li><li><a href="#part-7"><span>7</span>In real life</a></li><li><a href="#part-8"><span>8</span>Do it yourself</a></li><li><a href="#part-9"><span>9</span>When it breaks</a></li><li><a href="#asked"><span></span>Interview questions</a></li></ol></li><li><a href="/system-design/tech/redis">The tool: Redis</a></li><li class="rail-on"><a href="/system-design/start#who-are-you"><small>Next step</small>Authentication and sessions</a></li></ol></nav></aside> <div> <main id="main" tabindex="-1">  <div class="read-page"> <article class="read"> <header class="masthead"> <nav class="crumbs" aria-label="Where you are" data-astro-cid-5qhezwrn> <ol data-astro-cid-5qhezwrn><li data-astro-cid-5qhezwrn><a href="/system-design/start" data-astro-cid-5qhezwrn>System design</a></li><li data-astro-cid-5qhezwrn><a href="/system-design/start#deeper" data-astro-cid-5qhezwrn>Every area in depth</a></li><li data-astro-cid-5qhezwrn><a href="/system-design/start#phone-at-night" data-astro-cid-5qhezwrn>Step 30: Alerting and incident response</a></li></ol> <span data-astro-cid-5qhezwrn>Lesson 6 of 6</span> </nav>  <h1>Launch readiness review</h1> <p class="surprise">Launch readiness review: load, dark launch, staged rollout and a kill switch</p> <p class="why-now">  
+About 29 minutes, and it builds on <a href="/system-design/concepts/slos">SLOs and error budgets</a>, <a href="/system-design/concepts/capacity-planning-and-load-testing">Capacity planning and load testing</a> and <a href="/system-design/concepts/runbooks-and-oncall">Runbooks, on-call, and escalation</a>.
+</p> </header> <section class="inshort" aria-labelledby="in-short"> <h2 id="in-short">In short</h2> <p class="is-what">A readiness review checks, before a launch, whether a service can be run in production. It covers load, dependencies, alarms, the way back and data. Each answer needs a proof that somebody tried. The launch then goes out in steps, with a limit that stops it.</p> <div class="is-drawing"> <figure role="img" aria-label="Six questions (a proof for each), then Dark launch (the load holds), then 1%, then 10% (enough data, all good), then 50%, then 100%">  <svg class="is-wide" viewBox="-6 -6 752 109" aria-hidden="true">  <path class="is-line" d="M118.2 48.2L198.6 48.2"></path> <path class="is-head" d="M205.6 48.2l-7 -4.5v9z"></path> <path class="is-line" d="M306.8 48.2L387.2 48.2"></path> <path class="is-head" d="M394.2 48.2l-7 -4.5v9z"></path> <path class="is-line" d="M500.4 48.2L612.8 48.2"></path> <path class="is-head" d="M619.8 48.2l-7 -4.5v9z"></path> <circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M118.2 48.2L198.6 48.2'); --at: 0.30s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M306.8 48.2L387.2 48.2'); --at: 1.57s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M500.4 48.2L612.8 48.2'); --at: 2.84s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M118.2 48.2L198.6 48.2'); --at: 2.00s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M306.8 48.2L387.2 48.2'); --at: 3.27s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M500.4 48.2L612.8 48.2'); --at: 4.54s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M118.2 48.2L198.6 48.2'); --at: 3.70s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M306.8 48.2L387.2 48.2'); --at: 4.97s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M500.4 48.2L612.8 48.2'); --at: 6.24s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M118.2 48.2L198.6 48.2'); --at: 5.40s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M306.8 48.2L387.2 48.2'); --at: 6.67s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M500.4 48.2L612.8 48.2'); --at: 7.94s"></circle> <text class="is-says" font-size="14"><tspan x="158.9" y="22.1">a proof</tspan><tspan x="158.9" y="39.2">for each</tspan></text><text class="is-says" font-size="14"><tspan x="347.5" y="22.1">the load</tspan><tspan x="347.5" y="39.2">holds</tspan></text><text class="is-says" font-size="14"><tspan x="557.1" y="22.1">enough data,</tspan><tspan x="557.1" y="39.2">all good</tspan></text> <g class="is-box" data-mark data-steps="2"> <rect class="is-ring" x="-4" y="6.030000000000001" width="126.2" height="84.25999999999999" rx="13" style="animation-delay: 2.6s; --rings: is-on"></rect> <rect class="is-body" x="0" y="10.030000000000001" width="118.2" height="76.25999999999999" rx="9"></rect>  <text font-size="16.50"><tspan x="59.1" y="43.7">Six</tspan><tspan x="59.1" y="63.8">questions</tspan></text> </g><g class="is-box" data-steps="1 5"> <rect class="is-ring" x="202.60000000000002" y="11.030000000000001" width="108.2" height="74.25999999999999" rx="13" style="animation-delay: 0.0s, 10.4s; --rings: is-on, is-on"></rect> <rect class="is-body" x="206.60000000000002" y="15.030000000000001" width="100.2" height="66.25999999999999" rx="9"></rect>  <text font-size="16.50"><tspan x="256.7" y="43.7">Dark</tspan><tspan x="256.7" y="63.8">launch</tspan></text> </g><g class="is-box" data-steps="3 4"> <rect class="is-ring" x="391.20000000000005" y="11.030000000000001" width="113.2" height="74.25999999999999" rx="13" style="animation-delay: 5.2s, 7.8s; --rings: is-on, is-on"></rect> <rect class="is-body" x="395.20000000000005" y="15.030000000000001" width="105.2" height="66.25999999999999" rx="9"></rect>  <text font-size="16.50"><tspan x="447.8" y="43.7">1%, then</tspan><tspan x="447.8" y="63.8">10%</tspan></text> </g><g class="is-box">  <rect class="is-body" x="620.8000000000001" y="15.030000000000001" width="119.2" height="66.25999999999999" rx="9"></rect>  <text font-size="16.50"><tspan x="680.4" y="43.7">50%, then</tspan><tspan x="680.4" y="63.8">100%</tspan></text> </g> </svg><svg class="is-tall" viewBox="-6 -6 342 388" aria-hidden="true">  <path class="is-line" d="M165 58L165 108"></path> <path class="is-head" d="M165 115l-4.5 -7h9z"></path> <path class="is-line" d="M165 164L165 214"></path> <path class="is-head" d="M165 221l-4.5 -7h9z"></path> <path class="is-line" d="M165 270L165 320"></path> <path class="is-head" d="M165 327l-4.5 -7h9z"></path> <circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 58L165 108'); --at: 0.30s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 164L165 214'); --at: 1.57s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 270L165 320'); --at: 2.84s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M165 58L165 108'); --at: 2.00s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M165 164L165 214'); --at: 3.27s"></circle><circle class="is-dot" r="4.5" data-c="1" style="offset-path: path('M165 270L165 320'); --at: 4.54s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M165 58L165 108'); --at: 3.70s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M165 164L165 214'); --at: 4.97s"></circle><circle class="is-dot" r="4.5" data-c="2" style="offset-path: path('M165 270L165 320'); --at: 6.24s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 58L165 108'); --at: 5.40s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 164L165 214'); --at: 6.67s"></circle><circle class="is-dot" r="4.5" data-c="0" style="offset-path: path('M165 270L165 320'); --at: 7.94s"></circle> <text class="is-says" font-size="14"><tspan x="165" y="88.3">a proof for each</tspan></text><text class="is-says" font-size="14"><tspan x="165" y="194.3">the load holds</tspan></text><text class="is-says" font-size="14"><tspan x="165" y="300.3">enough data, all good</tspan></text> <g class="is-box" data-mark data-steps="2"> <rect class="is-ring" x="46" y="-4" width="238" height="66" rx="13" style="animation-delay: 2.6s; --rings: is-on"></rect> <rect class="is-body" x="50" y="0" width="230" height="58" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="34.3">Six questions</tspan></text> </g><g class="is-box" data-steps="1 5"> <rect class="is-ring" x="46" y="112" width="238" height="56" rx="13" style="animation-delay: 0.0s, 10.4s; --rings: is-on, is-on"></rect> <rect class="is-body" x="50" y="116" width="230" height="48" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="145.3">Dark launch</tspan></text> </g><g class="is-box" data-steps="3 4"> <rect class="is-ring" x="46" y="218" width="238" height="56" rx="13" style="animation-delay: 5.2s, 7.8s; --rings: is-on, is-on"></rect> <rect class="is-body" x="50" y="222" width="230" height="48" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="251.3">1%, then 10%</tspan></text> </g><g class="is-box">  <rect class="is-body" x="50" y="328" width="230" height="48" rx="9"></rect>  <text font-size="15.50"><tspan x="165" y="357.3">50%, then 100%</tspan></text> </g> </svg> </figure> </div> <div class="is-below"> <ol class="is-how"><li style="--at: 0.0s"><span>Write one page about the launch, with its expected load, its dependencies and its worst case.</span></li><li style="--at: 2.6s"><span>For each question, link the test, the drill or the page that rang.</span></li><li style="--at: 5.2s"><span>Send real traffic to the service, and throw the answers away.</span></li><li style="--at: 7.8s"><span>Open it in steps, and stop at a limit that was written down before.</span></li><li style="--at: 10.4s"><span>Turn every surprise of the launch into a question for the next one.</span></li></ol> <dl class="is-when"> <div><dt>Use it when</dt><dd>A mistake would reach many users at once, or lose data, or need clients that you cannot call back.</dd></div> <div><dt>Leave it when</dt><dd>It is a small change behind a switch, on a path that your pipeline already checks and rolls out in steps.</dd></div> </dl> </div> </section>  <section class="part" id="part-1"><div class="slot"><span class="n">1</span><h2>The problem</h2><span class="said">A tested service that failed on launch morning</span></div><div class="lesson part-body">
+<p>A team brings payslips into the company’s app. At nine o’clock 600,000 people get a push message. The service passed its load test, there is an alarm, and there is a switch to turn the page off. At 9:01 the first requests are refused. At 9:10 nearly all of them are. The team hears about it at 9:26, from the support desk, and the page is off at 10:06.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>the list said</th><th>what was true</th></tr></thead><tbody><tr><td>load test passed: 40,000 a second, and we expect 10,000</td><td>the app asks once a minute, and every phone does it <strong>on the full minute</strong>. That is 600,000 in one second</td></tr><tr><td>we have an alarm</td><td>it writes to a chat group that nobody reads</td></tr><tr><td>we can switch it off</td><td>the switch is a constant in the code. It needs a release, and that takes 40 minutes</td></tr></tbody></table>
+<p class="crux"><strong>Each of the three answers was true, and none of them had been tried.</strong> The parts were fine. The launch failed in between: between app and <a class="word" href="/system-design/words#server" aria-describedby="w-server">server</a>, between alarm and person, between switch and running system. Nobody had the job to look there.</p>
+</div></section><section class="part" id="part-2"><div class="slot"><span class="n">2</span><h2>Try it</h2><span class="said">A checklist without proofs</span></div><div class="lesson part-body">
+<p>The usual answer to such a morning is a checklist. “Load tested? Alarm set up? Can it be switched off?” It would have changed nothing here, because the team would have ticked all three.</p>
+<p>So ask something else. You do <em>not</em> know what is wrong with your launch. What can you prepare that also helps against a fault you have not thought of? In the simulation you choose the fault, and four preparations that do not know about it.</p>
+<figure class="rig breakout"> <launch-readiness-rig><div class="panel st-panel"><svg class="st" viewBox="0 0 678 401" role="img" aria-label="At 9:12, 600,000 of 600,000 people have opened the new page, and 600,000 have seen an error. "><text fill="var(--ink)" font-weight="560" text-anchor="start" x="0" y="14" font-size="14">600,000 people</text><text fill="var(--slate)" font-weight="480" text-anchor="end" x="678" y="13.6" font-size="13">100% have the new page</text><path stroke="var(--crimson)" fill="none" stroke-linecap="round" d="M5.7 29.7h0M17 29.7h0M28.3 29.7h0M39.6 29.7h0M50.9 29.7h0M62.2 29.7h0M73.5 29.7h0M84.8 29.7h0M96.1 29.7h0M107.4 29.7h0M118.7 29.7h0M130 29.7h0M141.3 29.7h0M152.6 29.7h0M163.9 29.7h0M175.2 29.7h0M186.5 29.7h0M197.8 29.7h0M209.1 29.7h0M220.4 29.7h0M231.7 29.7h0M243 29.7h0M254.3 29.7h0M265.6 29.7h0M276.9 29.7h0M288.2 29.7h0M299.5 29.7h0M310.8 29.7h0M322.1 29.7h0M333.4 29.7h0M344.7 29.7h0M356 29.7h0M367.3 29.7h0M378.6 29.7h0M389.9 29.7h0M401.2 29.7h0M412.5 29.7h0M423.8 29.7h0M435.1 29.7h0M446.4 29.7h0M457.7 29.7h0M469 29.7h0M480.3 29.7h0M491.6 29.7h0M502.9 29.7h0M514.2 29.7h0M525.5 29.7h0M536.8 29.7h0M548.1 29.7h0M559.4 29.7h0M570.7 29.7h0M582 29.7h0M593.3 29.7h0M604.6 29.7h0M615.9 29.7h0M627.2 29.7h0M638.5 29.7h0M649.8 29.7h0M661.1 29.7h0M672.4 29.7h0M5.7 41h0M17 41h0M28.3 41h0M39.6 41h0M50.9 41h0M62.2 41h0M73.5 41h0M84.8 41h0M96.1 41h0M107.4 41h0M118.7 41h0M130 41h0M141.3 41h0M152.6 41h0M163.9 41h0M175.2 41h0M186.5 41h0M197.8 41h0M209.1 41h0M220.4 41h0M231.7 41h0M243 41h0M254.3 41h0M265.6 41h0M276.9 41h0M288.2 41h0M299.5 41h0M310.8 41h0M322.1 41h0M333.4 41h0M344.7 41h0M356 41h0M367.3 41h0M378.6 41h0M389.9 41h0M401.2 41h0M412.5 41h0M423.8 41h0M435.1 41h0M446.4 41h0M457.7 41h0M469 41h0M480.3 41h0M491.6 41h0M502.9 41h0M514.2 41h0M525.5 41h0M536.8 41h0M548.1 41h0M559.4 41h0M570.7 41h0M582 41h0M593.3 41h0M604.6 41h0M615.9 41h0M627.2 41h0M638.5 41h0M649.8 41h0M661.1 41h0M672.4 41h0M5.7 52.3h0M17 52.3h0M28.3 52.3h0M39.6 52.3h0M50.9 52.3h0M62.2 52.3h0M73.5 52.3h0M84.8 52.3h0M96.1 52.3h0M107.4 52.3h0M118.7 52.3h0M130 52.3h0M141.3 52.3h0M152.6 52.3h0M163.9 52.3h0M175.2 52.3h0M186.5 52.3h0M197.8 52.3h0M209.1 52.3h0M220.4 52.3h0M231.7 52.3h0M243 52.3h0M254.3 52.3h0M265.6 52.3h0M276.9 52.3h0M288.2 52.3h0M299.5 52.3h0M310.8 52.3h0M322.1 52.3h0M333.4 52.3h0M344.7 52.3h0M356 52.3h0M367.3 52.3h0M378.6 52.3h0M389.9 52.3h0M401.2 52.3h0M412.5 52.3h0M423.8 52.3h0M435.1 52.3h0M446.4 52.3h0M457.7 52.3h0M469 52.3h0M480.3 52.3h0M491.6 52.3h0M502.9 52.3h0M514.2 52.3h0M525.5 52.3h0M536.8 52.3h0M548.1 52.3h0M559.4 52.3h0M570.7 52.3h0M582 52.3h0M593.3 52.3h0M604.6 52.3h0M615.9 52.3h0M627.2 52.3h0M638.5 52.3h0M649.8 52.3h0M661.1 52.3h0M672.4 52.3h0M5.7 63.6h0M17 63.6h0M28.3 63.6h0M39.6 63.6h0M50.9 63.6h0M62.2 63.6h0M73.5 63.6h0M84.8 63.6h0M96.1 63.6h0M107.4 63.6h0M118.7 63.6h0M130 63.6h0M141.3 63.6h0M152.6 63.6h0M163.9 63.6h0M175.2 63.6h0M186.5 63.6h0M197.8 63.6h0M209.1 63.6h0M220.4 63.6h0M231.7 63.6h0M243 63.6h0M254.3 63.6h0M265.6 63.6h0M276.9 63.6h0M288.2 63.6h0M299.5 63.6h0M310.8 63.6h0M322.1 63.6h0M333.4 63.6h0M344.7 63.6h0M356 63.6h0M367.3 63.6h0M378.6 63.6h0M389.9 63.6h0M401.2 63.6h0M412.5 63.6h0M423.8 63.6h0M435.1 63.6h0M446.4 63.6h0M457.7 63.6h0M469 63.6h0M480.3 63.6h0M491.6 63.6h0M502.9 63.6h0M514.2 63.6h0M525.5 63.6h0M536.8 63.6h0M548.1 63.6h0M559.4 63.6h0M570.7 63.6h0M582 63.6h0M593.3 63.6h0M604.6 63.6h0M615.9 63.6h0M627.2 63.6h0M638.5 63.6h0M649.8 63.6h0M661.1 63.6h0M672.4 63.6h0M5.7 74.9h0M17 74.9h0M28.3 74.9h0M39.6 74.9h0M50.9 74.9h0M62.2 74.9h0M73.5 74.9h0M84.8 74.9h0M96.1 74.9h0M107.4 74.9h0M118.7 74.9h0M130 74.9h0M141.3 74.9h0M152.6 74.9h0M163.9 74.9h0M175.2 74.9h0M186.5 74.9h0M197.8 74.9h0M209.1 74.9h0M220.4 74.9h0M231.7 74.9h0M243 74.9h0M254.3 74.9h0M265.6 74.9h0M276.9 74.9h0M288.2 74.9h0M299.5 74.9h0M310.8 74.9h0M322.1 74.9h0M333.4 74.9h0M344.7 74.9h0M356 74.9h0M367.3 74.9h0M378.6 74.9h0M389.9 74.9h0M401.2 74.9h0M412.5 74.9h0M423.8 74.9h0M435.1 74.9h0M446.4 74.9h0M457.7 74.9h0M469 74.9h0M480.3 74.9h0M491.6 74.9h0M502.9 74.9h0M514.2 74.9h0M525.5 74.9h0M536.8 74.9h0M548.1 74.9h0M559.4 74.9h0M570.7 74.9h0M582 74.9h0M593.3 74.9h0M604.6 74.9h0M615.9 74.9h0M627.2 74.9h0M638.5 74.9h0M649.8 74.9h0M661.1 74.9h0M672.4 74.9h0M5.7 86.2h0M17 86.2h0M28.3 86.2h0M39.6 86.2h0M50.9 86.2h0M62.2 86.2h0M73.5 86.2h0M84.8 86.2h0M96.1 86.2h0M107.4 86.2h0M118.7 86.2h0M130 86.2h0M141.3 86.2h0M152.6 86.2h0M163.9 86.2h0M175.2 86.2h0M186.5 86.2h0M197.8 86.2h0M209.1 86.2h0M220.4 86.2h0M231.7 86.2h0M243 86.2h0M254.3 86.2h0M265.6 86.2h0M276.9 86.2h0M288.2 86.2h0M299.5 86.2h0M310.8 86.2h0M322.1 86.2h0M333.4 86.2h0M344.7 86.2h0M356 86.2h0M367.3 86.2h0M378.6 86.2h0M389.9 86.2h0M401.2 86.2h0M412.5 86.2h0M423.8 86.2h0M435.1 86.2h0M446.4 86.2h0M457.7 86.2h0M469 86.2h0M480.3 86.2h0M491.6 86.2h0M502.9 86.2h0M514.2 86.2h0M525.5 86.2h0M536.8 86.2h0M548.1 86.2h0M559.4 86.2h0M570.7 86.2h0M582 86.2h0M593.3 86.2h0M604.6 86.2h0M615.9 86.2h0M627.2 86.2h0M638.5 86.2h0M649.8 86.2h0M661.1 86.2h0M672.4 86.2h0M5.7 97.5h0M17 97.5h0M28.3 97.5h0M39.6 97.5h0M50.9 97.5h0M62.2 97.5h0M73.5 97.5h0M84.8 97.5h0M96.1 97.5h0M107.4 97.5h0M118.7 97.5h0M130 97.5h0M141.3 97.5h0M152.6 97.5h0M163.9 97.5h0M175.2 97.5h0M186.5 97.5h0M197.8 97.5h0M209.1 97.5h0M220.4 97.5h0M231.7 97.5h0M243 97.5h0M254.3 97.5h0M265.6 97.5h0M276.9 97.5h0M288.2 97.5h0M299.5 97.5h0M310.8 97.5h0M322.1 97.5h0M333.4 97.5h0M344.7 97.5h0M356 97.5h0M367.3 97.5h0M378.6 97.5h0M389.9 97.5h0M401.2 97.5h0M412.5 97.5h0M423.8 97.5h0M435.1 97.5h0M446.4 97.5h0M457.7 97.5h0M469 97.5h0M480.3 97.5h0M491.6 97.5h0M502.9 97.5h0M514.2 97.5h0M525.5 97.5h0M536.8 97.5h0M548.1 97.5h0M559.4 97.5h0M570.7 97.5h0M582 97.5h0M593.3 97.5h0M604.6 97.5h0M615.9 97.5h0M627.2 97.5h0M638.5 97.5h0M649.8 97.5h0M661.1 97.5h0M672.4 97.5h0M5.7 108.8h0M17 108.8h0M28.3 108.8h0M39.6 108.8h0M50.9 108.8h0M62.2 108.8h0M73.5 108.8h0M84.8 108.8h0M96.1 108.8h0M107.4 108.8h0M118.7 108.8h0M130 108.8h0M141.3 108.8h0M152.6 108.8h0M163.9 108.8h0M175.2 108.8h0M186.5 108.8h0M197.8 108.8h0M209.1 108.8h0M220.4 108.8h0M231.7 108.8h0M243 108.8h0M254.3 108.8h0M265.6 108.8h0M276.9 108.8h0M288.2 108.8h0M299.5 108.8h0M310.8 108.8h0M322.1 108.8h0M333.4 108.8h0M344.7 108.8h0M356 108.8h0M367.3 108.8h0M378.6 108.8h0M389.9 108.8h0M401.2 108.8h0M412.5 108.8h0M423.8 108.8h0M435.1 108.8h0M446.4 108.8h0M457.7 108.8h0M469 108.8h0M480.3 108.8h0M491.6 108.8h0M502.9 108.8h0M514.2 108.8h0M525.5 108.8h0M536.8 108.8h0M548.1 108.8h0M559.4 108.8h0M570.7 108.8h0M582 108.8h0M593.3 108.8h0M604.6 108.8h0M615.9 108.8h0M627.2 108.8h0M638.5 108.8h0M649.8 108.8h0M661.1 108.8h0M672.4 108.8h0M5.7 120.1h0M17 120.1h0M28.3 120.1h0M39.6 120.1h0M50.9 120.1h0M62.2 120.1h0M73.5 120.1h0M84.8 120.1h0M96.1 120.1h0M107.4 120.1h0M118.7 120.1h0M130 120.1h0M141.3 120.1h0M152.6 120.1h0M163.9 120.1h0M175.2 120.1h0M186.5 120.1h0M197.8 120.1h0M209.1 120.1h0M220.4 120.1h0M231.7 120.1h0M243 120.1h0M254.3 120.1h0M265.6 120.1h0M276.9 120.1h0M288.2 120.1h0M299.5 120.1h0M310.8 120.1h0M322.1 120.1h0M333.4 120.1h0M344.7 120.1h0M356 120.1h0M367.3 120.1h0M378.6 120.1h0M389.9 120.1h0M401.2 120.1h0M412.5 120.1h0M423.8 120.1h0M435.1 120.1h0M446.4 120.1h0M457.7 120.1h0M469 120.1h0M480.3 120.1h0M491.6 120.1h0M502.9 120.1h0M514.2 120.1h0M525.5 120.1h0M536.8 120.1h0M548.1 120.1h0M559.4 120.1h0M570.7 120.1h0M582 120.1h0M593.3 120.1h0M604.6 120.1h0M615.9 120.1h0M627.2 120.1h0M638.5 120.1h0M649.8 120.1h0M661.1 120.1h0M672.4 120.1h0M5.7 131.4h0M17 131.4h0M28.3 131.4h0M39.6 131.4h0M50.9 131.4h0M62.2 131.4h0M73.5 131.4h0M84.8 131.4h0M96.1 131.4h0M107.4 131.4h0M118.7 131.4h0M130 131.4h0M141.3 131.4h0M152.6 131.4h0M163.9 131.4h0M175.2 131.4h0M186.5 131.4h0M197.8 131.4h0M209.1 131.4h0M220.4 131.4h0M231.7 131.4h0M243 131.4h0M254.3 131.4h0M265.6 131.4h0M276.9 131.4h0M288.2 131.4h0M299.5 131.4h0M310.8 131.4h0M322.1 131.4h0M333.4 131.4h0M344.7 131.4h0M356 131.4h0M367.3 131.4h0M378.6 131.4h0M389.9 131.4h0M401.2 131.4h0M412.5 131.4h0M423.8 131.4h0M435.1 131.4h0M446.4 131.4h0M457.7 131.4h0M469 131.4h0M480.3 131.4h0M491.6 131.4h0M502.9 131.4h0M514.2 131.4h0M525.5 131.4h0M536.8 131.4h0M548.1 131.4h0M559.4 131.4h0M570.7 131.4h0M582 131.4h0M593.3 131.4h0M604.6 131.4h0M615.9 131.4h0M627.2 131.4h0M638.5 131.4h0M649.8 131.4h0M661.1 131.4h0M672.4 131.4h0" stroke-width="9.5"></path><text fill="var(--ink-soft)" font-weight="440" text-anchor="start" x="0" y="161.6" font-size="13">If something breaks, somebody knows after 25 min, and it is off 40 min later.</text><text fill="var(--ink-soft)" font-weight="440" text-anchor="start" x="0" y="180.6" font-size="13">Nobody has tried it with real traffic.</text><text fill="var(--ink-soft)" font-weight="480" text-anchor="start" x="0" y="207.6" font-size="13">Requests in the busiest second of each minute</text><path fill="none" stroke="var(--edge)" stroke-linecap="round" d="M58 359L 678 359"></path><text fill="var(--slate)" font-weight="440" text-anchor="end" x="52" y="363.3" font-size="12">1,000</text><path fill="none" stroke="var(--edge)" stroke-linecap="round" d="M58 313.7L 678 313.7"></path><text fill="var(--slate)" font-weight="440" text-anchor="end" x="52" y="317.9" font-size="12">10,000</text><path fill="none" stroke="var(--edge)" stroke-linecap="round" d="M58 268.3L 678 268.3"></path><text fill="var(--slate)" font-weight="440" text-anchor="end" x="52" y="272.6" font-size="12">100,000</text><path fill="none" stroke="var(--edge)" stroke-linecap="round" d="M58 223L 678 223"></path><text fill="var(--slate)" font-weight="440" text-anchor="end" x="52" y="227.3" font-size="12">1 million</text><rect fill="color-mix(in oklab, var(--crimson) 16%, var(--panel))" x="66.2" y="223" width="97.9" height="136" rx="0" opacity="0.8"></rect><text fill="var(--ink)" font-weight="480" text-anchor="start" x="71.2" y="238.4" font-size="12.5">nobody knows</text><rect fill="var(--crimson)" x="67.6" y="278.4" width="5.2" height="80.6" rx="1"></rect><rect fill="var(--crimson)" x="75.8" y="264.7" width="5.2" height="94.3" rx="1"></rect><rect fill="var(--crimson)" x="83.9" y="256.8" width="5.2" height="102.2" rx="1"></rect><rect fill="var(--crimson)" x="92.1" y="251.1" width="5.2" height="107.9" rx="1"></rect><rect fill="var(--crimson)" x="100.3" y="246.7" width="5.2" height="112.3" rx="1"></rect><rect fill="var(--crimson)" x="108.4" y="243.1" width="5.2" height="115.9" rx="1"></rect><rect fill="var(--crimson)" x="116.6" y="240.1" width="5.2" height="118.9" rx="1"></rect><rect fill="var(--crimson)" x="124.7" y="237.5" width="5.2" height="121.5" rx="1"></rect><rect fill="var(--crimson)" x="132.9" y="235.1" width="5.2" height="123.9" rx="1"></rect><rect fill="var(--crimson)" x="141" y="233.1" width="5.2" height="125.9" rx="1"></rect><rect fill="var(--crimson)" x="149.2" y="233.1" width="5.2" height="125.9" rx="1"></rect><rect fill="var(--crimson)" x="157.4" y="233.1" width="5.2" height="125.9" rx="1"></rect><path fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4" stroke-linecap="round" d="M58 286.4L 678 286.4"></path><text fill="var(--ink)" font-weight="480" text-anchor="end" x="678" y="281.8" font-size="12.5">the load test said: 40,000 a second</text><path fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" d="M164.1 219L 164.1 363"></path><text fill="var(--slate)" font-weight="440" text-anchor="start" x="58" y="378.4" font-size="12.5">9:00</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="180.4" y="378.4" font-size="12.5">9:15</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="302.7" y="378.4" font-size="12.5">9:30</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="425.1" y="378.4" font-size="12.5">9:45</text><text fill="var(--slate)" font-weight="440" text-anchor="middle" x="547.5" y="378.4" font-size="12.5">10:00</text><text fill="var(--slate)" font-weight="440" text-anchor="end" x="678" y="378.4" font-size="12.5">10:15</text><text fill="var(--line-blue)" font-weight="560" text-anchor="start" x="58" y="395.4" font-size="12.5">100%</text></svg><div class="controls"><label data-c="fault"><span>What nobody knows yet</span><select><option value="rush" selected>all phones ask on the full minute</option><option value="empty">one page in five is empty</option><option value="none">all is well</option></select></label><div class="st-clock" data-c="t"><button type="button" class="st-play">Play</button><label><span>The time</span><input type="range" min="0" max="75" step="1" value="12" aria-label="The time" aria-valuetext="9:12"><output aria-hidden="true">9:12</output></label></div><label data-c="dark"><input type="checkbox"><span>Dark launch a week before</span></label><label data-c="steps"><input type="checkbox"><span>Open in steps</span></label><label data-c="alarm"><input type="checkbox"><span>Alarm tried out</span></label><label data-c="flag"><input type="checkbox"><span>Off switch</span></label></div><div class="readouts"><div class="ro" data-level="bad"><span class="k">Saw an error</span><span class="v">600,000</span></div><div class="ro" data-level="bad"><span class="k">Known</span><span class="v">not yet</span></div><div class="ro" data-level="bad"><span class="k">Off</span><span class="v">not yet</span></div></div><p class="verdict"><b>600,000</b> people have seen an error, and <b>nobody in the team knows</b>. The alarm goes to a group that no one reads. It will take until customers call.</p></div></launch-readiness-rig> <figcaption>Each dot is 1,000 people. Blue has the new page, red has seen an error. Press <b>Play</b> with nothing prepared. Then tick the four preparations one at a time and see which number each one changes. At last choose <b>one page in five is empty</b>, and see which of them still help.</figcaption> </figure>
+<p><strong>Four things to see in it:</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>preparation</th><th>the rush</th><th>the empty page</th></tr></thead><tbody><tr><td><strong>dark launch</strong></td><td>found a week early, nobody is hurt</td><td>not found, because the machines are fine</td></tr><tr><td><strong>steps</strong> make the <em>crowd</em> small</td><td>passes the first step without a sign, because 6,000 phones are no rush. It shows at 10%</td><td>seen when 1% have it: 1,200 people met it and not 120,000</td></tr><tr><td><strong>alarm and switch</strong> make the <em>time</em> short</td><td>3 minutes and not 65</td><td>the same. Each of the two alone does much less</td></tr><tr><td><strong>all four</strong></td><td>nobody</td><td>360 people for three minutes</td></tr></tbody></table>
+</div></section><section class="part" id="part-3"><div class="slot"><span class="n">3</span><h2>The idea</h2><span class="said">Proof for each answer, and a small blast radius</span></div><div class="lesson part-body">
+<p>A launch goes wrong through an assumption that nobody has said aloud. The first half of a review turns assumptions into <strong>proofs</strong>: not “we have an alarm” but “it rang on Asha’s phone on Tuesday, after 90 seconds”. The second half admits that some assumption will still be wrong, and limits what it can cost:</p>
+<div class="law"><p>damage = people who have it × share that meets the fault × (time until known + time until off)</p><span class="gloss"><p>You do not control the share, because it depends on a fault that you do not know. Steps set the first number. A tried alarm and a tried switch set the last two.</p></span></div>
+<div class="keep"><p>An answer in a readiness review counts when somebody has tried it. For everything you did not think of, open in steps, make sure that a person hears of it, and be able to switch it off within a minute.</p></div>
+</div></section><section class="part" id="part-4"><div class="slot"><span class="n">4</span><h2>How it works</h2><span class="said">Review questions, dark launch and staged rollout</span></div><div class="lesson part-body">
+<h3 id="1-six-review-questions-and-what-counts-as-proof">1. Six review questions, and what counts as proof</h3>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>the question</th><th>an answer that is worth nothing</th><th>a proof</th></tr></thead><tbody><tr><td><strong>How much load</strong>, on the first day and in six months? In which <em>second</em> is it highest?</td><td>“about 10,000 a second”</td><td>the sum, the rhythm of the <a class="word" href="/system-design/words#client" aria-describedby="w-client">clients</a>, and a test at twice that rate, with what broke first</td></tr><tr><td><strong>What does it depend on</strong>, and what does a user see when that is slow or gone?</td><td>“we have <a class="word" href="/system-design/words#timeout" aria-describedby="w-timeout">timeouts</a>”</td><td>a list of dependencies, and a run in which each one was made slow and then switched off</td></tr><tr><td><strong>Who notices, and who is called?</strong></td><td>“there is an alarm”</td><td>the test page from this week, with the name of the person and the seconds it took</td></tr><tr><td><strong>How do we turn it off?</strong></td><td>“there is a flag”</td><td>it was switched off and on in <a class="word" href="/system-design/words#production" aria-describedby="w-production">production</a> this week, and it took 40 seconds</td></tr><tr><td><strong>Who can see or lose data?</strong></td><td>“it is behind the login”</td><td>a test in which A asks for B’s payslip and gets a 404, and a restore of the new tables</td></tr><tr><td><strong>How does it open</strong>, and what makes us stop?</td><td>“gradually”</td><td>the steps, the time in each step, and the limit, as numbers in a file</td></tr></tbody></table></div>
+<p>Two of the six are asked too seldom. <strong>Load has a rhythm</strong>, and an average hides the second in which everybody comes. And <strong>slow is worse than gone</strong>: a dependency that is gone gives an error at once, and a slow one holds your connections until you have <a href="/system-design/concepts/timeouts-how-to-pick-one">none left</a>.</p>
+<p>Ask the dependency question in <em>both</em> directions. Your new service is a client too. If each view of a payslip makes four calls to the employee service, then 10,000 a second for you are 40,000 for a team that has not heard of your launch.</p>
+<h3 id="2-review-timeline-week-by-week">2. Review timeline, week by week</h3>
+<figure class="draw" data-kind="lanes"> <div class="dw-frame" role="img" aria-label="The team: from 0 to 4 days, one page; from 4 to 21 days, repairs, load test, drill; from 21 to 28 days, dark launch; from 28 to 35 days, opens in steps. A reviewer: from 4 to 6 days, asks; from 26 to 28 days, checks. The decision: at 28 days, go or not; at 35 days, 100%."> <svg class="dw-wide" viewBox="-3 -3 690 241" style="--w: 690" aria-hidden="true"> <path class="dw-rail" d="M113 21h563"></path><path class="dw-rail" d="M113 73h563"></path><path class="dw-rail" d="M113 148.5h563"></path><path class="dw-axis" d="M113 209h563"></path><path class="dw-axis" d="M113 209v5"></path><path class="dw-axis" d="M273.9 209v5"></path><path class="dw-axis" d="M434.7 209v5"></path><path class="dw-axis" d="M595.6 209v5"></path>  <rect class="dw-box dw-time" data-hue="0" x="113" y="0" width="64.3" height="42" rx="5"></rect><rect class="dw-box dw-time" data-hue="0" x="177.3" y="0" width="273.5" height="42" rx="5"></rect><rect class="dw-box dw-time" data-tone="lit" data-hue="0" x="450.8" y="0" width="112.6" height="42" rx="5"></rect><rect class="dw-box dw-time" data-hue="0" x="563.4" y="0" width="112.6" height="42" rx="5"></rect><rect class="dw-box dw-time" data-hue="1" x="177.3" y="58" width="32.2" height="30" rx="5"></rect><rect class="dw-box dw-time" data-hue="1" x="531.2" y="58" width="32.2" height="30" rx="5"></rect> <path class="dw-line dw-hair" d="M537.2 88V96"></path><path class="dw-line dw-hair" d="M183.3 88V96"></path><path class="dw-line dw-hair" d="M676 153.5V170.5"></path><path class="dw-line dw-hair" d="M563.4 153.5V171.5"></path>  <circle class="dw-dot" data-hue="2" data-tone="plain" cx="563.4" cy="148.5" r="6"></circle><circle class="dw-dot" data-hue="2" data-tone="plain" cx="676" cy="148.5" r="6"></circle>  <text class="dw-name dw-end" font-size="14.5"> <tspan x="91" y="26.0">The team</tspan> </text><text font-size="14"> <tspan x="145.2" y="17.1">one</tspan><tspan x="145.2" y="34.6">page</tspan> </text><text font-size="14"> <tspan x="314.1" y="25.9">repairs, load test, drill</tspan> </text><text data-on="hue" font-size="14"> <tspan x="507.1" y="25.9">dark launch</tspan> </text><text font-size="14"> <tspan x="619.7" y="25.9">opens in steps</tspan> </text><text class="dw-name dw-end" font-size="14.5"> <tspan x="91" y="78.0">A reviewer</tspan> </text><text class="dw-start" font-size="14"> <tspan x="537.2" y="108.6">checks</tspan> </text><text class="dw-start" font-size="14"> <tspan x="183.3" y="108.6">asks</tspan> </text><text class="dw-name dw-end" font-size="14.5"> <tspan x="91" y="153.5">The decision</tspan> </text><text class="dw-start" font-size="14"> <tspan x="647.5" y="184.1">100%</tspan> </text><text class="dw-start" font-size="14"> <tspan x="563.4" y="184.1">go or not</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="127.6" y="231.1">0 days</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="273.9" y="231.1">10 days</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="434.7" y="231.1">20 days</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="595.6" y="231.1">30 days</tspan> </text> </svg><svg class="dw-tall" viewBox="-3 -3 336 366" style="--w: 336" aria-hidden="true"> <path class="dw-rail" d="M6 44.1h316"></path><path class="dw-rail" d="M6 149.8h316"></path><path class="dw-rail" d="M6 249.4h316"></path><path class="dw-axis" d="M6 333.4h316"></path><path class="dw-axis" d="M6 333.4v5"></path><path class="dw-axis" d="M96.3 333.4v5"></path><path class="dw-axis" d="M186.6 333.4v5"></path><path class="dw-axis" d="M276.9 333.4v5"></path>  <rect class="dw-box dw-time" data-hue="0" x="6" y="23.1" width="36.1" height="42" rx="5"></rect><rect class="dw-box dw-time" data-hue="0" x="42.1" y="23.1" width="153.5" height="42" rx="5"></rect><rect class="dw-box dw-time" data-tone="lit" data-hue="0" x="195.6" y="23.1" width="63.2" height="42" rx="5"></rect><rect class="dw-box dw-time" data-hue="0" x="258.8" y="23.1" width="63.2" height="42" rx="5"></rect><rect class="dw-box dw-time" data-hue="1" x="42.1" y="134.8" width="18.1" height="30" rx="5"></rect><rect class="dw-box dw-time" data-hue="1" x="240.7" y="134.8" width="18.1" height="30" rx="5"></rect> <path class="dw-line dw-hair" d="M264.8 65.1V72.1"></path><path class="dw-line dw-hair" d="M12 65.1V73.1"></path><path class="dw-line dw-hair" d="M246.7 164.8V172.8"></path><path class="dw-line dw-hair" d="M48.1 164.8V172.8"></path><path class="dw-line dw-hair" d="M322 254.4V271.4"></path><path class="dw-line dw-hair" d="M258.8 254.4V294.9"></path>  <circle class="dw-dot" data-hue="2" data-tone="plain" cx="258.8" cy="249.4" r="6"></circle><circle class="dw-dot" data-hue="2" data-tone="plain" cx="322" cy="249.4" r="6"></circle>  <text class="dw-name dw-start" font-size="14.5"> <tspan x="0" y="14.1">The team</tspan> </text><text class="dw-start" font-size="14"> <tspan x="235.6" y="85.7">opens in steps</tspan> </text><text class="dw-start" font-size="14"> <tspan x="12" y="85.7">one page</tspan> </text><text font-size="14"> <tspan x="118.9" y="49.0">repairs, load test, drill</tspan> </text><text data-on="hue" font-size="14"> <tspan x="227.2" y="40.2">dark</tspan><tspan x="227.2" y="57.7">launch</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="0" y="125.7">A reviewer</tspan> </text><text class="dw-start" font-size="14"> <tspan x="246.7" y="185.4">checks</tspan> </text><text class="dw-start" font-size="14"> <tspan x="48.1" y="185.4">asks</tspan> </text><text class="dw-name dw-start" font-size="14.5"> <tspan x="0" y="225.4">The decision</tspan> </text><text class="dw-start" font-size="14"> <tspan x="293.5" y="285.0">100%</tspan> </text><text class="dw-start" font-size="14"> <tspan x="258.8" y="307.5">go or not</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="20.6" y="355.5">0 days</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="96.3" y="355.5">10 days</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="186.6" y="355.5">20 days</tspan> </text><text data-tone="soft" font-size="13.5"> <tspan x="276.9" y="355.5">30 days</tspan> </text> </svg> </div> <figcaption>A normal launch takes four weeks from the first page to the first user, and most of it is work the team has to do anyway. The reviewer needs two short visits. The first one comes early, when a different design is still cheap.</figcaption> </figure> <script type="module">if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const t=new IntersectionObserver(e=>e.forEach(r=>{r.isIntersecting&&(r.target.dataset.live="",t.unobserve(r.target))}),{threshold:.5});document.querySelectorAll(".dw-frame:has(.dw-trip)").forEach(e=>t.observe(e))}</script> 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>step</th><th>what happens</th></tr></thead><tbody><tr><td>1. <strong>one page</strong></td><td>the team writes what is new, for whom, when, the expected load, the dependencies, the worst thing that can happen</td></tr><tr><td>2. <strong>the first visit</strong></td><td>somebody from <em>another</em> team asks the six questions. Outsiders ask about what the team has stopped seeing</td></tr><tr><td>3. <strong>each finding gets a label</strong></td><td><em>blocks</em>: must be repaired before the first user. <em>Accepted</em>: with a name and a date. <em>Later</em>: a normal task</td></tr><tr><td>4. <strong>the second visit</strong></td><td>opens the links. No new questions now, only proofs</td></tr><tr><td>5. <strong>go or not</strong></td><td>one person decides, and the name is known from the first day. If a group decides, nobody has</td></tr></tbody></table>
+<p>What blocks? Ask whether it can be <strong>taken back</strong>. Lost data, data shown to the wrong person, money sent twice and a client that cannot be steered cannot be taken back. A slow page can.</p>
+<h3 id="3-launch-classes-small-normal-large">3. Launch classes: small, normal, large</h3>
+<p>A review that costs two weeks for a new button is avoided, and then it is also avoided for the large launch. So sort first, by a rule and without a meeting:</p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>class</th><th>it is this if</th><th>what is asked</th></tr></thead><tbody><tr><td><strong>small</strong></td><td>behind a switch, less than 10% more load, no new service, no new personal data, back within minutes</td><td>nothing by hand. The pipeline checks it, and it opens in steps</td></tr><tr><td><strong>normal</strong></td><td>a new service, a new dependency, or a new kind of data</td><td>six questions, one reviewer from another team, a dark launch if it reads a lot</td></tr><tr><td><strong>large</strong></td><td>many people at a fixed moment, a client that stays on phones, money or health data</td><td>the same, and a drill with the people who will be there on the day, and a decision with a name</td></tr></tbody></table></div>
+<h3 id="4-dark-launch-with-real-traffic">4. Dark launch with real traffic</h3>
+<p>The new service gets real traffic, and the answers are thrown away.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>step</th><th>how</th><th>why</th></tr></thead><tbody><tr><td>1. <strong>copy the call, not the user</strong></td><td>the old page asks the new service in the background, after it has answered, with a time limit and <a href="/system-design/concepts/bulkheads">a small pool of its own</a></td><td>a slow new service cannot slow the old page</td></tr><tr><td>2. <strong>raise it like a launch</strong></td><td>1%, 10%, 100% of the calls, then beyond, for example two copies of each</td><td>a load test with the real mix and the real rhythm</td></tr><tr><td>3. <strong>compare the answers</strong></td><td>where the old system knows them too. Store only the differences, and count them by kind</td><td>without it you test the machines and <a href="/system-design/concepts/migration-strategies-dual-write-shadow-read">not the result</a></td></tr><tr><td>4. <strong>mark every dark call</strong></td><td>with a <a class="word" href="/system-design/words#header" aria-describedby="w-header">header</a> that is passed on</td><td>no service behind yours may send a mail, pay anybody or write a statistic</td></tr><tr><td>5. <strong>switch it off</strong></td><td>by the same switch as the launch</td><td>your first proof that the switch works</td></tr></tbody></table>
+<p>The services <em>behind</em> yours carry real extra load for that week. And three things it cannot show. People behave differently when they see something new. Writes are tested only halfway. And a page that is correct and confusing looks perfect in it.</p>
+<h3 id="5-staged-rollout-with-automatic-rollback">5. Staged rollout with automatic rollback</h3>
+<figure class="draw" data-kind="states"> <div class="dw-frame" role="img" aria-label="Dark, real calls, no user. A little, 1%, then 10%. Much, 50%, then 100%. Off, the old page. From Dark to A little: load and answers are right. From A little to Much: enough data, and all of it good. From A little to Off: the limit is crossed. From Much to Off: the limit is crossed. From Off to Dark: repaired."> <svg class="dw-wide" viewBox="-3 -3 690 191" style="--w: 690" aria-hidden="true">  <path class="dw-line" d="M100 102H181"></path><path class="dw-line" d="M289 102H391"></path><path class="dw-line" data-tone="bad" d="M499 102H576"></path><path class="dw-line" data-tone="bad" d="M251 61.4V30.5Q251 21.5 260 21.5H613Q622 21.5 622 30.5V53.4"></path><path class="dw-line" d="M622 142.6V153.6Q622 162.6 613 162.6H71Q62 162.6 62 153.6V150.6"></path> <rect class="dw-box" x="0" y="61.4" width="100" height="81.1" rx="9"></rect><rect class="dw-box" x="189" y="61.4" width="100" height="81.1" rx="9"></rect><rect class="dw-box" x="399" y="61.4" width="100" height="81.1" rx="9"></rect><rect class="dw-box" data-tone="lit" x="584" y="61.4" width="100" height="81.1" rx="9"></rect>  <path class="dw-head" d="M188 102l-8 -4.5v9z"></path><path class="dw-head" d="M398 102l-8 -4.5v9z"></path><path class="dw-head" data-tone="bad" d="M583 102l-8 -4.5v9z"></path><path class="dw-head" data-tone="bad" d="M622 60.4l-4.5 -8h9z"></path><path class="dw-head" d="M62 143.6l-4.5 8h9z"></path>  <circle class="dw-trip" data-hue="0" r="4.5" style="offset-path: path('M100 102H183'); --at: 0.20s"></circle><circle class="dw-trip" data-hue="1" r="4.5" style="offset-path: path('M289 102H393'); --at: 0.75s"></circle><circle class="dw-trip" data-hue="2" r="4.5" style="offset-path: path('M251 61.4V30.5Q251 21.5 260 21.5H613Q622 21.5 622 30.5V53.4'); --at: 1.30s"></circle><circle class="dw-trip" data-hue="3" r="4.5" style="offset-path: path('M499 102H578'); --at: 1.85s"></circle><circle class="dw-trip" data-hue="4" r="4.5" style="offset-path: path('M622 142.6V153.6Q622 162.6 613 162.6H71Q62 162.6 62 153.6V150.6'); --at: 2.40s"></circle> <text class="dw-name" font-size="14.5"> <tspan x="50" y="88.5">Dark</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="50" y="108.1">real calls,</tspan><tspan x="50" y="125.6">no user</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="239" y="88.5">A little</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="239" y="108.1">1%, then</tspan><tspan x="239" y="125.6">10%</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="449" y="88.5">Much</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="449" y="108.1">50%, then</tspan><tspan x="449" y="125.6">100%</tspan> </text><text class="dw-name" data-on="lit" font-size="14.5"> <tspan x="634" y="88.5">Off</tspan> </text><text data-tone="soft" data-on="lit" font-size="14"> <tspan x="634" y="108.1">the old</tspan><tspan x="634" y="125.6">page</tspan> </text><text font-size="14"> <tspan x="141.5" y="56.1">load and</tspan><tspan x="141.5" y="73.6">answers</tspan><tspan x="141.5" y="91.1">are right</tspan> </text><text font-size="14"> <tspan x="341" y="56.1">enough</tspan><tspan x="341" y="73.6">data, and all</tspan><tspan x="341" y="91.1">of it good</tspan> </text><text data-tone="bad" font-size="14"> <tspan x="538.5" y="56.1">the</tspan><tspan x="538.5" y="73.6">limit is</tspan><tspan x="538.5" y="91.1">crossed</tspan> </text><text data-tone="bad" font-size="14"> <tspan x="436.5" y="11.6">the limit is crossed</tspan> </text><text font-size="14"> <tspan x="342" y="182.2">repaired</tspan> </text> </svg><svg class="dw-tall" viewBox="-3 -3 336 490" style="--w: 336" aria-hidden="true">  <path class="dw-line" d="M165 63.6V132.1"></path><path class="dw-line" d="M165 203.7V289.7"></path><path class="dw-line" data-tone="bad" d="M165 361.3V412.3"></path><path class="dw-line" data-tone="bad" d="M244 179.9H278Q287 179.9 287 188.9V451.1Q287 460.1 278 460.1H252"></path><path class="dw-line" d="M86 444.1H52Q43 444.1 43 435.1V32.8Q43 23.8 52 23.8H78"></path> <rect class="dw-box" x="86" y="0" width="158" height="63.6" rx="9"></rect><rect class="dw-box" x="86" y="140.1" width="158" height="63.6" rx="9"></rect><rect class="dw-box" x="86" y="297.7" width="158" height="63.6" rx="9"></rect><rect class="dw-box" data-tone="lit" x="86" y="420.3" width="158" height="63.6" rx="9"></rect>  <path class="dw-head" d="M165 139.1l-4.5 -8h9z"></path><path class="dw-head" d="M165 296.7l-4.5 -8h9z"></path><path class="dw-head" data-tone="bad" d="M165 419.3l-4.5 -8h9z"></path><path class="dw-head" data-tone="bad" d="M245 460.1l8 -4.5v9z"></path><path class="dw-head" d="M85 23.8l-8 -4.5v9z"></path>  <circle class="dw-trip" data-hue="0" r="4.5" style="offset-path: path('M165 63.6V132.1'); --at: 0.20s"></circle><circle class="dw-trip" data-hue="1" r="4.5" style="offset-path: path('M165 203.7V289.7'); --at: 0.75s"></circle><circle class="dw-trip" data-hue="2" r="4.5" style="offset-path: path('M244 179.9H278Q287 179.9 287 188.9V451.1Q287 460.1 278 460.1H252'); --at: 1.30s"></circle><circle class="dw-trip" data-hue="3" r="4.5" style="offset-path: path('M165 361.3V412.3'); --at: 1.85s"></circle><circle class="dw-trip" data-hue="4" r="4.5" style="offset-path: path('M86 444.1H52Q43 444.1 43 435.1V32.8Q43 23.8 52 23.8H78'); --at: 2.40s"></circle> <text class="dw-name" font-size="14.5"> <tspan x="165" y="27.1">Dark</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="165" y="46.7">real calls, no user</tspan> </text><text class="dw-start" font-size="14"> <tspan x="176" y="86.2">load and</tspan><tspan x="176" y="103.7">answers</tspan><tspan x="176" y="121.2">are right</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="165" y="167.2">A little</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="165" y="186.8">1%, then 10%</tspan> </text><text class="dw-start" font-size="14"> <tspan x="176" y="226.3">enough</tspan><tspan x="176" y="243.8">data, and</tspan><tspan x="176" y="261.3">all of it</tspan><tspan x="176" y="278.8">good</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="165" y="324.8">Much</tspan> </text><text data-tone="soft" font-size="14"> <tspan x="165" y="344.4">50%, then 100%</tspan> </text><text class="dw-start" data-tone="bad" font-size="14"> <tspan x="176" y="383.9">the limit</tspan><tspan x="176" y="401.4">is crossed</tspan> </text><text class="dw-name" data-on="lit" font-size="14.5"> <tspan x="165" y="447.4">Off</tspan> </text><text data-tone="soft" data-on="lit" font-size="14"> <tspan x="165" y="467.0">the old page</tspan> </text><text data-tone="bad" data-on="line" font-size="14"> <tspan x="287" y="316.1">the limit</tspan><tspan x="287" y="333.6">is crossed</tspan> </text><text data-on="line" font-size="14"> <tspan x="43" y="238.8">repaired</tspan> </text> </svg> </div> <figcaption>From every open state, one move leads straight to the old page. It must not need a release. After a repair the launch begins dark again, and not where it stopped, because the repair is new code.</figcaption> </figure>  
+<p>The rule for the next step is written down before the first one, and it has four parts:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>part of the rule</th><th>example</th></tr></thead><tbody><tr><td><strong>the limit</strong></td><td>errors more than 0.5 percentage points above the old page, or the slowest 1% over 800 ms. Compare with the old page <em>in the same minutes</em>, because nine o’clock differs from eleven</td></tr><tr><td><strong>enough data</strong></td><td>without an error in n requests, the true rate can still be up to about 3 ÷ n. To rule out 0.1% you need 3,000 requests in the step. Fewer means <em>wait</em></td></tr><tr><td><strong>enough time</strong></td><td>one busy hour in each step. (The simulation takes 15 minutes.) Memory leaks, full disks and nightly jobs need a day at 10%</td></tr><tr><td><strong>no numbers</strong></td><td>a reason to stop. A chart without errors looks the same whether all is well or nothing arrives</td></tr></tbody></table>
+<p><strong>What the small steps cannot see.</strong> Faults that hit a share of the <em>people</em> show up at 1%: a wrong format, a missing right, an old phone. Faults that need the <em>crowd</em> show up late: a full <a class="word" href="/system-design/words#pool" aria-describedby="w-pool">pool</a>, a hot row, a rush. For those you have the load test and the dark launch.</p>
+<p>Who is in the 1%? Your own staff first, then a fixed share chosen by a <a class="word" href="/system-design/words#hash" aria-describedby="w-hash">hash</a>, so that the same people stay in (<a class="lesson-name" href="/system-design/concepts/feature-flags">Feature flags</a>). A company with 5,000 employees goes in as a whole or not at all. How to compare two versions fairly is in <a class="lesson-name" href="/system-design/concepts/canary-analysis-and-rollback">Canary releases and rollback</a>.</p>
+<h3 id="6-mobile-app-launches-jitter-backoff-remote-switch">6. Mobile app launches: jitter, backoff, remote switch</h3>
+<p>A server you replace in minutes. An app stays on phones for months, with all its mistakes. So four things must be right in its <em>first</em> version:</p>
+<figure class="draw" data-kind="exchange"> <div class="dw-frame" role="img" aria-label="Phone: picks its own second, from a hash of its id. Phone to Server: anything new? (09:00:37). Server to Phone: no, ask again in 300 s. Time passes: 300 s, and not on the full minute. Phone to Server: anything new? (09:05:37). Server to Phone: 503, ask again in 900 s. Phone: doubles its wait if it hears nothing. Phone to Server: anything new? (09:20:37). Server to Phone: the page is off. Show the old one."> <svg class="dw-wide" viewBox="-3 -3 486 483" style="--w: 486" aria-hidden="true"> <rect class="dw-band" data-tone="wait" x="0" y="203.125" width="480" height="33.5" rx="6"></rect><path class="dw-life" d="M120 42.1V476.6"></path><path class="dw-life" d="M360 42.1V476.6"></path> <path class="dw-line" d="M120 147.6H351"></path><path class="dw-line" data-tone="lit" d="M360 188.1H129"></path><path class="dw-line" d="M120 276.1H351"></path><path class="dw-line" data-tone="bad" d="M360 316.6H129"></path><path class="dw-line" d="M120 419.1H351"></path><path class="dw-line" d="M360 459.6H129"></path> <rect class="dw-box" x="45" y="0" width="150" height="42.1" rx="8"></rect><rect class="dw-box" x="285" y="0" width="150" height="42.1" rx="8"></rect><rect class="dw-box" x="40.4" y="60.1" width="159.2" height="47" rx="7"></rect><rect class="dw-box" x="52.8" y="331.6" width="134.4" height="47" rx="7"></rect>  <path class="dw-head" d="M358 147.6l-8 -4.5v9z"></path><path class="dw-head" data-tone="lit" d="M122 188.1l8 -4.5v9z"></path><path class="dw-head" d="M358 276.1l-8 -4.5v9z"></path><path class="dw-head" data-tone="bad" d="M122 316.6l8 -4.5v9z"></path><path class="dw-head" d="M358 419.1l-8 -4.5v9z"></path><path class="dw-head" d="M122 459.6l8 -4.5v9z"></path> <circle class="dw-dot" data-hue="0" cx="120" cy="147.6" r="4.5"></circle><circle class="dw-dot" data-hue="1" cx="360" cy="188.1" r="4.5"></circle><circle class="dw-dot" data-hue="0" cx="120" cy="276.1" r="4.5"></circle><circle class="dw-dot" data-hue="1" cx="360" cy="316.6" r="4.5"></circle><circle class="dw-dot" data-hue="0" cx="120" cy="419.1" r="4.5"></circle><circle class="dw-dot" data-hue="1" cx="360" cy="459.6" r="4.5"></circle> <circle class="dw-trip" data-hue="0" r="4.5" style="offset-path: path('M120 147.6H351'); --at: 0.20s"></circle><circle class="dw-trip" data-hue="1" r="4.5" style="offset-path: path('M360 188.1H129'); --at: 0.75s"></circle><circle class="dw-trip" data-hue="0" r="4.5" style="offset-path: path('M120 276.1H351'); --at: 1.30s"></circle><circle class="dw-trip" data-hue="1" r="4.5" style="offset-path: path('M360 316.6H129'); --at: 1.85s"></circle><circle class="dw-trip" data-hue="0" r="4.5" style="offset-path: path('M120 419.1H351'); --at: 2.40s"></circle><circle class="dw-trip" data-hue="1" r="4.5" style="offset-path: path('M360 459.6H129'); --at: 2.95s"></circle> <text class="dw-name" font-size="14.5"> <tspan x="120" y="26.1">Phone</tspan> </text><text class="dw-name" font-size="14.5"> <tspan x="360" y="26.1">Server</tspan> </text><text font-size="14"> <tspan x="120" y="79.7">picks its own second,</tspan><tspan x="120" y="97.2">from a hash of its id</tspan> </text><text data-on="line" font-size="14"> <tspan x="240" y="135.7">anything new? (09:00:37)</tspan> </text><text class="dw-name" data-tone="lit" data-on="line" font-size="14"> <tspan x="240" y="176.2">no, ask again in 300 s</tspan> </text><text data-tone="soft" data-on="band" font-size="14"> <tspan x="240" y="224.7">300 s, and not on the full minute</tspan> </text><text data-on="line" font-size="14"> <tspan x="240" y="264.2">anything new? (09:05:37)</tspan> </text><text data-tone="bad" data-on="line" font-size="14"> <tspan x="240" y="304.7">503, ask again in 900 s</tspan> </text><text font-size="14"> <tspan x="120" y="351.2">doubles its wait if</tspan><tspan x="120" y="368.7">it hears nothing</tspan> </text><text data-on="line" font-size="14"> <tspan x="240" y="407.2">anything new? (09:20:37)</tspan> </text><text data-on="line" font-size="14"> <tspan x="240" y="447.7">the page is off. Show the old one</tspan> </text> </svg><svg class="dw-tall" viewBox="-3 -3 336 476" style="--w: 336" aria-hidden="true"> <rect class="dw-band" data-tone="wait" x="0" y="195.875" width="330" height="33.5" rx="6"></rect><path class="dw-life" d="M82.5 34.9V469.4"></path><path class="dw-life" d="M247.5 34.9V469.4"></path> <path class="dw-line" d="M82.5 140.4H238.5"></path><path class="dw-line" data-tone="lit" d="M247.5 180.9H91.5"></path><path class="dw-line" d="M82.5 268.9H238.5"></path><path class="dw-line" data-tone="bad" d="M247.5 309.4H91.5"></path><path class="dw-line" d="M82.5 411.9H238.5"></path><path class="dw-line" d="M247.5 452.4H91.5"></path> <rect class="dw-box" x="7.5" y="0" width="150" height="34.9" rx="8"></rect><rect class="dw-box" x="172.5" y="0" width="150" height="34.9" rx="8"></rect><rect class="dw-box" x="2.9" y="52.9" width="159.2" height="47" rx="7"></rect><rect class="dw-box" x="15.3" y="324.4" width="134.4" height="47" rx="7"></rect>  <path class="dw-head" d="M245.5 140.4l-8 -4.5v9z"></path><path class="dw-head" data-tone="lit" d="M84.5 180.9l8 -4.5v9z"></path><path class="dw-head" d="M245.5 268.9l-8 -4.5v9z"></path><path class="dw-head" data-tone="bad" d="M84.5 309.4l8 -4.5v9z"></path><path class="dw-head" d="M245.5 411.9l-8 -4.5v9z"></path><path class="dw-head" d="M84.5 452.4l8 -4.5v9z"></path> <circle class="dw-dot" data-hue="0" cx="82.5" cy="140.4" r="4.5"></circle><circle class="dw-dot" data-hue="1" cx="247.5" cy="180.9" r="4.5"></circle><circle class="dw-dot" data-hue="0" cx="82.5" cy="268.9" r="4.5"></circle><circle class="dw-dot" data-hue="1" cx="247.5" cy="309.4" r="4.5"></circle><circle class="dw-dot" data-hue="0" cx="82.5" cy="411.9" r="4.5"></circle><circle class="dw-dot" data-hue="1" cx="247.5" cy="452.4" r="4.5"></circle> <circle class="dw-trip" data-hue="0" r="4.5" style="offset-path: path('M82.5 140.4H238.5'); --at: 0.20s"></circle><circle class="dw-trip" data-hue="1" r="4.5" style="offset-path: path('M247.5 180.9H91.5'); --at: 0.75s"></circle><circle class="dw-trip" data-hue="0" r="4.5" style="offset-path: path('M82.5 268.9H238.5'); --at: 1.30s"></circle><circle class="dw-trip" data-hue="1" r="4.5" style="offset-path: path('M247.5 309.4H91.5'); --at: 1.85s"></circle><circle class="dw-trip" data-hue="0" r="4.5" style="offset-path: path('M82.5 411.9H238.5'); --at: 2.40s"></circle><circle class="dw-trip" data-hue="1" r="4.5" style="offset-path: path('M247.5 452.4H91.5'); --at: 2.95s"></circle> <text class="dw-name" font-size="13.5"> <tspan x="82.5" y="22.1">Phone</tspan> </text><text class="dw-name" font-size="13.5"> <tspan x="247.5" y="22.1">Server</tspan> </text><text font-size="14"> <tspan x="82.5" y="72.5">picks its own second,</tspan><tspan x="82.5" y="90.0">from a hash of its id</tspan> </text><text data-on="line" font-size="14"> <tspan x="165" y="128.5">anything new? (09:00:37)</tspan> </text><text class="dw-name" data-tone="lit" data-on="line" font-size="14"> <tspan x="165" y="169.0">no, ask again in 300 s</tspan> </text><text data-tone="soft" data-on="band" font-size="14"> <tspan x="165" y="217.5">300 s, and not on the full minute</tspan> </text><text data-on="line" font-size="14"> <tspan x="165" y="257.0">anything new? (09:05:37)</tspan> </text><text data-tone="bad" data-on="line" font-size="14"> <tspan x="165" y="297.5">503, ask again in 900 s</tspan> </text><text font-size="14"> <tspan x="82.5" y="344.0">doubles its wait if</tspan><tspan x="82.5" y="361.5">it hears nothing</tspan> </text><text data-on="line" font-size="14"> <tspan x="165" y="400.0">anything new? (09:20:37)</tspan> </text><text data-on="line" font-size="14"> <tspan x="165" y="440.5">the page is off. Show the old one</tspan> </text> </svg> </div> <figcaption>The interval stands in the answer and not in the app. So when the load is too high, the server can ask two million phones to come less often, and it takes one round and no release.</figcaption> </figure>  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>in the first version</th><th>why</th></tr></thead><tbody><tr><td><strong>spread</strong>: each phone asks in its own second</td><td>a timer that starts when the app opens is not enough if a push message opens all of them at once</td></tr><tr><td><strong>the server sets the interval</strong>, between, say, 30 seconds and a day</td><td>without these limits, one wrong zero in a setting makes every phone ask without a pause</td></tr><tr><td><strong>slower after an error</strong>, with a random part, and never faster</td><td><a href="/system-design/concepts/retry-budgets-and-amplification">retries</a> multiply the load when it hurts most</td></tr><tr><td><strong>the off switch travels another way</strong> than the feature, in a small file on a <a class="word" href="/system-design/words#cdn" aria-describedby="w-cdn">CDN</a></td><td>the overloaded service cannot answer whether the feature is on. If the app cannot read the file, it keeps its last answer</td></tr></tbody></table>
+<h3 id="7-launch-day">7. Launch day</h3>
+<p>Open on a weekday morning, with everybody there who can repair it. Google’s checklist names Mondays, Fridays and outside events as things to look at. Stop other releases for that hour, so that “what changed?” has one answer.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>who</th><th>does</th></tr></thead><tbody><tr><td>one person at the numbers</td><td>may press stop without asking</td></tr><tr><td>another one</td><td>writes down what happens</td></tr><tr><td>the support desk</td><td>knows the date and has a sentence for customers</td></tr></tbody></table>
+<p>The launch is over when it has been at 100% for a week. Then remove the old code and the flag, close the accepted findings, and spend half an hour on one question: <strong>what surprised us?</strong> Each surprise becomes a question on the list or, better, a check in the pipeline.</p>
+<h3 id="8-handover-to-an-operations-team">8. Handover to an operations team</h3>
+<p>Handing a service to an operations team is a launch as well, and its users are the people on call:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>order</th><th>what it means</th></tr></thead><tbody><tr><td>1. analysis</td><td>the last incidents, the pages in a week, the six questions</td></tr><tr><td>2. repairs</td><td>mostly by the team that built it</td></tr><tr><td>3. training</td><td>each new person takes back one release and restores one backup</td></tr><tr><td>4. the phone</td><td>first with the old team behind the new one</td></tr></tbody></table>
+<p>Write down at the start under which conditions the service goes back.</p>
+<h3 id="9-automating-the-launch-checklist">9. Automating the launch checklist</h3>
+<p>A list grows with every incident, and long lists are ticked without reading. Two rules keep it short. A question needs an incident behind it. And a question that a machine can answer leaves the list: the <a href="/system-design/concepts/platform-engineering-and-golden-paths">service template</a> brings timeouts, dashboards, an alarm with a <a class="word" href="/system-design/words#runbook" aria-describedby="w-runbook">runbook</a> link and a rollout in steps. What stays for people is what is new here, who comes in which second, and what cannot be taken back.</p>
+</div></section><section class="part" id="part-5"><div class="slot"><span class="n">5</span><h2>The numbers</h2><span class="said">Launch load, synchronised clients, value of each preparation</span></div><div class="lesson part-body">
+<p><strong>Load, from five numbers.</strong> For a thing that does not exist, multiply and write down the source of each factor:</p>
+<div class="law"><p>requests a second = people × share that comes × requests each ÷ seconds in which they come × peak factor</p><span class="gloss"><p>600,000 × 0.5 × 12 ÷ 3,600 = 1,000 a second on average over the first hour. With a factor of 4 for the worst minute, plan for 4,000.</p></span></div>
+<p><strong>Then ask what makes them come together.</strong> This is where the launch in part 1 went wrong. The same phones, the same number of questions:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>600,000 phones ask</th><th style="text-align:right">requests in the busiest second</th><th style="text-align:right">of the 40,000 it can do</th></tr></thead><tbody><tr><td>once a minute, spread</td><td style="text-align:right">600,000 ÷ 60 = <strong>10,000</strong></td><td style="text-align:right">25%</td></tr><tr><td>once a minute, on the full minute</td><td style="text-align:right"><strong>600,000</strong></td><td style="text-align:right">1,500%</td></tr><tr><td>every ten minutes, spread</td><td style="text-align:right">600,000 ÷ 600 = <strong>1,000</strong></td><td style="text-align:right">2.5%</td></tr></tbody></table>
+<p>The gap between the first two rows is 60, the number of seconds that nobody used. No reserve of “three times the average” covers that.</p>
+<p><strong>A partner’s limit.</strong> Five million emails, and a page that needs one call to a partner who allows 50 a second. If one in five opens it in the first hour, that is 1,000,000 ÷ 3,600 = 278 a second, over five times too many. Done before the mail goes out, 5,000,000 ÷ 50 = 100,000 seconds, or <strong>28 hours</strong>. So it is possible, if you begin two days earlier.</p>
+<p><strong>What each preparation is worth.</strong> The model behind the simulation, for both faults:</p>
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>prepared</th><th style="text-align:right">people hurt by the rush</th><th style="text-align:right">off after</th><th style="text-align:right">people hurt by the empty page</th><th style="text-align:right">off after</th></tr></thead><tbody><tr><td>nothing</td><td style="text-align:right">600,000</td><td style="text-align:right">65 min</td><td style="text-align:right">120,000</td><td style="text-align:right">65 min</td></tr><tr><td>alarm and switch</td><td style="text-align:right">159,000</td><td style="text-align:right">3 min</td><td style="text-align:right">36,000</td><td style="text-align:right">3 min</td></tr><tr><td>steps</td><td style="text-align:right">60,000</td><td style="text-align:right">48 min</td><td style="text-align:right">1,200</td><td style="text-align:right">54 min</td></tr><tr><td>steps and switch</td><td style="text-align:right">57,000</td><td style="text-align:right">9 min</td><td style="text-align:right">1,200</td><td style="text-align:right">15 min</td></tr><tr><td>steps, alarm and switch</td><td style="text-align:right">24,000</td><td style="text-align:right">3 min</td><td style="text-align:right">360</td><td style="text-align:right">3 min</td></tr><tr><td>all of them, with a dark launch</td><td style="text-align:right"><strong>0</strong></td><td style="text-align:right"></td><td style="text-align:right"><strong>360</strong></td><td style="text-align:right">3 min</td></tr></tbody></table></div>
+<p>How the 360 come about: 1% is 6,000 people, and they open the app over ten minutes, so 600 a minute. The first error is at 9:01, the alarm rings two minutes later. At 9:03 there were 1,800 people on it, and one in five had the empty page. The times are examples: 25 minutes until customers call, 2 for a tried alarm, 40 for a release, 1 for a switch.</p>
+<p>If you have time for only two, take <strong>the steps and the switch</strong>. They need no idea of what will go wrong.</p>
+<p><strong>The launch of part 1 again, with a review.</strong> In the week of the dark launch the graph shows 600,000 requests in one second, and nobody is hurt. The server now gives each phone its own second, and the peak is 10,000. The empty page, which nobody expected either, is found at 1%. So <strong>360 people for 3 minutes, where it was 600,000 for 65</strong>.</p>
+</div></section><section class="part" id="part-6"><div class="slot"><span class="n">6</span><h2>When to use what</h2><span class="said">How much review a launch needs</span></div><div class="lesson part-body">
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>the choice</th><th>one way</th><th>the other way</th><th>take</th></tr></thead><tbody><tr><td><strong>what is reviewed</strong></td><td>everything: nothing slips through, and people cut launches into pieces to avoid it</td><td>only large ones: fast, and a small change can be the dangerous one</td><td>a rule with three classes, and a look at a sample of the small ones</td></tr><tr><td><strong>who reviews</strong></td><td>a central team: sees every launch, learns fast, becomes a <a class="word" href="/system-design/words#queue" aria-describedby="w-queue">queue</a></td><td>a colleague from the next team: no queue, uneven quality</td><td>colleagues with a shared list. A central person for the large class, from about a launch a week</td></tr><tr><td><strong>what a finding can do</strong></td><td>block: safe, and the reviewer is blamed for the delay</td><td>advise: friendly, and ignored before a fixed date</td><td>block for what cannot be taken back, advise for the rest</td></tr><tr><td><strong>how it opens</strong></td><td>all at once: one clear moment, all the risk in it</td><td>in steps: 45 minutes to a week longer, two versions at once</td><td>steps. All at once only if everybody must change together, and then with a dark launch</td></tr></tbody></table></div>
+<p><strong>A dark launch or a load test?</strong> For a new service on an existing crowd, do both:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>load test</th><th>dark launch</th></tr></thead><tbody><tr><td>how much load</td><td>far above today’s traffic</td><td>only as much as you have users</td></tr><tr><td>mix and rhythm</td><td>made up by you</td><td>the true ones</td></tr><tr><td>where</td><td>an environment you may break</td><td><a class="word" href="/system-design/words#production" aria-describedby="w-production">production</a></td></tr><tr><td>a product without users yet</td><td>possible</td><td>impossible</td></tr></tbody></table>
+<p><strong>The date is fixed, and eleven things are open.</strong> Then do not discuss the date. Make the <em>launch</em> smaller: one customer, one city, 1%. The announcement is kept, and the damage of an unknown fault falls by the same factor. What you do not trade is what cannot be taken back.</p>
+<p><strong>When a review is the wrong tool.</strong> For ten releases a day of a service that has been live for years, a person adds only delay. There the pipeline, <a class="word" href="/system-design/words#canary" aria-describedby="w-canary">canaries</a> and an error budget do the work (<a class="lesson-name" href="/system-design/concepts/ci-cd-pipeline">CI/CD pipelines</a>, <a class="lesson-name" href="/system-design/concepts/slos">SLOs and error budgets</a>). Review what is <em>new</em>.</p>
+</div></section><section class="part" id="part-7"><div class="slot"><span class="n">7</span><h2>In real life</h2><span class="said">Launches at Google, AWS and HealthCare.gov</span></div><div class="lesson part-body">
+<p class="real"><strong>Google</strong> had a team for this from 2004, the launch <a class="word" href="/system-design/words#coordination" aria-describedby="w-coordination">coordination</a> engineers. In three and a half years one of them took 350 launches through the checklist. Two things are worth copying. Every question on the list should have a past disaster behind it. And there was a fast lane: by 2008 about 30% of the reviews were counted as low risk, for example a change with no new program on the servers and less than 10% more traffic. Why ask about outside events? On Christmas Eve 2011 a page that follows Santa Claus brought the map service 25 times its usual peak.</p>
+<p class="real"><strong>Amazon Web Services</strong> calls it an <em>operational readiness review</em>. The questions are made from the company’s own analyses of incidents, so that a mistake of one team does not happen to the next. The teams answer the list themselves, from the first design until long after the launch. The advice for a first list is to stay at thirty points or fewer, and to turn points into automatic checks over time.</p>
+<p class="real"><strong>Facebook’s chat</strong> in 2008 had to go from zero to seventy million users almost at once. Before that, ordinary pages connected to the chat servers in secret, asked who was online and sent pretended messages, with nothing drawn on the screen. The bugs that this showed were repaired before the window was switched on.</p>
+<p class="real"><strong>The app stores</strong> have steps built in, and they are not your off switch. That one has to be in the app:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>Apple</th><th>Google Play</th></tr></thead><tbody><tr><td>steps</td><td>1, 2, 5, 10, 20, 50 and 100% of the users with automatic updates, over seven days</td><td>you set the percentage yourself</td></tr><tr><td>pause</td><td>for 30 days in total. Anybody can still fetch it by hand</td><td>you may stop it</td></tr><tr><td>after a stop</td><td>nobody <em>new</em> gets it</td><td>the same. Google says plainly that those who have the version keep it</td></tr></tbody></table>
+<p class="real"><strong>HealthCare.gov</strong> opened on 1 October 2013 for people in the states of the USA without a site of their own, and had outages from the start. The government’s inspectors examined it with 86 interviews. The most important cause they name is not a technical one: nobody clearly led the project, so decisions came late and signs of trouble changed nothing. Afterwards staff and contractors worked as one team, on the few things that mattered most, and within two months the site carried many users. This is why a review needs one name behind “go or not”.</p>
+</div></section><section class="part" id="part-8"><div class="slot"><span class="n">8</span><h2>Do it yourself</h2><span class="said">Review file, CI check and rollout gate</span></div><div class="lesson part-body">
+<p><strong>The page.</strong> One file next to the code, so that a change to it is reviewed like code. Every line has a proof, a date and a name:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#8DDB8C">launch</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">payslips-in-the-app</span></span>
+<span class="line"><span style="color:#8DDB8C">class</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">large</span><span style="color:#768390">            # a fixed moment, and a client that stays on phones</span></span>
+<span class="line"><span style="color:#8DDB8C">date</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">2027-02-03</span></span>
+<span class="line"><span style="color:#8DDB8C">decides</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">Meera</span></span>
+<span class="line"><span style="color:#8DDB8C">answers</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#8DDB8C">  load</span><span style="color:#ADBAC7">:   {</span><span style="color:#8DDB8C">proof</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">loadtest/run-81</span><span style="color:#ADBAC7">, </span><span style="color:#8DDB8C">tried</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">2027-01-20</span><span style="color:#ADBAC7">, </span><span style="color:#8DDB8C">owner</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">Ravi</span><span style="color:#ADBAC7">}</span></span>
+<span class="line"><span style="color:#8DDB8C">  depend</span><span style="color:#ADBAC7">: {</span><span style="color:#8DDB8C">proof</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">drill/slow-employee-db</span><span style="color:#ADBAC7">, </span><span style="color:#8DDB8C">tried</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">2027-01-22</span><span style="color:#ADBAC7">, </span><span style="color:#8DDB8C">owner</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">Ravi</span><span style="color:#ADBAC7">}</span></span>
+<span class="line"><span style="color:#8DDB8C">  notice</span><span style="color:#ADBAC7">: {</span><span style="color:#8DDB8C">proof</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">page/7731 rang after 90 s</span><span style="color:#ADBAC7">, </span><span style="color:#8DDB8C">tried</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">2027-01-26</span><span style="color:#ADBAC7">, </span><span style="color:#8DDB8C">owner</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">Asha</span><span style="color:#ADBAC7">}</span></span>
+<span class="line"><span style="color:#6CB6FF">  off</span><span style="color:#ADBAC7">:    {</span><span style="color:#8DDB8C">proof</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">flag off in 40 s</span><span style="color:#ADBAC7">, </span><span style="color:#8DDB8C">tried</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">2027-01-26</span><span style="color:#ADBAC7">, </span><span style="color:#8DDB8C">owner</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">Asha</span><span style="color:#ADBAC7">}</span></span>
+<span class="line"><span style="color:#8DDB8C">  data</span><span style="color:#ADBAC7">:   {</span><span style="color:#8DDB8C">proof</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">ci/other-persons-payslip</span><span style="color:#ADBAC7">, </span><span style="color:#8DDB8C">tried</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">2027-01-27</span><span style="color:#ADBAC7">, </span><span style="color:#8DDB8C">owner</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">Tom</span><span style="color:#ADBAC7">}</span></span>
+<span class="line"><span style="color:#8DDB8C">  open</span><span style="color:#ADBAC7">:   {</span><span style="color:#8DDB8C">proof</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">rollout.yaml</span><span style="color:#ADBAC7">, </span><span style="color:#8DDB8C">tried</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">2027-01-27</span><span style="color:#ADBAC7">, </span><span style="color:#8DDB8C">owner</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">Tom</span><span style="color:#ADBAC7">}</span></span>
+<span class="line"><span style="color:#8DDB8C">accepted</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">  - {</span><span style="color:#8DDB8C">risk</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">search is slow above 2 s</span><span style="color:#ADBAC7">, </span><span style="color:#8DDB8C">by</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">Meera</span><span style="color:#ADBAC7">, </span><span style="color:#8DDB8C">until</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">2027-03-01</span><span style="color:#ADBAC7">}</span></span></code></pre>
+<p><strong>The check</strong> runs in the pipeline. It does not judge the answers. It finds the ones without a proof, and the ones that are too old, because a drill from last summer tested another system:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> datetime </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> date</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6CB6FF">QUESTIONS</span><span style="color:#F47067"> =</span><span style="color:#ADBAC7"> (</span><span style="color:#96D0FF">&quot;load&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;depend&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;notice&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;off&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;data&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;open&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> open_points</span><span style="color:#ADBAC7">(answers, launch_day, max_age</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">30</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;&quot;&quot;Every reason why this launch is not ready, in plain words.&quot;&quot;&quot;</span></span>
+<span class="line"><span style="color:#ADBAC7">    found </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> []</span></span>
+<span class="line"><span style="color:#F47067">    for</span><span style="color:#ADBAC7"> q </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> QUESTIONS</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#ADBAC7">        a </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> answers.get(q)</span></span>
+<span class="line"><span style="color:#F47067">        if</span><span style="color:#F47067"> not</span><span style="color:#ADBAC7"> a:</span></span>
+<span class="line"><span style="color:#ADBAC7">            found.append(</span><span style="color:#F47067">f</span><span style="color:#96D0FF">&quot;</span><span style="color:#F47067">{</span><span style="color:#ADBAC7">q</span><span style="color:#F47067">}</span><span style="color:#96D0FF">: no answer&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">        elif</span><span style="color:#F47067"> not</span><span style="color:#ADBAC7"> a.get(</span><span style="color:#96D0FF">&quot;proof&quot;</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">or</span><span style="color:#F47067"> not</span><span style="color:#ADBAC7"> a.get(</span><span style="color:#96D0FF">&quot;tried&quot;</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#ADBAC7">            found.append(</span><span style="color:#F47067">f</span><span style="color:#96D0FF">&quot;</span><span style="color:#F47067">{</span><span style="color:#ADBAC7">q</span><span style="color:#F47067">}</span><span style="color:#96D0FF">: a yes without a proof&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">        elif</span><span style="color:#ADBAC7"> (launch_day </span><span style="color:#F47067">-</span><span style="color:#ADBAC7"> a[</span><span style="color:#96D0FF">&quot;tried&quot;</span><span style="color:#ADBAC7">]).days </span><span style="color:#F47067">&gt;</span><span style="color:#ADBAC7"> max_age:</span></span>
+<span class="line"><span style="color:#ADBAC7">            found.append(</span><span style="color:#F47067">f</span><span style="color:#96D0FF">&quot;</span><span style="color:#F47067">{</span><span style="color:#ADBAC7">q</span><span style="color:#F47067">}</span><span style="color:#96D0FF">: tried too long ago&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#ADBAC7"> found</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">day </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> date(</span><span style="color:#6CB6FF">2027</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">2</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">3</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#ADBAC7">new </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> {</span><span style="color:#96D0FF">&quot;proof&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">&quot;a link&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;tried&quot;</span><span style="color:#ADBAC7">: date(</span><span style="color:#6CB6FF">2027</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">20</span><span style="color:#ADBAC7">)}</span></span>
+<span class="line"><span style="color:#ADBAC7">answers </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> {q: new </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> q </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> QUESTIONS</span><span style="color:#ADBAC7">}</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> open_points(answers, day) </span><span style="color:#F47067">==</span><span style="color:#ADBAC7"> []</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">answers[</span><span style="color:#96D0FF">&quot;notice&quot;</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> {</span><span style="color:#96D0FF">&quot;proof&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">&quot;&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;tried&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#6CB6FF">None</span><span style="color:#ADBAC7">}                 </span><span style="color:#768390"># &quot;we have one&quot;</span></span>
+<span class="line"><span style="color:#ADBAC7">answers[</span><span style="color:#96D0FF">&quot;off&quot;</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> {</span><span style="color:#96D0FF">&quot;proof&quot;</span><span style="color:#ADBAC7">: </span><span style="color:#96D0FF">&quot;a link&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;tried&quot;</span><span style="color:#ADBAC7">: date(</span><span style="color:#6CB6FF">2026</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">8</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">)}  </span><span style="color:#768390"># last summer</span></span>
+<span class="line"><span style="color:#F47067">del</span><span style="color:#ADBAC7"> answers[</span><span style="color:#96D0FF">&quot;data&quot;</span><span style="color:#ADBAC7">]</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> open_points(answers, day) </span><span style="color:#F47067">==</span><span style="color:#ADBAC7"> [</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;notice: a yes without a proof&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;off: tried too long ago&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;data: no answer&quot;</span><span style="color:#ADBAC7">]</span></span></code></pre>
+<p><strong>The gate</strong> decides after each step. The line that everybody gets wrong is the one with <code>floor</code>. Without it, a step with hardly any traffic has no errors, looks perfect, and opens the next one:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6CB6FF">STEPS</span><span style="color:#F47067"> =</span><span style="color:#ADBAC7"> (</span><span style="color:#6CB6FF">0.01</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">0.10</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">0.50</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">1.00</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> decide</span><span style="color:#ADBAC7">(share, new, old, floor</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">3000</span><span style="color:#ADBAC7">, limit</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">0.005</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;&quot;&quot;new and old are (requests, errors) in the same minutes. None: no data came.&quot;&quot;&quot;</span></span>
+<span class="line"><span style="color:#F47067">    if</span><span style="color:#ADBAC7"> new </span><span style="color:#F47067">is</span><span style="color:#6CB6FF"> None</span><span style="color:#F47067"> or</span><span style="color:#ADBAC7"> old </span><span style="color:#F47067">is</span><span style="color:#6CB6FF"> None</span><span style="color:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#6CB6FF"> 0.0</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;off: we are blind&quot;</span></span>
+<span class="line"><span style="color:#ADBAC7">    normal </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> old[</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">/</span><span style="color:#6CB6FF"> max</span><span style="color:#ADBAC7">(old[</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">], </span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">    if</span><span style="color:#ADBAC7"> new[</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">&lt;</span><span style="color:#ADBAC7"> floor:                       </span><span style="color:#768390"># the line that is forgotten</span></span>
+<span class="line"><span style="color:#F47067">        if</span><span style="color:#ADBAC7"> new[</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">&gt;</span><span style="color:#ADBAC7"> floor </span><span style="color:#F47067">*</span><span style="color:#ADBAC7"> (normal </span><span style="color:#F47067">+</span><span style="color:#ADBAC7"> limit):       </span><span style="color:#768390"># the rest cannot save it</span></span>
+<span class="line"><span style="color:#F47067">            return</span><span style="color:#6CB6FF"> 0.0</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;off: too many errors already&quot;</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#ADBAC7"> share, </span><span style="color:#96D0FF">&quot;wait: too little data&quot;</span></span>
+<span class="line"><span style="color:#ADBAC7">    worse </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> new[</span><span style="color:#6CB6FF">1</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">/</span><span style="color:#ADBAC7"> new[</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">-</span><span style="color:#ADBAC7"> normal</span></span>
+<span class="line"><span style="color:#F47067">    if</span><span style="color:#ADBAC7"> worse </span><span style="color:#F47067">&gt;</span><span style="color:#ADBAC7"> limit:</span></span>
+<span class="line"><span style="color:#F47067">        return</span><span style="color:#6CB6FF"> 0.0</span><span style="color:#ADBAC7">, </span><span style="color:#F47067">f</span><span style="color:#96D0FF">&quot;off: </span><span style="color:#F47067">{</span><span style="color:#ADBAC7">worse</span><span style="color:#F47067">:.1%}</span><span style="color:#96D0FF"> more errors than the old page&quot;</span></span>
+<span class="line"><span style="color:#ADBAC7">    later </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [s </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> s </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> STEPS</span><span style="color:#F47067"> if</span><span style="color:#ADBAC7"> s </span><span style="color:#F47067">&gt;</span><span style="color:#ADBAC7"> share]</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#ADBAC7"> (later[</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">], </span><span style="color:#96D0FF">&quot;go&quot;</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">if</span><span style="color:#ADBAC7"> later </span><span style="color:#F47067">else</span><span style="color:#ADBAC7"> (share, </span><span style="color:#96D0FF">&quot;done&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">old </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> (</span><span style="color:#6CB6FF">500_000</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">500</span><span style="color:#ADBAC7">)                                       </span><span style="color:#768390"># 0.1% is normal here</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> decide(</span><span style="color:#6CB6FF">0.01</span><span style="color:#ADBAC7">, (</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">), old) </span><span style="color:#F47067">==</span><span style="color:#ADBAC7"> (</span><span style="color:#6CB6FF">0.01</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;wait: too little data&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> decide(</span><span style="color:#6CB6FF">0.01</span><span style="color:#ADBAC7">, (</span><span style="color:#6CB6FF">200</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">150</span><span style="color:#ADBAC7">), old)[</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 0.0</span><span style="color:#768390">             # broken: do not wait</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> decide(</span><span style="color:#6CB6FF">0.01</span><span style="color:#ADBAC7">, (</span><span style="color:#6CB6FF">5000</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">4</span><span style="color:#ADBAC7">), old) </span><span style="color:#F47067">==</span><span style="color:#ADBAC7"> (</span><span style="color:#6CB6FF">0.10</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;go&quot;</span><span style="color:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> decide(</span><span style="color:#6CB6FF">0.01</span><span style="color:#ADBAC7">, (</span><span style="color:#6CB6FF">5000</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">1000</span><span style="color:#ADBAC7">), old)[</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 0.0</span><span style="color:#768390">           # one page in five</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> decide(</span><span style="color:#6CB6FF">0.10</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">None</span><span style="color:#ADBAC7">, old)[</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">] </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 0.0</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> decide(</span><span style="color:#6CB6FF">1.00</span><span style="color:#ADBAC7">, (</span><span style="color:#6CB6FF">900_000</span><span style="color:#ADBAC7">, </span><span style="color:#6CB6FF">900</span><span style="color:#ADBAC7">), old) </span><span style="color:#F47067">==</span><span style="color:#ADBAC7"> (</span><span style="color:#6CB6FF">1.00</span><span style="color:#ADBAC7">, </span><span style="color:#96D0FF">&quot;done&quot;</span><span style="color:#ADBAC7">)</span></span></code></pre>
+<p>Too little data must stop only the <em>next</em> step, and never the way back. So 150 errors in the first 200 requests close the page at once. “Wait” needs an end as well. If a step still has too little data after a day, call a person.</p>
+<p><strong>The client.</strong> Each phone has its own second, made from its id, and the server sets the interval. Count the busiest second in both versions:</p>
+<pre class="astro-code github-dark-dimmed" style="background-color:#22272e;color:#adbac7;overflow-x:auto" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> collections </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> Counter</span></span>
+<span class="line"><span style="color:#F47067">from</span><span style="color:#ADBAC7"> hashlib </span><span style="color:#F47067">import</span><span style="color:#ADBAC7"> sha256</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">def</span><span style="color:#DCBDFB"> next_ask</span><span style="color:#ADBAC7">(now, device, every</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">60</span><span style="color:#ADBAC7">):</span></span>
+<span class="line"><span style="color:#96D0FF">    &quot;&quot;&quot;The next moment at which this phone asks. `every` comes from the server.&quot;&quot;&quot;</span></span>
+<span class="line"><span style="color:#ADBAC7">    every </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> min</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">max</span><span style="color:#ADBAC7">(every, </span><span style="color:#6CB6FF">30</span><span style="color:#ADBAC7">), </span><span style="color:#6CB6FF">86_400</span><span style="color:#ADBAC7">)          </span><span style="color:#768390"># a wrong 0 must not melt us</span></span>
+<span class="line"><span style="color:#ADBAC7">    own </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> int</span><span style="color:#ADBAC7">(sha256(device.encode()).hexdigest(), </span><span style="color:#6CB6FF">16</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">%</span><span style="color:#ADBAC7"> every</span></span>
+<span class="line"><span style="color:#F47067">    return</span><span style="color:#ADBAC7"> now </span><span style="color:#F47067">+</span><span style="color:#6CB6FF"> 1</span><span style="color:#F47067"> +</span><span style="color:#ADBAC7"> (own </span><span style="color:#F47067">-</span><span style="color:#ADBAC7"> now </span><span style="color:#F47067">-</span><span style="color:#6CB6FF"> 1</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">%</span><span style="color:#ADBAC7"> every</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#ADBAC7">phones </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> [</span><span style="color:#F47067">f</span><span style="color:#96D0FF">&quot;phone-</span><span style="color:#F47067">{</span><span style="color:#ADBAC7">i</span><span style="color:#F47067">}</span><span style="color:#96D0FF">&quot;</span><span style="color:#F47067"> for</span><span style="color:#ADBAC7"> i </span><span style="color:#F47067">in</span><span style="color:#6CB6FF"> range</span><span style="color:#ADBAC7">(</span><span style="color:#6CB6FF">60_000</span><span style="color:#ADBAC7">)]</span></span>
+<span class="line"><span style="color:#ADBAC7">nine </span><span style="color:#F47067">=</span><span style="color:#6CB6FF"> 9</span><span style="color:#F47067"> *</span><span style="color:#6CB6FF"> 3600</span></span>
+<span class="line"><span style="color:#ADBAC7">on_the_minute </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> Counter(nine </span><span style="color:#F47067">+</span><span style="color:#6CB6FF"> 60</span><span style="color:#F47067"> for</span><span style="color:#ADBAC7"> _ </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> phones)</span></span>
+<span class="line"><span style="color:#ADBAC7">spread </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> Counter(next_ask(nine, p) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> p </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> phones)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> max</span><span style="color:#ADBAC7">(on_the_minute.values()) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 60_000</span><span style="color:#768390">     # all in one second</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> sum</span><span style="color:#ADBAC7">(spread.values()) </span><span style="color:#F47067">==</span><span style="color:#6CB6FF"> 60_000</span><span style="color:#768390">            # nobody is left out</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> max</span><span style="color:#ADBAC7">(spread.values()) </span><span style="color:#F47067">&lt;</span><span style="color:#6CB6FF"> 1_200</span><span style="color:#768390">              # 1,000 on average</span></span>
+<span class="line"><span style="color:#ADBAC7">slower </span><span style="color:#F47067">=</span><span style="color:#ADBAC7"> Counter(next_ask(nine, p, </span><span style="color:#F69D50">every</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">600</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">for</span><span style="color:#ADBAC7"> p </span><span style="color:#F47067">in</span><span style="color:#ADBAC7"> phones)</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#6CB6FF"> max</span><span style="color:#ADBAC7">(slower.values()) </span><span style="color:#F47067">&lt;</span><span style="color:#6CB6FF"> 160</span><span style="color:#768390">                # 100 on average</span></span>
+<span class="line"><span style="color:#F47067">assert</span><span style="color:#ADBAC7"> next_ask(nine, </span><span style="color:#96D0FF">&quot;phone-7&quot;</span><span style="color:#ADBAC7">, </span><span style="color:#F69D50">every</span><span style="color:#F47067">=</span><span style="color:#6CB6FF">0</span><span style="color:#ADBAC7">) </span><span style="color:#F47067">&gt;</span><span style="color:#ADBAC7"> nine </span><span style="color:#768390"># and never &quot;at once, again&quot;</span></span></code></pre>
+<p><strong>How to check that it works.</strong> Before the launch, press the switch in production with a stopwatch, and look at a real phone until the page is gone. Trigger the alarm by sending it a wrong number, and see whose phone rings. Then break the launch on purpose at 1%: let the new page fail for your own staff, and see whether the gate closes it without a person.</p>
+</div></section><section class="part" id="part-9"><div class="slot"><span class="n">9</span><h2>When it breaks</h2><span class="said">Common launch failures and their fixes</span></div><div class="lesson part-body">
+<div class="table-wrap breakout">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>what you see</th><th>what it usually is</th><th>what to do</th></tr></thead><tbody><tr><td>peaks at :00 of every minute or hour</td><td>clients with a timer on the full minute, or a push message to all</td><td>send a random wait in the answer, answer from the edge, spread the push over ten minutes</td></tr><tr><td>1% was perfect, 50% falls over</td><td>a limit that needs the crowd: pool, <a class="word" href="/system-design/words#lock" aria-describedby="w-lock">lock</a>, hot row, a partner’s limit</td><td>back to 10%, find the resource that is full, repeat the dark launch at full rate</td></tr><tr><td>the switch is off, and the load stays</td><td>the app goes on asking, or the flag comes from the service that is overloaded</td><td>an empty answer from the edge, and the switch in a file on a CDN</td></tr><tr><td>the new service is fine, and another one dies</td><td>your launch multiplied its calls, and nobody told that team</td><td>limit your own calls to it, <a class="word" href="/system-design/words#cache" aria-describedby="w-cache">cache</a>, and ask the question about load in both directions</td></tr><tr><td>the gate opened the next step, and nothing worked</td><td>no data was counted as no errors</td><td>a least number of requests, and stop when the numbers do not come</td></tr><tr><td>taken back, and some users still see errors</td><td>new data that the old code cannot read</td><td>the old version must read what the new one writes, before the first step (<a class="lesson-name" href="/system-design/concepts/schema-migration-expand-contract">Schema migrations</a>)</td></tr><tr><td>everything on the list was ticked, and it still failed</td><td>answers without proofs, or a list that nobody reads any more</td><td>links instead of ticks, and throw out questions that found nothing in a year</td></tr><tr><td>people split one launch into five small ones</td><td>the review takes too long</td><td>a clear rule for small, and an answer within two days</td></tr></tbody></table></div>
+<p><strong>What to watch on the day</strong>, on one screen: the share that has it, errors of the new and the old page side by side, the slowest 1%, requests in the busiest <em>second</em>, and the fullest resource. Stop at 0.5 percentage points more errors, or when the next step will not fit. From 10% to 50% your part of the load grows five times, so a pool that your launch fills to 20% at the small step is full at the next one.</p>
+<p><strong>What to watch over the year:</strong> the share of launches that were taken back, the time from the first error until somebody knew, and the days a review took. If more than one launch in ten is taken back at 50% or later, the early steps are too short or look at the wrong numbers.</p>
+<p>After the launch the service is one of many, and its first bad night belongs to <a class="lesson-name" href="/system-design/concepts/runbooks-and-oncall">Runbooks, on-call, and escalation</a> and <a class="lesson-name" href="/system-design/concepts/incident-command-and-postmortems">Incident command, postmortems</a>.</p>
+<div class="sources"><ul>
+<li>Google, <em>Site Reliability Engineering</em>, <a href="https://sre.google/sre-book/reliable-product-launches/">chapter 27, <em>Reliable Product Launches at Scale</em></a>: the launch team, its numbers, how questions get on the list, clients that ask too often, the Santa page. O’Reilly, 2016.</li>
+<li>The same book, <a href="https://sre.google/sre-book/launch-checklist/"><em>Launch Coordination Checklist</em></a>: the original list, good to compare your own with.</li>
+<li>The same book, <a href="https://sre.google/sre-book/evolving-sre-engagement-model/">chapter 32, <em>The Evolving SRE Engagement Model</em></a>: handing a service over in phases, two or three quarters, and what a platform changes.</li>
+<li>Amazon Web Services, <a href="https://docs.aws.amazon.com/wellarchitected/latest/operational-readiness-reviews/wa-operational-readiness-reviews.html"><em>Operational Readiness Reviews</em></a>, 2022, and <a href="https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/ops_ready_to_support_const_orr.html">the short version with steps</a>: questions from incidents, thirty points at most. Read December 2026.</li>
+<li>Facebook Engineering, <a href="https://engineering.fb.com/2008/05/13/web/facebook-chat/"><em>Facebook Chat</em></a>, 2008: the dark launch.</li>
+<li>Apple, <a href="https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/"><em>Release a version update in phases</em></a>, and Google, <a href="https://support.google.com/googleplay/android-developer/answer/6346149"><em>Staged rollouts</em></a>: the steps, and what stopping means. Read December 2026.</li>
+<li>US Department of Health and Human Services, Office of Inspector General, <a href="https://oig.hhs.gov/reports/all/2016/healthcaregov-case-study-of-cms-management-of-the-federal-marketplace"><em>HealthCare.gov: case study of CMS management</em></a>, 2016.</li>
+<li>The launch in parts 1, 2 and 5 is made up. Its times and limits are examples, and the sums are ours.</li>
+</ul></div><div class="word-card" popover="manual"><b>Server</b><p id="w-server">A computer, or a program on it, that waits for requests and answers them.</p><p class="picture">Like a waiter: you ask, they bring.</p><a href="/system-design/concepts/peer-to-peer-vs-client-server">Lesson: Peer-to-peer or client-server</a></div><div class="word-card" popover="manual"><b>Client</b><p id="w-client">The program that asks for something, such as the app on your phone.</p><p class="picture">Like the customer at a counter.</p><a href="/system-design/concepts/peer-to-peer-vs-client-server">Lesson: Peer-to-peer or client-server</a></div><div class="word-card" popover="manual"><b>Timeout</b><p id="w-timeout">The longest you are willing to wait before giving up.</p><p class="picture">Like hanging up after ten rings.</p><a href="/system-design/concepts/timeouts-how-to-pick-one">Lesson: Timeouts</a></div><div class="word-card" popover="manual"><b>Production</b><p id="w-production">The live system that real people use, as opposed to a practice copy.</p><p class="picture">Like opening night, compared with a rehearsal.</p></div><div class="word-card" popover="manual"><b>Header</b><p id="w-header">A few lines sent ahead of the main content that describe it, such as its type and sender.</p><p class="picture">Like the writing on the outside of an envelope.</p><a href="/system-design/concepts/http-semantics">Lesson: HTTP semantics</a></div><div class="word-card" popover="manual"><b>Pool</b><p id="w-pool">A shared set of things that are borrowed when needed and then given back.</p><p class="picture">Like the shoes at a bowling alley.</p></div><div class="word-card" popover="manual"><b>Hash</b><p id="w-hash">A short code worked out from some data; the same data always gives the same code.</p><p class="picture">Like a fingerprint.</p></div><div class="word-card" popover="manual"><b>CDN</b><p id="w-cdn">Computers around the world that keep copies of your files close to the people who want them.</p><p class="picture">Like a bakery with a shop in every town, so nobody drives to the factory.</p><a href="/system-design/concepts/cdn">Lesson: CDN (content delivery network)</a></div><div class="word-card" popover="manual"><b>Runbook</b><p id="w-runbook">A written list of steps to follow when a known problem happens.</p><p class="picture">Like the card beside a fire alarm.</p><a href="/system-design/concepts/runbooks-and-oncall">Lesson: Runbooks, on-call, and escalation</a></div><div class="word-card" popover="manual"><b>Queue</b><p id="w-queue">A line of work waiting for something to be free to do it.</p><p class="picture">Like people waiting at a ticket counter.</p><a href="/system-design/concepts/queueing">Lesson: Queueing and utilisation</a></div><div class="word-card" popover="manual"><b>Canary</b><p id="w-canary">Giving a new version to a few users first, to catch problems early.</p><p class="picture">Like tasting the soup before serving the table.</p><a href="/system-design/concepts/canary-analysis-and-rollback">Lesson: Canary releases and rollback</a></div><div class="word-card" popover="manual"><b>Coordination</b><p id="w-coordination">Machines checking with each other before they act, which costs time.</p><p class="picture">Like picking a restaurant with ten friends.</p><a href="/system-design/concepts/coordination-avoidance">Lesson: Coordination avoidance</a></div><div class="word-card" popover="manual"><b>Lock</b><p id="w-lock">A marker that lets one program change something while the others wait.</p><p class="picture">Like the bolt on a toilet door.</p><a href="/system-design/concepts/lock-taxonomy-and-granularity">Lesson: Database locks</a></div><div class="word-card" popover="manual"><b>Cache</b><p id="w-cache">A small store of copies kept close by, so the same thing is not fetched twice.</p><p class="picture">Like keeping milk in the fridge instead of going to the shop for every cup of tea.</p><a href="/system-design/concepts/multi-tier-caching">Lesson: Multi-tier caching</a></div>  </div></section> <section id="asked" class="after"> <section class="asked"> <div class="slot"><h2>Interview questions</h2></div> <p class="asked-lede">Say your answer aloud before you open it. Talking is half of the job.</p> <ol> <li> <p class="asked-who">Everybody is asked this</p> <details> <summary><span>We launch on Monday. What do you want to see today?</span></summary> <div class="asked-a"> <p>Six things, and for each one a proof and not a yes. The expected load with its sum, and a load test above it. What happens when each dependency is slow or gone. An alarm that has really reached a phone. A way to switch the feature off, tried this week, with the time it took. Who can see or lose data. And how we open it, in which steps.</p><p>If I may see only two, I take the switch and the steps. They also help against the fault that nobody has thought of. And I would ask why it is Monday. Tuesday morning gives the same users and a full team that has not just come back from a weekend.</p> <p class="asked-then"><b>Then they ask:</b> <span>The team says that the switch is there, but nobody has used it yet. Is that enough?</span></p> </div> </details> </li><li>  <details> <summary><span>What is a dark launch, and what can it not show?</span></summary> <div class="asked-a"> <p>The new service gets real production traffic, but no user sees its answers. For example, the old app calls the new service in the background and throws the result away. So I learn how it behaves under the real mix, the real data and the real rhythm of the clients.</p><p>It does not show whether the page is right or whether people understand it, unless I compare the answers with the old ones. It does not show what people do once they see something new, for example open it five times. And writes are difficult. A dark payment must not pay anybody, so exactly that part stays untested.</p> <p class="asked-then"><b>Then they ask:</b> <span>Your dark launch calls the payroll database as well. What do you watch?</span></p> </div> </details> </li><li> <p class="asked-who">The harder one</p> <details> <summary><span>How do you estimate the load of a thing that does not exist yet?</span></summary> <div class="asked-a"> <p>I multiply four numbers and write down where each one comes from. How many people, which share comes on the first day, how many requests each makes, and in how many seconds most of them come. 600,000 people, half of them within an hour, 12 requests each. That is 3.6 million in 3,600 seconds, so 1,000 a second on average, and I plan for three to five times that in the worst minute.</p><p>Then I look for what makes them come <em>together</em>: a push message, the full hour, a timer in the app. That can be sixty times the average, and no factor of three covers it. Because the estimate will be wrong, I also decide what happens at ten times the number. We refuse the surplus, and we open in steps.</p> <p class="asked-then"><b>Then they ask:</b> <span>Marketing wants to announce it on television. Which of the four numbers changes?</span></p> </div> </details> </li><li>  <details> <summary><span>The client has a bug and asks ten times too often. It is on two million phones. What now?</span></summary> <div class="asked-a"> <p>I cannot repair the phones today, so I repair the answer. If the server sets the interval, I send a larger one, and within one round the load is back to normal. That is why this field belongs in the first version of every client.</p><p>Without such a field, I make the question cheap. An answer from the edge or a 304 costs almost nothing, and a limit for each device refuses the rest. 2 million phones every 60 seconds are 33,000 a second, and every 600 seconds they are 3,300. Then I ship a repaired app, and I know that a part of the users will not update for months. So the cheap answer has to stay.</p> <p class="asked-then"><b>Then they ask:</b> <span>Some of the old clients try again at once when they get an error. What does your limit do to them?</span></p> </div> </details> </li><li> <p class="asked-who">For a senior job</p> <details> <summary><span>The review finds eleven problems, and the date is fixed. Which do you insist on?</span></summary> <div class="asked-a"> <p>I sort them by one question. If this goes wrong on the day, can we take it back? Everything that cannot be taken back blocks: lost or wrong data, data shown to the wrong person, and clients that we cannot steer once they are on the phones. Then the things that make every other problem smaller: the steps, the alarm that was tried, and the switch that was tried. That is usually four or five of the eleven.</p><p>The rest gets a name, a date and a sentence about the risk, and the person who decides signs it. A slow report or a missing dashboard for one part does not stop a launch. If even the four are not possible in time, I offer a smaller launch on the same date, for example 1% or one friendly customer. The date is kept, and the risk is a hundredth.</p> <p class="asked-then"><b>Then they ask:</b> <span>The boss says that the risk is accepted, and data could be lost. What do you do?</span></p> </div> </details> </li> </ol><details class="asked-more"><summary>3 more questions</summary><ol> <li> <p class="asked-who">The harder one</p> <details> <summary><span>A partner’s API allows 50 requests a second. Marketing sends five million emails with a link that needs it. What do you do?</span></summary> <div class="asked-a"> <p>First the sum. If one in five opens the link within the first hour, that is a million requests in 3,600 seconds, about 280 a second. That is more than five times the limit. So the page must not call the partner when somebody opens it.</p><p>I would work it out before the mail goes out. At 50 a second, five million take 28 hours, so I start two days earlier and store the results. If the data must be fresh, the page shows the stored value and puts a refresh into a queue that runs at 40 a second. And the mail goes out in portions over the day. I would also tell the partner, because a limit on paper is not always the limit in practice.</p> <p class="asked-then"><b>Then they ask:</b> <span>The partner is down on the morning of the mail. What does the user see?</span></p> </div> </details> </li><li> <p class="asked-who">For a senior job</p> <details> <summary><span>Which launches need no review, and who decides?</span></summary> <div class="asked-a"> <p>The team decides by a rule that everybody can read, and not by asking a committee. No review if it is behind a switch, adds less than 10% load, needs no new service or partner, stores no new kind of personal data, and can be taken back in minutes. That should be most launches.</p><p>If a rule is missing, people cut a large launch into five small ones to avoid the form. So I look at a sample afterwards and correct the rule and not the people. And I count two numbers: how long a review takes from question to answer, and how many incidents came from launches in each class. If the small class causes incidents, a question is missing in the rule.</p> <p class="asked-then"><b>Then they ask:</b> <span>How do you keep the list from growing with every incident?</span></p> </div> </details> </li><li>  <details> <summary><span>A team wants to give you its service to run. What do you ask before you say yes?</span></summary> <div class="asked-a"> <p>I ask for the last three months: every page, every incident, and how many hours of handwork a week. Then for its SLO, its dependencies, how it is released and taken back, and which alarms have a runbook. I want to run one release and one restore myself, with their page in my hand.</p><p>I say yes to a service and no to a pile of alarms. So first a list of repairs, with a date for each, done mostly by them because they know the code. Then we share the phone for some weeks, my people first and theirs behind. And we write down when it goes back: for example, if it uses up its error budget two quarters in a row. Google describes two or three quarters for such a handover, so I would not promise it for next month.</p> <p class="asked-then"><b>Then they ask:</b> <span>After half a year it still pages every night. What does your agreement say?</span></p> </div> </details> </li> </ol></details> </section> </section>  <section class="remember" aria-labelledby="remember"> <h2 id="remember">What to remember</h2> <ol><li>A review asks six things: load, dependencies, who notices, the way back, data, and the opening. An answer counts when it links to something that somebody has tried.</li><li>People hurt = people who have it × share that meets the fault. Steps make that number small. The tried alarm and the tried switch make the time short.</li><li>600,000 phones that ask once a minute are 10,000 requests a second if they are spread, and 600,000 in one second if they all ask on the full minute.</li><li>A dark launch shows load with real traffic and hurts nobody. It cannot show that an answer is wrong, unless you compare it, or that people do not understand it.</li><li>A step of 1% finds a fault that hits one person in five. It does not find a fault that needs the whole crowd. In a gate, too little data means wait and never means go.</li><li>What is on a phone cannot be called back. So the first version already takes its interval from the server, spreads its questions, and can be switched off.</li></ol> </section> <section class="where-next" aria-label="Where to go next"> <div class="onward"> <h2>Redis</h2> <p>That was the last lesson of step 30. Now see how a real tool does it.</p> <p class="onward-go"> <a class="main-button" href="/system-design/tech/redis">Next, the tool: Redis</a> <span>Or go on to the next step: <a href="/system-design/concepts/cookies-and-sessions">Cookies and sessions</a></span> </p> </div>  </section> </article>  <nav class="parts-line" aria-label="The parts of this lesson"> <ol data-parts-list> <li><a href="#part-1"><span class="n">1</span><span class="name">The problem</span></a></li><li><a href="#part-2"><span class="n">2</span><span class="name">Try it</span></a></li><li><a href="#part-3"><span class="n">3</span><span class="name">The idea</span></a></li><li><a href="#part-4"><span class="n">4</span><span class="name">How it works</span></a></li><li><a href="#part-5"><span class="n">5</span><span class="name">The numbers</span></a></li><li><a href="#part-6"><span class="n">6</span><span class="name">When to use what</span></a></li><li><a href="#part-7"><span class="n">7</span><span class="name">In real life</span></a></li><li><a href="#part-8"><span class="n">8</span><span class="name">Do it yourself</span></a></li><li><a href="#part-9"><span class="n">9</span><span class="name">When it breaks</span></a></li> <li><a href="#asked"><span class="n">10</span><span class="name">Interview questions</span></a></li> </ol> </nav> </div> <script type="module" src="/system-design/_astro/_...slug_.astro_astro_type_script_index_0_lang.C-WGQ_Ao.js"></script>  </main> <footer class="site-foot"> <p>Three free courses for engineers: system design, AI and algorithms. Every number in a simulation is worked out in your browser while you watch.</p> <nav aria-label="Everything on this site"> <div><p>Learn</p><a href="/system-design/start">System design</a><a href="/system-design/ai">AI</a><a href="/system-design/dsa">DSA</a><a href="/system-design/interview">Interview</a></div><div><p>Look something up</p><a href="/system-design/concepts">All lessons</a><a href="/system-design/systems">All systems</a><a href="/system-design/problems">Written designs</a><a href="/system-design/tech">Tools</a><a href="/system-design/recipes">Code recipes</a><a href="/system-design/words">Glossary</a><a href="/system-design/map">Concept map</a></div><div><p>Try something out</p><a href="/system-design/visuals">Simulations</a><a href="/system-design/lab">System lab</a><a href="/system-design/ai/serve">LLM serving simulator</a><a href="/system-design/ai/chips">Chip explorer</a><a href="/system-design/ai/models">Model explorer</a><a href="/system-design/ai/code">AI code gym</a><a href="/system-design/dsa/which">Pattern practice</a></div> </nav> </footer> </div> </div> <script type="module">const a=document.documentElement,h=document.getElementById("app"),t=document.querySelector(".topbar .more"),n=document.getElementById("menu-toggle"),s=document.getElementById("rail-toggle"),o=e=>e?.getAttribute("aria-expanded")==="true";document.fonts.ready.then(()=>{const e=a.dataset.theme;a.dataset.theme=e??(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),e||delete a.dataset.theme});const l=e=>{n.setAttribute("aria-expanded",String(e)),t.open=e,a.style.overflow=e?"hidden":""},d=e=>{s&&(s.setAttribute("aria-expanded",String(e)),h.dataset.rail=e?"open":"closed",e&&dispatchEvent(new Event("rail-open")))};n.addEventListener("click",()=>{d(!1),l(!o(n))});s?.addEventListener("click",()=>{l(!1),d(!o(s))});document.addEventListener("click",e=>{const r=e.target;t.open&&!o(n)&&!t.contains(r)&&(t.open=!1),o(s)&&!r.closest("#rail, #rail-toggle, .parts-line")&&d(!1)});t.addEventListener("focusout",e=>{!o(n)&&e.relatedTarget&&!t.contains(e.relatedTarget)&&(t.open=!1)});addEventListener("keydown",e=>{e.key==="Escape"&&(o(n)?(l(!1),n.focus()):t.open?(t.open=!1,t.querySelector("summary").focus()):o(s)&&(d(!1),s.focus()))});document.addEventListener("keydown",e=>{const r=e.target.closest?.('[role="tab"]'),i={ArrowRight:1,ArrowLeft:-1}[e.key];if(!r||!i||e.defaultPrevented)return;const c=[...r.closest('[role="tablist"]').querySelectorAll('[role="tab"]')],m=c[(c.indexOf(r)+i+c.length)%c.length];e.preventDefault(),e.stopPropagation(),m.focus(),m.click()});const f=()=>{l(!1),d(!1)};matchMedia("(min-width: 46.01rem)").addEventListener("change",f);addEventListener("pageshow",e=>{e.persisted&&f()});document.getElementById("theme").addEventListener("click",()=>{const e=(a.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";a.dataset.theme=e?"light":"dark";try{localStorage.setItem("theme",a.dataset.theme)}catch{}dispatchEvent(new Event("themechange"))});</script> </body> </html>

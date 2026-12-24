@@ -1,1 +1,0 @@
-{"to":"concepts/broker-vs-brokerless","name":"Broker vs. brokerless","see":"Messages are missing around each release of the receiver.","choose":["The answer was lost with the direct call.","Direct sending without a place to keep them.","The receiver is down or refuses the first row, and nothing passes it."],"right":1,"act":"An outbox, or a broker.","at":"02:27"}

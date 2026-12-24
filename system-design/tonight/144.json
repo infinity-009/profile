@@ -1,1 +1,0 @@
-{"to":"concepts/traffic-shaping-and-hedging","name":"Traffic shaping and hedging","see":"429 only since you have more servers.","choose":["The service got slower, and the hedge makes it worse.","Each server uses the full limit.","The burst is too small for one page."],"right":1,"act":"Divide it, or share a counter.","at":"02:42"}

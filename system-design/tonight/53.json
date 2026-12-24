@@ -1,1 +1,0 @@
-{"to":"concepts/failure-is-normal","name":"Failure is normal","see":"All threads are busy, and nothing moves.","choose":["Repairs are slower than failures.","The check asks only if the program is alive.","A call without a time limit to something slow."],"right":2,"act":"A time limit on every call, look at the defaults of your libraries.","at":"02:07"}

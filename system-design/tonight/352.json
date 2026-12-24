@@ -1,1 +1,0 @@
-{"to":"concepts/rest-and-versioning","name":"REST and API versioning","see":"Amounts are wrong by 100 or by a few hours.","choose":["A unit or a time zone changed under the same name.","Nobody looked at the list of keys.","You do not count usage per field, version and key."],"right":0,"act":"Restore the old meaning at once, and add a field with a new name.","at":"01:00"}

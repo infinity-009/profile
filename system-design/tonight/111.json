@@ -1,1 +1,0 @@
-{"to":"concepts/multi-leader-replication","name":"Multi-leader replication","see":"“I am sure that I saved this”","choose":["A rule that depends on the order of arrival.","Another region wrote the whole row a moment later.","The deletion left no mark, or the mark was cleaned up too early."],"right":1,"act":"Smaller rows, a merge, or a home for the row.","at":"04:15"}

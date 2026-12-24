@@ -1,1 +1,0 @@
-{"to":"concepts/throughput-vs-latency","name":"Throughput vs latency","see":"Each request got faster, and fewer get done.","choose":["Batches were removed or made smaller.","Another step is the slowest.","Many tiny packets."],"right":0,"act":"Bring them back, with a limit on the wait.","at":"02:23"}

@@ -1,1 +1,0 @@
-{"to":"concepts/cache-stampede","name":"Cache stampede","see":"Spikes at an exact interval, and all the queries are the same.","choose":["One hot key with a fixed TTL.","The save deletes a hot key.","Everybody waits for a lock whose owner died."],"right":0,"act":"Early refresh or the old value, with a lock behind it.","at":"03:31"}
